@@ -174,6 +174,56 @@ function PrinterAnimation() {
   );
 }
 
+// Hero printing video with poster fallback. No autoplay for
+// reduced-motion or Save-Data users; pauses when off-screen.
+const HERO_VIDEO = 'https://videos.pexels.com/video-files/5393028/5393028-hd_1280_720_30fps.mp4';
+const HERO_POSTER = 'https://images.pexels.com/videos/5393028/pictures/preview-0.jpg?auto=compress&cs=tinysrgb&w=960';
+
+function HeroMedia() {
+  const videoRef = useRef(null);
+  const [failed, setFailed] = useState(false);
+  const [allowVideo] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    if (navigator.connection && navigator.connection.saveData) return false;
+    return true;
+  });
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) video.play().catch(() => {});
+        else video.pause();
+      },
+      { threshold: 0.25 },
+    );
+    io.observe(video);
+    return () => io.disconnect();
+  }, [allowVideo, failed]);
+
+  if (!allowVideo || failed) {
+    return (
+      <img
+        src={HERO_POSTER}
+        alt="Colour pages printing on a large-format printer, close-up"
+        fetchPriority="high"
+      />
+    );
+  }
+  return (
+    <video
+      ref={videoRef}
+      src={HERO_VIDEO}
+      poster={HERO_POSTER}
+      autoPlay muted loop playsInline preload="metadata"
+      aria-label="Colour pages printing on a large-format printer, close-up"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 export default function Home({ setView }) {
   const rootRef = useReveal();
   const servicesRef = useRef(null);
@@ -224,13 +274,7 @@ export default function Home({ setView }) {
             </div>
           </div>
           <figure className="hero-photo" ref={heroPhotoRef}>
-            <img
-              src="https://images.pexels.com/photos/7014408/pexels-photo-7014408.jpeg?auto=compress&cs=tinysrgb&w=960"
-              srcSet="https://images.pexels.com/photos/7014408/pexels-photo-7014408.jpeg?auto=compress&cs=tinysrgb&w=640 640w, https://images.pexels.com/photos/7014408/pexels-photo-7014408.jpeg?auto=compress&cs=tinysrgb&w=960 960w, https://images.pexels.com/photos/7014408/pexels-photo-7014408.jpeg?auto=compress&cs=tinysrgb&w=1280 1280w"
-              sizes="(max-width: 719px) 100vw, 520px"
-              alt="A student collecting freshly printed pages from a printer"
-              fetchPriority="high"
-            />
+            <HeroMedia />
           </figure>
         </div>
       </section>
