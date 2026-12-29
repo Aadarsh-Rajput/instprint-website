@@ -95,3 +95,5 @@ npm run build
 
 The Vite `base` is set to `/instprint-website/` to match the Pages project path.
 If the repository is renamed, update `base` in `vite.config.js`.
+
+<!-- redeploy phone hero -->
