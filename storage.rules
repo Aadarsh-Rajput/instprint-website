@@ -1,0 +1,15 @@
+rules_version = '2';
+
+// STARTER RULES — review before a real public launch.
+// Students upload documents under orders/{orderCode}/...; shops download them.
+// Tighten with Firebase Authentication before handling real student files.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /orders/{orderCode}/{fileName} {
+      allow read: if true;
+      allow write: if request.resource.size < 25 * 1024 * 1024
+        && (request.resource.contentType.matches('application/pdf')
+            || request.resource.contentType.matches('image/.*'));
+    }
+  }
+}

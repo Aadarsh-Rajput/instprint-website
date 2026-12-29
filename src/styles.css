@@ -1,0 +1,153 @@
+/* InstPrint — plain, realistic product-site styling.
+   Warm off-white background, solid burnt-orange buttons, no gradients,
+   no glass effects, minimal motion (hover states + one short fade). */
+:root {
+  --bg: #faf7f2;
+  --surface: #ffffff;
+  --ink: #26221e;
+  --muted: #6f675e;
+  --line: #e7ded2;
+  --brand: #c2511f;
+  --brand-dark: #a33f14;
+  --ok: #1e7a3c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  line-height: 1.55;
+}
+
+main { animation: fade 0.25s ease; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+h1 { font-size: 2rem; margin: 0 0 1rem; }
+h2 { font-size: 1.5rem; margin: 0 0 1rem; }
+h3 { margin: 0 0 0.5rem; }
+a { color: var(--brand); }
+.muted { color: var(--muted); }
+.error { color: #b3261e; }
+
+/* Header */
+.site-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; flex-wrap: wrap;
+  padding: 0.8rem 5%;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 10;
+}
+.logo {
+  display: flex; align-items: center; gap: 0.6rem;
+  background: none; border: none; cursor: pointer;
+  font-size: 1.3rem; font-weight: 700; color: var(--ink); text-align: left;
+}
+.logo small { display: block; font-size: 0.7rem; font-weight: 500; color: var(--muted); }
+.logo-mark {
+  background: var(--brand); color: #fff; font-size: 0.95rem;
+  padding: 0.55rem 0.6rem; border-radius: 8px;
+}
+nav { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+.nav-link {
+  background: none; border: none; cursor: pointer;
+  padding: 0.5rem 0.8rem; border-radius: 8px;
+  font-size: 0.98rem; color: var(--ink);
+}
+.nav-link:hover { background: #f3ece2; }
+.nav-link.active { background: var(--brand); color: #fff; }
+
+/* Buttons */
+.btn {
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 8px;
+  padding: 0.7rem 1.2rem; font-size: 1rem; cursor: pointer;
+}
+.btn:hover { border-color: var(--brand); }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.primary:hover { background: var(--brand-dark); }
+.btn:disabled { opacity: 0.6; cursor: wait; }
+
+/* Layout */
+.section { padding: 2.5rem 5%; max-width: 1150px; margin: 0 auto; }
+.section.narrow { max-width: 760px; }
+.grid { display: grid; gap: 1rem; }
+.grid.three { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.grid.two { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-bottom: 1rem; }
+.card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem;
+}
+.card.success { border-color: var(--ok); }
+
+/* Hero */
+.hero {
+  display: grid; grid-template-columns: 1.05fr 1fr; gap: 2.5rem;
+  align-items: center; padding: 3rem 5%; max-width: 1150px; margin: 0 auto;
+}
+.hero h1 { font-size: 2.6rem; line-height: 1.15; }
+.eyebrow { color: var(--brand); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.8rem; }
+.lead { font-size: 1.12rem; color: var(--muted); }
+.hero-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 1.25rem 0; }
+.hero-points { display: flex; gap: 1.25rem; flex-wrap: wrap; padding: 0; list-style: none; color: var(--muted); }
+.hero-photo, .split img { width: 100%; border-radius: 14px; object-fit: cover; }
+.hero-photo { height: 380px; }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center; }
+.split img { height: 320px; }
+
+.rate-table { width: 100%; border-collapse: collapse; margin: 0.75rem 0 1.25rem; }
+.rate-table td, .rate-table th { padding: 0.5rem 0.4rem; border-bottom: 1px solid var(--line); text-align: left; }
+.rate-table td:last-child, .rate-table th:last-child { text-align: right; font-weight: 600; }
+
+.faq-list details {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 0.6rem;
+}
+.faq-list summary { font-weight: 600; cursor: pointer; }
+
+/* Forms */
+.form { display: flex; flex-direction: column; gap: 1rem; }
+.form label { display: flex; flex-direction: column; gap: 0.35rem; font-weight: 600; }
+.form input, .form select {
+  padding: 0.65rem 0.75rem; border: 1px solid var(--line); border-radius: 8px;
+  font-size: 1rem; background: var(--surface); color: var(--ink); font-weight: 400;
+}
+.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+.form fieldset { border: 1px solid var(--line); border-radius: 10px; display: flex; gap: 1.25rem; flex-wrap: wrap; }
+label.check { flex-direction: row; align-items: center; font-weight: 500; }
+
+.price-box { background: #fdf1e7; border: 1px solid #f0d9c4; border-radius: 10px; padding: 1rem 1.25rem; }
+.price-total { font-size: 1.3rem; font-weight: 700; margin: 0.25rem 0; }
+.otp { font-size: 1.8rem; font-weight: 800; letter-spacing: 0.15em; color: var(--brand); }
+
+/* Status + orders */
+.status-flow { display: flex; gap: 0.5rem; flex-wrap: wrap; padding: 0; list-style: none; }
+.status-flow li {
+  padding: 0.4rem 0.8rem; border-radius: 999px;
+  background: #f3ece2; color: var(--muted); font-size: 0.9rem;
+}
+.status-flow li.done { background: var(--ok); color: #fff; }
+.order-list { display: flex; flex-direction: column; }
+.order-card { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.order-actions { display: flex; gap: 0.5rem; align-items: flex-start; }
+.order-actions input { padding: 0.65rem; border: 1px solid var(--line); border-radius: 8px; }
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--line); background: var(--surface);
+  padding: 2rem 5%; display: grid; gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; }
+.footer-links button { background: none; border: none; cursor: pointer; color: var(--brand); font-size: 1rem; padding: 0; }
+.footer-note { color: var(--muted); font-size: 0.9rem; }
+
+@media (max-width: 760px) {
+  .hero, .split { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 2rem; }
+  .hero-photo { height: 240px; }
+}

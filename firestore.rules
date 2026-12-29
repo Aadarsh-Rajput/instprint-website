@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// STARTER RULES — review and tighten before a real public launch.
+// These allow the current website flow (browse shops, place/track orders,
+// shop desk updates) without login. Before real students use it, add
+// Firebase Authentication and restrict writes to the owning user/shop.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /shops/{shopId} {
+      allow read: if true;
+      allow create: if request.resource.data.name is string
+        && request.resource.data.rates is map;
+      allow update, delete: if false;
+    }
+    match /orders/{orderId} {
+      allow read: if true;
+      allow create: if request.resource.data.code is string
+        && request.resource.data.total is number;
+      // Shop Desk status updates only.
+      allow update: if request.resource.data.diff(resource.data)
+        .affectedKeys().hasOnly(['status']);
+      allow delete: if false;
+    }
+    match /groups/{groupId} {
+      allow read, create: if true;
+      allow update: if request.resource.data.diff(resource.data)
+        .affectedKeys().hasOnly(['members']);
+      allow delete: if false;
+    }
+  }
+}
