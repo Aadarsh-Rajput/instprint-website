@@ -1,10 +1,12 @@
 # InstPrint — Smart Student Printing
 
+<img src="./instprint-card.svg" width="100%" alt="InstPrint — Smart Student Printing" />
+
 A campus printing website: students upload an assignment PDF, InstPrint detects
 the colour pages and calculates the exact price from the shop's rates, the shop
 prints it, and the student collects it with a pickup OTP — no queue at the counter.
 
-Live site (after GitHub Pages is enabled):
+Live site:
 https://aadarsh-rajput.github.io/instprint-website/
 
 ## Features

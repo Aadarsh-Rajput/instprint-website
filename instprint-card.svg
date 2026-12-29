@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430" role="img" aria-label="InstPrint — Smart Student Printing. Upload PDF, colour pages detected, exact price, collect with OTP. Live website.">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07332f"/>
+      <stop offset="0.58" stop-color="#0a3d38"/>
+      <stop offset="1" stop-color="#062825"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+    <clipPath id="cardClip"><rect x="8" y="8" width="1184" height="414" rx="30"/></clipPath>
+    <clipPath id="screenClip"><rect x="886" y="58" width="218" height="314" rx="28"/></clipPath>
+    <style>
+      .font { font-family: 'Segoe UI', Inter, Arial, sans-serif; }
+      .mono { font-family: Consolas, 'Courier New', monospace; }
+      .float { animation: floatY 5.5s ease-in-out infinite; }
+      @keyframes floatY { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+      .stage { opacity:0; animation: stageCycle 10s ease-in-out infinite; }
+      .s1 { animation-delay:0s; } .s2 { animation-delay:2s; } .s3 { animation-delay:4s; }
+      .s4 { animation-delay:6s; } .s5 { animation-delay:8s; }
+      @keyframes stageCycle {
+        0%{opacity:0; transform:translateY(12px)}
+        4%{opacity:1; transform:translateY(0)}
+        17%{opacity:1; transform:translateY(0)}
+        21%,100%{opacity:0; transform:translateY(-10px)}
+      }
+      .seg { animation: segCycle 10s linear infinite; }
+      .g1{animation-delay:0s}.g2{animation-delay:2s}.g3{animation-delay:4s}.g4{animation-delay:6s}.g5{animation-delay:8s}
+      @keyframes segCycle { 0%,19%{fill:#d97706} 21%,100%{fill:#d8e2de} }
+      .bar { transform-origin:910px 226px; animation: fillBar 2s ease-in-out infinite; }
+      @keyframes fillBar { 0%{transform:scaleX(.08)} 80%,100%{transform:scaleX(1)} }
+      .scan { animation: scanY 2s ease-in-out infinite; }
+      @keyframes scanY { 0%{transform:translateY(0);opacity:0} 18%{opacity:.9} 82%{opacity:.9} 100%{transform:translateY(104px);opacity:0} }
+      .pulse { animation:pulse 2.2s ease-in-out infinite; }
+      @keyframes pulse { 0%,100%{opacity:.45} 50%{opacity:1} }
+      .sweep { animation:sweep 5s ease-in-out infinite; }
+      @keyframes sweep { 0%{transform:translateX(-420px) skewX(-16deg)} 55%,100%{transform:translateX(1280px) skewX(-16deg)} }
+      .dash { animation:dashMove 7s linear infinite; }
+      @keyframes dashMove { to { stroke-dashoffset:-1040; } }
+      .check { stroke-dasharray:60; stroke-dashoffset:60; animation:drawCheck 2s ease forwards infinite; }
+      @keyframes drawCheck { 0%,25%{stroke-dashoffset:60} 65%,100%{stroke-dashoffset:0} }
+      .otp { animation:otpPop 2s ease-in-out infinite; transform-origin:center; }
+      @keyframes otpPop { 0%,35%{transform:scale(.82);opacity:.35} 60%,100%{transform:scale(1);opacity:1} }
+    </style>
+  </defs>
+
+  <g clip-path="url(#cardClip)">
+    <rect width="1200" height="430" fill="url(#bg)"/>
+    <circle cx="760" cy="70" r="190" fill="#f59e0b" opacity="0.10"/>
+    <circle cx="1080" cy="390" r="230" fill="#14b8a6" opacity="0.12"/>
+    <circle cx="90" cy="405" r="150" fill="#ffffff" opacity="0.045"/>
+    <g opacity="0.16" stroke="#99f6e4" stroke-width="1">
+      <path d="M0 340 H1200"/><path d="M0 380 H1200"/><path d="M620 0 V430"/><path d="M700 0 V430"/>
+    </g>
+    <rect class="sweep" x="0" y="-30" width="190" height="500" fill="url(#shine)"/>
+  </g>
+  <rect x="8" y="8" width="1184" height="414" rx="30" fill="none" stroke="#2dd4bf" stroke-opacity="0.28" stroke-width="2"/>
+  <rect class="dash" x="8" y="8" width="1184" height="414" rx="30" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="150 890" opacity="0.8"/>
+
+  <!-- Left copy -->
+  <g class="font">
+    <rect x="58" y="48" width="142" height="34" rx="17" fill="#f59e0b"/>
+    <circle class="pulse" cx="82" cy="65" r="6" fill="#07332f"/>
+    <text x="97" y="71" font-size="16" font-weight="800" fill="#07332f" letter-spacing="1.4">LIVE PROJECT</text>
+
+    <text x="56" y="145" font-size="76" font-weight="850" fill="#faf7f2" letter-spacing="-1.5">Inst<tspan fill="#f59e0b">Print</tspan></text>
+    <text x="59" y="184" font-size="29" font-weight="700" fill="#ccfbf1">Smart Student Printing</text>
+    <text x="59" y="222" font-size="20" fill="#d7e5e0">Upload PDF → colour pages detected → exact price</text>
+    <text x="59" y="251" font-size="20" fill="#d7e5e0">→ print at campus shop → collect with OTP.</text>
+
+    <g font-size="16" font-weight="750">
+      <rect x="58" y="282" width="126" height="38" rx="19" fill="#faf7f2"/>
+      <text x="121" y="307" text-anchor="middle" fill="#0a3d38">B/W ₹2</text>
+      <rect x="198" y="282" width="150" height="38" rx="19" fill="#faf7f2"/>
+      <text x="273" y="307" text-anchor="middle" fill="#0a3d38">Colour ₹10</text>
+      <rect x="362" y="282" width="154" height="38" rx="19" fill="#faf7f2"/>
+      <text x="439" y="307" text-anchor="middle" fill="#0a3d38">Binding ₹40</text>
+    </g>
+
+    <g class="mono" font-size="17" font-weight="700">
+      <text x="59" y="365" fill="#5eead4">React</text>
+      <text x="140" y="365" fill="#fbbf24">•</text>
+      <text x="166" y="365" fill="#5eead4">Vite</text>
+      <text x="228" y="365" fill="#fbbf24">•</text>
+      <text x="254" y="365" fill="#5eead4">pdf.js</text>
+      <text x="340" y="365" fill="#fbbf24">•</text>
+      <text x="366" y="365" fill="#5eead4">Firebase-ready</text>
+    </g>
+    <text x="59" y="397" font-size="16" fill="#a7c4bd">aadarsh-rajput.github.io/instprint-website</text>
+  </g>
+
+  <!-- Phone -->
+  <g class="float" filter="url(#shadow)">
+    <circle cx="995" cy="215" r="176" fill="#f4ecdd" opacity="0.96"/>
+    <circle cx="1112" cy="92" r="54" fill="#f59e0b" opacity="0.92"/>
+    <rect x="874" y="42" width="242" height="346" rx="40" fill="#10201e"/>
+    <rect x="886" y="58" width="218" height="314" rx="28" fill="#faf7f2"/>
+    <rect x="955" y="66" width="80" height="18" rx="9" fill="#10201e"/>
+
+    <g clip-path="url(#screenClip)" class="font">
+      <rect x="886" y="58" width="218" height="58" fill="#0a3d38"/>
+      <text x="906" y="101" font-size="21" font-weight="850" fill="#ffffff">Inst<tspan fill="#f59e0b">Print</tspan></text>
+      <g>
+        <rect class="seg g1" x="906" y="126" width="31" height="5" rx="2.5" fill="#d8e2de"/>
+        <rect class="seg g2" x="943" y="126" width="31" height="5" rx="2.5" fill="#d8e2de"/>
+        <rect class="seg g3" x="980" y="126" width="31" height="5" rx="2.5" fill="#d8e2de"/>
+        <rect class="seg g4" x="1017" y="126" width="31" height="5" rx="2.5" fill="#d8e2de"/>
+        <rect class="seg g5" x="1054" y="126" width="31" height="5" rx="2.5" fill="#d8e2de"/>
+      </g>
+
+      <!-- Stage 1 upload -->
+      <g class="stage s1">
+        <text x="906" y="166" font-size="19" font-weight="800" fill="#10201e">Upload assignment</text>
+        <rect x="906" y="184" width="178" height="76" rx="16" fill="#e6efec" stroke="#0a3d38" stroke-width="2" stroke-dasharray="7 6"/>
+        <path d="M995 238 V207 M978 224 L995 207 L1012 224" fill="none" stroke="#d97706" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="906" y="276" width="178" height="48" rx="13" fill="#ffffff" stroke="#e7e0d3"/>
+        <rect x="918" y="288" width="28" height="24" rx="5" fill="#dc2626"/>
+        <text x="932" y="305" text-anchor="middle" font-size="10" font-weight="850" fill="#ffffff">PDF</text>
+        <text x="956" y="300" font-size="13" font-weight="750" fill="#10201e">DBMS_Assignment</text>
+        <text x="956" y="317" font-size="11" fill="#5b6b68">Uploading…</text>
+        <rect x="910" y="226" width="170" height="0" fill="none"/>
+        <rect x="906" y="336" width="178" height="8" rx="4" fill="#d8e2de"/>
+        <rect class="bar" x="910" y="336" width="170" height="8" rx="4" fill="url(#amber)"/>
+      </g>
+
+      <!-- Stage 2 scan -->
+      <g class="stage s2">
+        <text x="906" y="166" font-size="19" font-weight="800" fill="#10201e">Smart colour scan</text>
+        <g>
+          <rect x="906" y="184" width="38" height="50" rx="6" fill="#ffffff" stroke="#d8e2de"/><rect x="952" y="184" width="38" height="50" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+          <rect x="998" y="184" width="38" height="50" rx="6" fill="#ffffff" stroke="#d8e2de"/><rect x="1044" y="184" width="38" height="50" rx="6" fill="#ffffff" stroke="#d8e2de"/>
+          <rect x="906" y="244" width="38" height="50" rx="6" fill="#ffffff" stroke="#d8e2de"/><rect x="952" y="244" width="38" height="50" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+          <rect x="998" y="244" width="38" height="50" rx="6" fill="#ffffff" stroke="#d8e2de"/><rect x="1044" y="244" width="38" height="50" rx="6" fill="#ffffff" stroke="#d8e2de"/>
+          <rect class="scan" x="902" y="182" width="186" height="5" rx="2.5" fill="#14b8a6" opacity="0.9"/>
+        </g>
+        <rect x="906" y="312" width="178" height="42" rx="13" fill="#0a3d38"/>
+        <text x="995" y="338" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff">12 pages · 3 colour</text>
+      </g>
+
+      <!-- Stage 3 price -->
+      <g class="stage s3">
+        <text x="906" y="166" font-size="19" font-weight="800" fill="#10201e">Exact price</text>
+        <rect x="906" y="184" width="178" height="118" rx="16" fill="#ffffff" stroke="#e7e0d3"/>
+        <text x="922" y="214" font-size="14" fill="#5b6b68">B/W · 9 × ₹2</text><text x="1068" y="214" text-anchor="end" font-size="14" font-weight="750" fill="#10201e">₹18</text>
+        <text x="922" y="244" font-size="14" fill="#5b6b68">Colour · 3 × ₹10</text><text x="1068" y="244" text-anchor="end" font-size="14" font-weight="750" fill="#10201e">₹30</text>
+        <text x="922" y="274" font-size="14" fill="#5b6b68">Binding</text><text x="1068" y="274" text-anchor="end" font-size="14" font-weight="750" fill="#10201e">₹40</text>
+        <rect x="906" y="316" width="178" height="44" rx="14" fill="url(#amber)"/>
+        <text x="995" y="345" text-anchor="middle" font-size="19" font-weight="850" fill="#ffffff">Total ₹88</text>
+      </g>
+
+      <!-- Stage 4 printing -->
+      <g class="stage s4">
+        <text x="906" y="166" font-size="19" font-weight="800" fill="#10201e">Printing…</text>
+        <circle cx="995" cy="238" r="48" fill="none" stroke="#d8e2de" stroke-width="12"/>
+        <circle cx="995" cy="238" r="48" fill="none" stroke="#d97706" stroke-width="12" stroke-linecap="round" stroke-dasharray="205 302" transform="rotate(-90 995 238)"/>
+        <text x="995" y="247" text-anchor="middle" font-size="24" font-weight="850" fill="#10201e">68%</text>
+        <text x="995" y="318" text-anchor="middle" font-size="14" fill="#5b6b68">Campus Print Shop</text>
+        <rect x="936" y="334" width="118" height="28" rx="14" fill="#e6efec"/>
+        <text x="995" y="353" text-anchor="middle" font-size="13" font-weight="800" fill="#0a3d38">Skip the queue</text>
+      </g>
+
+      <!-- Stage 5 ready -->
+      <g class="stage s5">
+        <circle cx="995" cy="205" r="42" fill="#dcfce7"/>
+        <path class="check" d="M972 206 L989 222 L1021 188" fill="none" stroke="#16a34a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="995" y="276" text-anchor="middle" font-size="20" font-weight="850" fill="#10201e">Ready to collect</text>
+        <g class="otp" font-size="20" font-weight="850" fill="#0a3d38">
+          <rect x="918" y="296" width="34" height="42" rx="10" fill="#ffffff" stroke="#d8e2de"/><text x="935" y="324" text-anchor="middle">4</text>
+          <rect x="960" y="296" width="34" height="42" rx="10" fill="#ffffff" stroke="#d8e2de"/><text x="977" y="324" text-anchor="middle">8</text>
+          <rect x="1002" y="296" width="34" height="42" rx="10" fill="#ffffff" stroke="#d8e2de"/><text x="1019" y="324" text-anchor="middle">2</text>
+          <rect x="1044" y="296" width="34" height="42" rx="10" fill="#ffffff" stroke="#d8e2de"/><text x="1061" y="324" text-anchor="middle">1</text>
+        </g>
+        <text x="995" y="360" text-anchor="middle" font-size="12" fill="#5b6b68">Show OTP at counter</text>
+      </g>
+    </g>
+  </g>
+</svg>
