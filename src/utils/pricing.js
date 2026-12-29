@@ -2,23 +2,40 @@
 // test: colour pages and B/W pages are charged at different rates, duplex
 // does not change the per-page price, finishing options are flat add-ons.
 
-export function calculatePrice({ pages, colourPages, copies, options, rates }) {
-  const bwPages = Math.max(pages - colourPages, 0);
+const safeCount = (value, min = 0) => {
+  const n = Math.floor(Number(value));
+  return Number.isFinite(n) ? Math.max(n, min) : min;
+};
+
+export function calculatePrice({ pages, colourPages, copies, options = {}, rates = {} }) {
+  // Defensive clamping: colour pages can never exceed total pages, and
+  // copies can never be below 1, so the summary can never charge for an
+  // impossible combination even if a form field holds a bad value.
+  const totalPages = safeCount(pages);
+  const colour = Math.min(safeCount(colourPages), totalPages);
+  const copyCount = safeCount(copies, 1);
+  const bwPages = totalPages - colour;
+  const rate = (key) => {
+    const n = Number(rates[key]);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  };
   const perCopy =
-    bwPages * rates.bw +
-    colourPages * rates.colour +
-    (options.binding ? rates.binding : 0) +
-    (options.lamination ? rates.lamination : 0) +
-    (options.staple ? rates.staple : 0);
+    bwPages * rate('bw') +
+    colour * rate('colour') +
+    (options.binding ? rate('binding') : 0) +
+    (options.lamination ? rate('lamination') : 0) +
+    (options.staple ? rate('staple') : 0);
   return {
+    pages: totalPages,
     bwPages,
-    colourPages,
+    colourPages: colour,
+    copies: copyCount,
     perCopy,
-    total: perCopy * copies,
+    total: perCopy * copyCount,
   };
 }
 
-export const formatRupees = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
+export const formatRupees = (n) => `₹${(Number(n) || 0).toLocaleString('en-IN')}`;
 
 export const makeOrderCode = () =>
   'IP-' + Math.random().toString(36).slice(2, 7).toUpperCase();
@@ -27,3 +44,31 @@ export const makeOtp = () => String(Math.floor(1000 + Math.random() * 9000));
 
 export const makeGroupCode = () =>
   Math.random().toString(36).slice(2, 8).toUpperCase();
+
+// Is a shop open right now? Shops carry opensAt/closesAt as 24h numbers
+// (8 and 20 = 8 AM to 8 PM). Older saved shops without hours fall back to
+// their stored `open` flag; the seeded sample shop defaults to 8 AM-8 PM.
+export function shopHours(shop) {
+  if (!shop) return null;
+  const opensAt = Number(shop.opensAt);
+  const closesAt = Number(shop.closesAt);
+  if (Number.isFinite(opensAt) && Number.isFinite(closesAt) && closesAt > opensAt) {
+    return { opensAt, closesAt };
+  }
+  if (shop.id === 'sample-shop') return { opensAt: 8, closesAt: 20 };
+  return null;
+}
+
+export function isShopOpenNow(shop, now = new Date()) {
+  const hours = shopHours(shop);
+  if (!hours) return Boolean(shop && shop.open);
+  const hour = now.getHours() + now.getMinutes() / 60;
+  return hour >= hours.opensAt && hour < hours.closesAt;
+}
+
+export function formatHour(hour24) {
+  const h = Math.floor(hour24);
+  const suffix = h >= 12 ? 'PM' : 'AM';
+  const display = h % 12 === 0 ? 12 : h % 12;
+  return `${display} ${suffix}`;
+}

@@ -16,8 +16,8 @@ export async function scanPdf(file) {
     const page = await pdf.getPage(pageNo);
     const viewport = page.getViewport({ scale: 0.35 }); // small = fast
     const canvas = document.createElement('canvas');
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
+    canvas.width = Math.max(1, Math.floor(viewport.width));
+    canvas.height = Math.max(1, Math.floor(viewport.height));
     const ctx = canvas.getContext('2d');
     await page.render({ canvasContext: ctx, viewport }).promise;
 
@@ -32,5 +32,7 @@ export async function scanPdf(file) {
     if (sampled && colourPixels / sampled > 0.005) colourPageNumbers.push(pageNo);
   }
 
-  return { pages: pdf.numPages, colourPageNumbers };
+  const pages = pdf.numPages;
+  try { await pdf.destroy(); } catch { /* ignore cleanup errors */ }
+  return { pages, colourPageNumbers };
 }

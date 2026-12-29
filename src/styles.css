@@ -151,3 +151,24 @@ label.check { flex-direction: row; align-items: center; font-weight: 500; }
   .hero h1 { font-size: 2rem; }
   .hero-photo { height: 240px; }
 }
+
+/* Inline validation + hints */
+.field-error { color: #b3261e; font-size: 0.9rem; font-weight: 500; }
+.hint { color: var(--muted); font-size: 0.9rem; font-weight: 400; }
+.form input[aria-invalid="true"] { border-color: #b3261e; outline-color: #b3261e; }
+.open-now { color: var(--ok); font-weight: 700; }
+.closed-now { color: #b3261e; font-weight: 700; }
+
+/* Finishing fieldset: keep the legend on the border cleanly instead of
+   overlapping it. The options live in their own flex row, so the legend
+   is not treated as a flex item. */
+.form fieldset.finishing {
+  display: block;
+  padding: 0.9rem 1rem 1rem;
+  margin: 0;
+}
+.form fieldset.finishing legend {
+  padding: 0 0.4rem;
+  font-weight: 600;
+}
+.finishing-options { display: flex; gap: 1.25rem; flex-wrap: wrap; }

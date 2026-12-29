@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { addItem, listItems, updateItem } from '../services/store.js';
 import { formatRupees, makeGroupCode } from '../utils/pricing.js';
 
 export default function Groups() {
   const [groups, setGroups] = useState([]);
+  const [loadState, setLoadState] = useState('loading');
   const [groupName, setGroupName] = useState('');
   const [yourName, setYourName] = useState('');
   const [joinCode, setJoinCode] = useState('');
@@ -11,40 +12,112 @@ export default function Groups() {
   const [memberName, setMemberName] = useState('');
   const [memberPages, setMemberPages] = useState('');
   const [memberAmount, setMemberAmount] = useState('');
-  const [error, setError] = useState('');
+  const [createError, setCreateError] = useState('');
+  const [joinError, setJoinError] = useState('');
+  const [memberError, setMemberError] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [joining, setJoining] = useState(false);
+  const [addingMember, setAddingMember] = useState(false);
+  const creatingRef = useRef(false);
 
-  const load = () => listItems('groups').then(setGroups);
-  useEffect(load, []);
+  const load = useCallback(async () => {
+    try {
+      const items = await listItems('groups');
+      setGroups(items);
+      setLoadState('ready');
+      return items;
+    } catch {
+      setLoadState('error');
+      return [];
+    }
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
 
   async function createGroup(event) {
     event.preventDefault();
-    const group = await addItem('groups', {
-      code: makeGroupCode(), name: groupName, members: [],
-    });
-    setActive(group);
-    load();
+    if (creatingRef.current) return; // block double-submit / double-click
+    if (!groupName.trim() || !yourName.trim()) {
+      setCreateError('Enter a group name and your name.');
+      return;
+    }
+    creatingRef.current = true;
+    setCreating(true);
+    setCreateError('');
+    try {
+      const group = await addItem('groups', {
+        code: makeGroupCode(),
+        name: groupName.trim(),
+        // The creator is the first member, so the split includes them.
+        members: [{ name: yourName.trim(), pages: 0, amount: 0, creator: true }],
+      });
+      setActive(group);
+      setGroupName('');
+      setYourName('');
+      setJoinError('');
+      load();
+    } catch {
+      setCreateError('Could not create the group. Please try again.');
+    } finally {
+      creatingRef.current = false;
+      setCreating(false);
+    }
   }
 
-  function joinGroup(event) {
+  async function joinGroup(event) {
     event.preventDefault();
-    const found = groups.find((g) => g.code === joinCode.trim().toUpperCase());
-    setActive(found || null);
-    setError(found ? '' : 'No group found with that code.');
+    if (joining) return;
+    const wanted = joinCode.trim().toUpperCase();
+    if (!wanted) {
+      setJoinError('Enter the group code shared with you.');
+      return;
+    }
+    setJoining(true);
+    try {
+      // Reload first so a group created moments ago (or on another tab) is found.
+      const items = await load();
+      const found = items.find((g) => String(g.code || '').toUpperCase() === wanted);
+      if (found) {
+        setActive(found);
+        setJoinError('');
+        setJoinCode('');
+      } else {
+        // Keep the currently open group visible; only show the error.
+        setJoinError('No group found with that code. Check the code and try again.');
+      }
+    } finally {
+      setJoining(false);
+    }
   }
 
   async function addMember(event) {
     event.preventDefault();
-    const members = [
-      ...(active.members || []),
-      { name: memberName, pages: Number(memberPages), amount: Number(memberAmount) },
-    ];
-    await updateItem('groups', active.id, { members });
-    setActive({ ...active, members });
-    setMemberName(''); setMemberPages(''); setMemberAmount('');
-    load();
+    if (!active || addingMember) return;
+    const pages = Number(memberPages);
+    const amount = Number(memberAmount);
+    if (!memberName.trim()) { setMemberError('Enter the member name.'); return; }
+    if (!Number.isInteger(pages) || pages < 1) { setMemberError('Pages must be at least 1.'); return; }
+    if (!Number.isFinite(amount) || amount < 0) { setMemberError('Amount cannot be negative.'); return; }
+    setAddingMember(true);
+    setMemberError('');
+    try {
+      const members = [
+        ...(active.members || []),
+        { name: memberName.trim(), pages, amount },
+      ];
+      await updateItem('groups', active.id, { members });
+      setActive({ ...active, members });
+      setMemberName(''); setMemberPages(''); setMemberAmount('');
+      load();
+    } catch {
+      setMemberError('Could not add the member. Please try again.');
+    } finally {
+      setAddingMember(false);
+    }
   }
 
-  const total = (active?.members || []).reduce((sum, m) => sum + m.amount, 0);
+  const members = active?.members || [];
+  const total = members.reduce((sum, m) => sum + (Number(m.amount) || 0), 0);
 
   return (
     <main className="section narrow">
@@ -53,46 +126,66 @@ export default function Groups() {
         Printing notes for the whole group? Create a group, share the code, and add each
         member's pages and amount so the bill split is clear for everyone.
       </p>
+      {loadState === 'loading' && <p className="muted">Loading groups…</p>}
+      {loadState === 'error' && (
+        <p className="error">Could not load saved groups. You can still create a new group below.</p>
+      )}
 
       <div className="grid two">
-        <form onSubmit={createGroup} className="form card">
+        <form onSubmit={createGroup} className="form card" noValidate>
           <h3>Create a group</h3>
           <label>Group name<input value={groupName} onChange={(e) => setGroupName(e.target.value)} placeholder="CSE-A notes" required /></label>
           <label>Your name<input value={yourName} onChange={(e) => setYourName(e.target.value)} required /></label>
-          <button className="btn primary">Create group</button>
+          <button className="btn primary" disabled={creating}>
+            {creating ? 'Creating…' : 'Create group'}
+          </button>
+          {createError && <p className="error">{createError}</p>}
         </form>
-        <form onSubmit={joinGroup} className="form card">
+        <form onSubmit={joinGroup} className="form card" noValidate>
           <h3>Join with a code</h3>
-          <label>Group code<input value={joinCode} onChange={(e) => setJoinCode(e.target.value)} required /></label>
-          <button className="btn">Join group</button>
-          {error && <p className="error">{error}</p>}
+          <label>Group code<input value={joinCode} onChange={(e) => setJoinCode(e.target.value)} placeholder="For example AB12CD" required /></label>
+          <button className="btn" disabled={joining}>{joining ? 'Joining…' : 'Join group'}</button>
+          {joinError && <p className="error">{joinError}</p>}
         </form>
       </div>
 
-      {active && (
+      {active ? (
         <section className="card">
           <h3>{active.name}</h3>
           <p>Share this group code: <strong className="otp">{active.code}</strong></p>
-          {(active.members || []).length > 0 && (
+          {members.length > 0 ? (
             <table className="rate-table">
               <thead><tr><th>Member</th><th>Pages</th><th>Share</th></tr></thead>
               <tbody>
-                {active.members.map((m, i) => (
-                  <tr key={i}><td>{m.name}</td><td>{m.pages}</td><td>{formatRupees(m.amount)}</td></tr>
+                {members.map((m, i) => (
+                  <tr key={i}>
+                    <td>{m.name}{m.creator ? ' (creator)' : ''}</td>
+                    <td>{m.pages}</td>
+                    <td>{formatRupees(m.amount)}</td>
+                  </tr>
                 ))}
                 <tr><td><strong>Total</strong></td><td></td><td><strong>{formatRupees(total)}</strong></td></tr>
               </tbody>
             </table>
+          ) : (
+            <p className="muted">No members yet. Add the first member below.</p>
           )}
-          <form onSubmit={addMember} className="form">
+          <form onSubmit={addMember} className="form" noValidate>
             <div className="form-row">
               <label>Member name<input value={memberName} onChange={(e) => setMemberName(e.target.value)} required /></label>
-              <label>Pages<input type="number" min="1" value={memberPages} onChange={(e) => setMemberPages(e.target.value)} required /></label>
-              <label>Amount (₹)<input type="number" min="0" value={memberAmount} onChange={(e) => setMemberAmount(e.target.value)} required /></label>
+              <label>Pages<input type="number" min="1" step="1" value={memberPages} onChange={(e) => setMemberPages(e.target.value)} required /></label>
+              <label>Amount (₹)<input type="number" min="0" step="1" value={memberAmount} onChange={(e) => setMemberAmount(e.target.value)} required /></label>
             </div>
-            <button className="btn">Add member</button>
+            {memberError && <p className="error">{memberError}</p>}
+            <button className="btn" disabled={addingMember}>
+              {addingMember ? 'Adding…' : 'Add member'}
+            </button>
           </form>
         </section>
+      ) : (
+        loadState === 'ready' && groups.length === 0 && (
+          <p className="muted">No groups yet. Create one above and share its code with your group.</p>
+        )
       )}
     </main>
   );

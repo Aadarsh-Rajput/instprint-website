@@ -20,6 +20,8 @@ const sampleShop = {
   location: 'Near main gate',
   phone: '',
   open: true,
+  opensAt: 8,
+  closesAt: 20,
   pin: '1234',
   rates: { bw: 2, colour: 10, binding: 40, lamination: 30, staple: 5 },
   createdAt: Date.now(),
@@ -28,9 +30,48 @@ const sampleShop = {
 function readLocal() {
   try {
     const raw = localStorage.getItem(LOCAL_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      // Never trust the saved shape: a half-written or older record must
+      // not crash a page. Missing collections become empty lists.
+      if (parsed && typeof parsed === 'object') {
+        return {
+          shops: Array.isArray(parsed.shops) ? parsed.shops : [sampleShop],
+          orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+          groups: Array.isArray(parsed.groups) ? parsed.groups : [],
+        };
+      }
+    }
   } catch { /* fall through to seed */ }
   return { shops: [sampleShop], orders: [], groups: [] };
+}
+
+// Fill in safe defaults so pages can render any saved/remote record
+// without checking every field (missing rates used to blank pages).
+function normalize(kind, item) {
+  if (!item || typeof item !== 'object') return null;
+  if (kind === 'shops') {
+    const rates = item.rates && typeof item.rates === 'object' ? item.rates : {};
+    return {
+      ...item,
+      name: item.name || 'Unnamed shop',
+      location: item.location || '',
+      rates: {
+        bw: Number(rates.bw) || 0,
+        colour: Number(rates.colour) || 0,
+        binding: Number(rates.binding) || 0,
+        lamination: Number(rates.lamination) || 0,
+        staple: Number(rates.staple) || 0,
+      },
+    };
+  }
+  if (kind === 'orders') {
+    return { ...item, code: String(item.code || ''), phone: String(item.phone || '') };
+  }
+  if (kind === 'groups') {
+    return { ...item, code: String(item.code || ''), members: Array.isArray(item.members) ? item.members : [] };
+  }
+  return item;
 }
 
 function writeLocal(data) {
@@ -40,11 +81,14 @@ function writeLocal(data) {
 const newId = () => Math.random().toString(36).slice(2, 10);
 
 export async function listItems(kind) {
+  let items;
   if (backendMode === 'firebase') {
     const snap = await getDocs(collection(db, kind));
-    return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  } else {
+    items = readLocal()[kind] || [];
   }
-  return readLocal()[kind] || [];
+  return (Array.isArray(items) ? items : []).map((item) => normalize(kind, item)).filter(Boolean);
 }
 
 export async function addItem(kind, item) {

@@ -35,7 +35,7 @@ export default function Home({ setView }) {
         <img
           className="hero-photo"
           src="https://images.unsplash.com/photo-1562564055-71e051d33c19?w=1200&q=80&auto=format&fit=crop"
-          alt="A printer printing documents in a print shop"
+          alt="Two people reviewing printed documents at a table"
         />
       </section>
 

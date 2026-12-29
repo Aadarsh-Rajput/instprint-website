@@ -1,16 +1,24 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { addItem, listItems, uploadDocument, backendMode } from '../services/store.js';
 import { calculatePrice, formatRupees, makeOrderCode, makeOtp } from '../utils/pricing.js';
+import { normalizeIndianMobile, PHONE_ERROR } from '../utils/validate.js';
 import { scanPdf } from '../utils/pdfScan.js';
 
-export default function NewOrder() {
+const MAX_FILE_BYTES = 25 * 1024 * 1024; // 25 MB
+
+export default function NewOrder({ routeParams }) {
+  const preselectedShopId = routeParams?.get('shop') || '';
   const [shops, setShops] = useState([]);
+  const [shopsState, setShopsState] = useState('loading'); // loading | ready | error
   const [shopId, setShopId] = useState('');
   const [file, setFile] = useState(null);
-  const [pages, setPages] = useState(0);
-  const [colourPages, setColourPages] = useState(0);
+  // Page counts are kept as text so the field can be blank or hold an
+  // invalid value that we explain, instead of silently snapping to 0.
+  const [pages, setPages] = useState('');
+  const [colourPages, setColourPages] = useState('');
+  const [copies, setCopies] = useState('1');
   const [scanNote, setScanNote] = useState('');
-  const [copies, setCopies] = useState(1);
+  const [scanning, setScanning] = useState(false);
   const [duplex, setDuplex] = useState(false);
   const [paper, setPaper] = useState('A4');
   const [options, setOptions] = useState({ binding: false, lamination: false, staple: false });
@@ -19,52 +27,126 @@ export default function NewOrder() {
   const [placed, setPlaced] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const scanToken = useRef(0);
 
   useEffect(() => {
-    listItems('shops').then((items) => {
-      setShops(items);
-      if (items[0]) setShopId(items[0].id);
-    });
-  }, []);
+    let cancelled = false;
+    listItems('shops')
+      .then((items) => {
+        if (cancelled) return;
+        setShops(items);
+        setShopsState('ready');
+        const preselected = items.find((s) => s.id === preselectedShopId);
+        setShopId((current) =>
+          items.some((s) => s.id === current) ? current : (preselected?.id || items[0]?.id || ''));
+      })
+      .catch(() => {
+        if (!cancelled) setShopsState('error');
+      });
+    return () => { cancelled = true; };
+  }, [preselectedShopId]);
 
   const shop = shops.find((s) => s.id === shopId);
+  const pagesNum = Number(pages);
+  const colourNum = colourPages === '' ? 0 : Number(colourPages);
+  const copiesNum = Number(copies);
+
+  const pagesError =
+    pages === ''
+      ? (submitted ? 'Enter the total number of pages (at least 1).' : '')
+      : (!Number.isInteger(pagesNum) || pagesNum < 1
+        ? 'Total pages must be at least 1.'
+        : '');
+  const colourError =
+    colourPages !== '' && (!Number.isInteger(colourNum) || colourNum < 0)
+      ? 'Colour pages cannot be negative.'
+      : (Number.isInteger(pagesNum) && pagesNum >= 1 && colourNum > pagesNum
+        ? `Colour pages cannot be more than total pages (${pagesNum}). Please correct it.`
+        : '');
+  const copiesError =
+    copies === '' || !Number.isInteger(copiesNum) || copiesNum < 1
+      ? 'Copies must be at least 1.'
+      : '';
+  const phoneError =
+    (phone !== '' || submitted) && !normalizeIndianMobile(phone) ? PHONE_ERROR : '';
+
+  // Price is always computed with clamped values, so the summary can never
+  // charge for colour pages beyond the total, or for zero copies.
   const price = useMemo(() => {
-    if (!shop || !pages) return null;
-    return calculatePrice({ pages, colourPages, copies, options, rates: shop.rates });
-  }, [shop, pages, colourPages, copies, options]);
+    if (!shop) return null;
+    return calculatePrice({
+      pages: Number.isFinite(pagesNum) ? pagesNum : 0,
+      colourPages: Number.isFinite(colourNum) ? colourNum : 0,
+      copies: Number.isFinite(copiesNum) ? copiesNum : 1,
+      options,
+      rates: shop.rates,
+    });
+  }, [shop, pagesNum, colourNum, copiesNum, options]);
 
   async function handleFile(event) {
-    const selected = event.target.files[0];
+    const selected = event.target.files?.[0];
     if (!selected) return;
-    setFile(selected);
+    const token = ++scanToken.current;
     setError('');
-    if (selected.type === 'application/pdf') {
+    const isPdf = selected.type === 'application/pdf' || /\.pdf$/i.test(selected.name);
+    const isImage = selected.type.startsWith('image/');
+    if (!isPdf && !isImage) {
+      setFile(null);
+      event.target.value = '';
+      setScanNote('');
+      setError('Please choose a PDF or a photo (JPG/PNG). Other file types cannot be printed here yet.');
+      return;
+    }
+    if (selected.size > MAX_FILE_BYTES) {
+      setFile(null);
+      event.target.value = '';
+      setScanNote('');
+      setError('That file is larger than 25 MB. Please compress it or split it, then try again.');
+      return;
+    }
+    setFile(selected);
+    if (isPdf) {
+      setScanning(true);
       setScanNote('Scanning pages…');
       try {
         const result = await scanPdf(selected);
-        setPages(result.pages);
-        setColourPages(result.colourPageNumbers.length);
+        if (scanToken.current !== token) return; // a newer file replaced this one
+        if (!result.pages || result.pages < 1) throw new Error('no pages');
+        setPages(String(result.pages));
+        setColourPages(String(result.colourPageNumbers.length));
         setScanNote(
           `${result.pages} pages found. Colour pages: ${
             result.colourPageNumbers.length ? result.colourPageNumbers.join(', ') : 'none'
           }. You can correct the counts below.`,
         );
       } catch {
-        setScanNote('Could not scan this PDF automatically. Enter page counts manually.');
+        if (scanToken.current !== token) return;
+        setScanNote(
+          'We could not scan this PDF automatically (it may be protected or damaged). ' +
+          'Please enter the total and colour page counts manually below — your order can still be placed.',
+        );
+      } finally {
+        if (scanToken.current === token) setScanning(false);
       }
     } else {
-      setPages(1);
-      setColourPages(1);
+      setPages('1');
+      setColourPages('1');
       setScanNote('Photo added as 1 colour page. Adjust below if needed.');
     }
   }
 
   async function placeOrder(event) {
     event.preventDefault();
-    if (!shop || !file || !pages) {
-      setError('Choose a shop, add your file and confirm the page count.');
-      return;
-    }
+    setSubmitted(true);
+    const mobile = normalizeIndianMobile(phone);
+    if (!shop) { setError('Choose a print shop first.'); return; }
+    if (!file) { setError('Add your PDF or photo file.'); return; }
+    if (pagesError || pages === '') { setError('Please fix the total page count.'); return; }
+    if (colourError) { setError('Please fix the colour page count.'); return; }
+    if (copiesError) { setError('Please fix the number of copies.'); return; }
+    if (!mobile) { setError(PHONE_ERROR); return; }
+    if (busy || scanning) return;
     setBusy(true);
     setError('');
     try {
@@ -73,13 +155,14 @@ export default function NewOrder() {
       const fileUrl = await uploadDocument(file, code);
       const order = await addItem('orders', {
         code, otp, shopId: shop.id, shopName: shop.name,
-        customerName: name, phone, fileName: file.name, fileUrl,
-        pages, colourPages, copies, duplex, paper, options,
+        customerName: name.trim(), phone: mobile, fileName: file.name, fileUrl,
+        pages: price.pages, colourPages: price.colourPages, copies: price.copies,
+        duplex, paper, options,
         total: price.total, status: 'Placed',
       });
       setPlaced(order);
     } catch (err) {
-      setError(`Could not place the order: ${err.message}`);
+      setError(`Could not place the order: ${err?.message || 'please try again.'}`);
     } finally {
       setBusy(false);
     }
@@ -106,11 +189,15 @@ export default function NewOrder() {
   return (
     <main className="section narrow">
       <h1>New print order</h1>
-      <form onSubmit={placeOrder} className="form">
+      <form onSubmit={placeOrder} className="form" noValidate>
         <label>
           Print shop
           <select value={shopId} onChange={(e) => setShopId(e.target.value)} required>
-            {shops.length === 0 && <option value="">No shops yet — add one on the Shops page</option>}
+            {shopsState === 'loading' && <option value="">Loading shops…</option>}
+            {shopsState === 'error' && <option value="">Could not load shops — please reload</option>}
+            {shopsState === 'ready' && shops.length === 0 && (
+              <option value="">No shops yet — add one on the Shops page</option>
+            )}
             {shops.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name} — B/W {formatRupees(s.rates.bw)}, colour {formatRupees(s.rates.colour)}
@@ -127,13 +214,29 @@ export default function NewOrder() {
 
         <div className="form-row">
           <label>Total pages
-            <input type="number" min="1" value={pages || ''} onChange={(e) => setPages(Number(e.target.value))} required />
+            <input
+              type="number" min="1" step="1" inputMode="numeric"
+              value={pages} onChange={(e) => setPages(e.target.value)}
+              aria-invalid={Boolean(pagesError)} required
+            />
+            {pagesError && <span className="field-error">{pagesError}</span>}
           </label>
           <label>Colour pages
-            <input type="number" min="0" max={pages || undefined} value={colourPages} onChange={(e) => setColourPages(Number(e.target.value))} />
+            <input
+              type="number" min="0" step="1" inputMode="numeric"
+              max={pagesNum >= 1 ? pagesNum : undefined}
+              value={colourPages} onChange={(e) => setColourPages(e.target.value)}
+              aria-invalid={Boolean(colourError)}
+            />
+            {colourError && <span className="field-error">{colourError}</span>}
           </label>
           <label>Copies
-            <input type="number" min="1" value={copies} onChange={(e) => setCopies(Number(e.target.value))} />
+            <input
+              type="number" min="1" step="1" inputMode="numeric"
+              value={copies} onChange={(e) => setCopies(e.target.value)}
+              aria-invalid={Boolean(copiesError)} required
+            />
+            {copiesError && <span className="field-error">{copiesError}</span>}
           </label>
         </div>
 
@@ -149,19 +252,21 @@ export default function NewOrder() {
           </label>
         </div>
 
-        <fieldset>
+        <fieldset className="finishing">
           <legend>Finishing</legend>
-          {['binding', 'lamination', 'staple'].map((key) => (
-            <label className="check" key={key}>
-              <input
-                type="checkbox"
-                checked={options[key]}
-                onChange={(e) => setOptions({ ...options, [key]: e.target.checked })}
-              />
-              {key[0].toUpperCase() + key.slice(1)}
-              {shop ? ` (${formatRupees(shop.rates[key])})` : ''}
-            </label>
-          ))}
+          <div className="finishing-options">
+            {['binding', 'lamination', 'staple'].map((key) => (
+              <label className="check" key={key}>
+                <input
+                  type="checkbox"
+                  checked={options[key]}
+                  onChange={(e) => setOptions({ ...options, [key]: e.target.checked })}
+                />
+                {key[0].toUpperCase() + key.slice(1)}
+                {shop ? ` (${formatRupees(shop.rates[key])})` : ''}
+              </label>
+            ))}
+          </div>
         </fieldset>
 
         <div className="form-row">
@@ -169,18 +274,36 @@ export default function NewOrder() {
             <input value={name} onChange={(e) => setName(e.target.value)} required />
           </label>
           <label>Phone number
-            <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" required />
+            <input
+              value={phone} onChange={(e) => setPhone(e.target.value)}
+              inputMode="tel" autoComplete="tel" placeholder="98765 43210"
+              aria-invalid={Boolean(phoneError)} required
+            />
+            {phoneError && <span className="field-error">{phoneError}</span>}
           </label>
         </div>
 
-        {price && (
-          <div className="price-box">
-            <p>{price.bwPages} B/W pages + {price.colourPages} colour pages, {copies} {copies === 1 ? 'copy' : 'copies'}</p>
-            <p className="price-total">Total: {formatRupees(price.total)}</p>
-          </div>
-        )}
+        <div className="price-box" aria-live="polite">
+          {!shop && <p>Select a print shop to see the price.</p>}
+          {shop && price && price.pages < 1 && (
+            <p>Add your file or enter the total page count to see the exact price.</p>
+          )}
+          {shop && price && price.pages >= 1 && (
+            <>
+              <p>
+                {price.bwPages} B/W pages + {price.colourPages} colour pages,{' '}
+                {price.copies} {price.copies === 1 ? 'copy' : 'copies'}
+                {colourError ? ' (colour pages capped at the total until corrected)' : ''}
+                {copiesError ? ' (counted as 1 copy until corrected)' : ''}
+              </p>
+              <p className="price-total">Total: {formatRupees(price.total)}</p>
+            </>
+          )}
+        </div>
         {error && <p className="error">{error}</p>}
-        <button className="btn primary" disabled={busy}>{busy ? 'Placing order…' : 'Place order'}</button>
+        <button className="btn primary" disabled={busy || scanning}>
+          {busy ? 'Placing order…' : scanning ? 'Scanning file…' : 'Place order'}
+        </button>
       </form>
     </main>
   );

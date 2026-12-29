@@ -1,80 +1,188 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { listItems, updateItem } from '../services/store.js';
 import { formatRupees } from '../utils/pricing.js';
 
 const flow = ['Placed', 'Accepted', 'Printing', 'Ready', 'Collected'];
+// Only the unlocked shop id is remembered for this browser tab session —
+// never the PIN itself. Refreshing the page keeps the desk unlocked;
+// closing the tab locks it again.
+const UNLOCK_KEY = 'instprint-desk-unlocked-shop';
 
 export default function ShopDesk() {
   const [shops, setShops] = useState([]);
+  const [loadState, setLoadState] = useState('loading');
   const [shopId, setShopId] = useState('');
   const [pin, setPin] = useState('');
-  const [unlocked, setUnlocked] = useState(false);
+  const [unlockedShopId, setUnlockedShopId] = useState('');
   const [orders, setOrders] = useState([]);
+  const [ordersState, setOrdersState] = useState('idle');
   const [otpInputs, setOtpInputs] = useState({});
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    listItems('shops').then((items) => {
-      setShops(items);
-      if (items[0]) setShopId(items[0].id);
-    });
+  const loadOrders = useCallback(async () => {
+    setOrdersState('loading');
+    try {
+      setOrders(await listItems('orders'));
+      setOrdersState('ready');
+    } catch {
+      setOrdersState('error');
+    }
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    listItems('shops')
+      .then((items) => {
+        if (cancelled) return;
+        setShops(items);
+        setLoadState('ready');
+        let remembered = '';
+        try { remembered = sessionStorage.getItem(UNLOCK_KEY) || ''; } catch { /* ignore */ }
+        const rememberedShop = items.find((s) => s.id === remembered);
+        if (rememberedShop) {
+          setShopId(rememberedShop.id);
+          setUnlockedShopId(rememberedShop.id);
+          loadOrders();
+        } else {
+          if (remembered) {
+            try { sessionStorage.removeItem(UNLOCK_KEY); } catch { /* ignore */ }
+          }
+          setShopId(items[0]?.id || '');
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setLoadState('error');
+      });
+    return () => { cancelled = true; };
+  }, [loadOrders]);
+
   const shop = shops.find((s) => s.id === shopId);
+  const unlockedShop = shops.find((s) => s.id === unlockedShopId);
   const shopOrders = orders
-    .filter((o) => o.shopId === shopId)
-    .sort((a, b) => b.createdAt - a.createdAt);
+    .filter((o) => o.shopId === unlockedShopId)
+    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   const earnings = shopOrders
     .filter((o) => o.status === 'Collected')
-    .reduce((sum, o) => sum + o.total, 0);
+    .reduce((sum, o) => sum + (Number(o.total) || 0), 0);
 
   async function unlock(event) {
     event.preventDefault();
-    if (!shop || pin !== shop.pin) {
+    if (loadState !== 'ready') return;
+    if (!shop) {
+      setError('No shop selected. Add a shop on the Shops page first.');
+      return;
+    }
+    if (pin !== shop.pin) {
       setError('Wrong PIN for this shop.');
       return;
     }
     setError('');
-    setUnlocked(true);
-    setOrders(await listItems('orders'));
+    setPin('');
+    setUnlockedShopId(shop.id);
+    try { sessionStorage.setItem(UNLOCK_KEY, shop.id); } catch { /* ignore */ }
+    loadOrders();
+  }
+
+  function lock() {
+    setUnlockedShopId('');
+    setOrders([]);
+    setError('');
+    try { sessionStorage.removeItem(UNLOCK_KEY); } catch { /* ignore */ }
   }
 
   async function moveOrder(order, nextStatus) {
+    if (busy) return;
     if (nextStatus === 'Collected' && otpInputs[order.id] !== order.otp) {
       setError(`Enter the correct pickup OTP for order ${order.code} before marking collected.`);
       return;
     }
+    setBusy(true);
     setError('');
-    await updateItem('orders', order.id, { status: nextStatus });
-    setOrders(await listItems('orders'));
+    try {
+      await updateItem('orders', order.id, { status: nextStatus });
+      await loadOrders();
+    } catch {
+      setError('Could not update that order. Please try again.');
+    } finally {
+      setBusy(false);
+    }
   }
 
-  if (!unlocked) {
+  // Loading / error states first: the desk must never render blank while
+  // shops are still loading (that used to crash on shop.name).
+  if (loadState === 'loading') {
+    return (
+      <main className="section narrow">
+        <h1>Shop Desk</h1>
+        <p className="muted">Loading shops…</p>
+      </main>
+    );
+  }
+  if (loadState === 'error') {
+    return (
+      <main className="section narrow">
+        <h1>Shop Desk</h1>
+        <p className="error">Could not load shops. Please reload the page and try again.</p>
+        <button className="btn primary" onClick={() => window.location.reload()}>Reload</button>
+      </main>
+    );
+  }
+
+  if (!unlockedShop) {
     return (
       <main className="section narrow">
         <h1>Shop Desk</h1>
         <p className="muted">For print shop owners: unlock with the PIN you set when adding your shop.</p>
-        <form onSubmit={unlock} className="form">
-          <label>Shop
-            <select value={shopId} onChange={(e) => setShopId(e.target.value)} required>
-              {shops.length === 0 && <option value="">No shops yet</option>}
-              {shops.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-            </select>
-          </label>
-          <label>PIN<input type="password" value={pin} onChange={(e) => setPin(e.target.value)} required /></label>
-          <button className="btn primary">Unlock Shop Desk</button>
-          {error && <p className="error">{error}</p>}
-        </form>
+        {shops.length === 0 ? (
+          <p className="muted">No shops have joined yet. Add your shop on the Shops page first.</p>
+        ) : (
+          <form onSubmit={unlock} className="form" noValidate>
+            <label>Shop
+              <select value={shopId} onChange={(e) => setShopId(e.target.value)} required>
+                {shops.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            </label>
+            <label>PIN
+              <input
+                type="password"
+                value={pin}
+                onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                inputMode="numeric"
+                autoComplete="current-password"
+                maxLength="4"
+                placeholder="••••"
+                required
+              />
+            </label>
+            <button className="btn primary">Unlock Shop Desk</button>
+            {error && <p className="error">{error}</p>}
+          </form>
+        )}
       </main>
     );
   }
 
   return (
     <main className="section">
-      <h1>{shop.name} — order queue</h1>
-      <p className="muted">{shopOrders.length} orders · collected earnings {formatRupees(earnings)}</p>
+      <h1>{unlockedShop.name} — order queue</h1>
+      <p className="muted">
+        {shopOrders.length} orders · collected earnings {formatRupees(earnings)}
+      </p>
+      <div className="hero-actions">
+        <button className="btn" onClick={loadOrders} disabled={ordersState === 'loading'}>
+          {ordersState === 'loading' ? 'Refreshing…' : 'Refresh orders'}
+        </button>
+        <button className="btn" onClick={lock}>Lock Shop Desk</button>
+      </div>
       {error && <p className="error">{error}</p>}
-      {shopOrders.length === 0 && <p className="muted">No orders yet. New student orders will appear here.</p>}
+      {ordersState === 'loading' && <p className="muted">Loading orders…</p>}
+      {ordersState === 'error' && (
+        <p className="error">Could not load orders. Tap Refresh orders to try again.</p>
+      )}
+      {ordersState === 'ready' && shopOrders.length === 0 && (
+        <p className="muted">No orders yet. New student orders will appear here.</p>
+      )}
       <div className="order-list">
         {shopOrders.map((order) => {
           const next = flow[flow.indexOf(order.status) + 1];
@@ -95,11 +203,12 @@ export default function ShopDesk() {
                   {next === 'Collected' && (
                     <input
                       placeholder="Customer OTP"
+                      inputMode="numeric"
                       value={otpInputs[order.id] || ''}
                       onChange={(e) => setOtpInputs({ ...otpInputs, [order.id]: e.target.value })}
                     />
                   )}
-                  <button className="btn primary" onClick={() => moveOrder(order, next)}>
+                  <button className="btn primary" disabled={busy} onClick={() => moveOrder(order, next)}>
                     Mark {next}
                   </button>
                 </div>
