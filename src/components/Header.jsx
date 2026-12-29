@@ -27,6 +27,7 @@ export default function Header({ view, setView }) {
             {label}
           </button>
         ))}
+        <button className="btn primary" onClick={() => setView('order')}>Print now</button>
       </nav>
     </header>
   );
