@@ -19,6 +19,8 @@ export async function scanPdf(file) {
     canvas.width = Math.max(1, Math.floor(viewport.width));
     canvas.height = Math.max(1, Math.floor(viewport.height));
     const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     await page.render({ canvasContext: ctx, viewport }).promise;
 
     const { data: pixels } = ctx.getImageData(0, 0, canvas.width, canvas.height);
@@ -27,9 +29,11 @@ export async function scanPdf(file) {
     for (let i = 0; i < pixels.length; i += 16) { // sample every 4th pixel
       const r = pixels[i]; const g = pixels[i + 1]; const b = pixels[i + 2];
       sampled += 1;
-      if (Math.max(r, g, b) - Math.min(r, g, b) > 35) colourPixels += 1;
+      // Black/grey text has R ≈ G ≈ B (spread near 0), so it never counts.
+      // A clear spread means real colour ink (e.g. a red block: 255,0,0).
+      if (Math.max(r, g, b) - Math.min(r, g, b) > 40) colourPixels += 1;
     }
-    if (sampled && colourPixels / sampled > 0.005) colourPageNumbers.push(pageNo);
+    if (sampled && colourPixels / sampled > 0.002) colourPageNumbers.push(pageNo);
   }
 
   const pages = pdf.numPages;

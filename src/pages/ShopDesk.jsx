@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { listItems, updateItem } from '../services/store.js';
+import { backendMode, listItems, updateItem } from '../services/store.js';
 import { formatRupees } from '../utils/pricing.js';
 
 const flow = ['Placed', 'Accepted', 'Printing', 'Ready', 'Collected'];
@@ -196,7 +196,24 @@ export default function ShopDesk() {
                   {order.duplex ? ' · double-sided' : ''}
                 </p>
                 <p>Status: <strong>{order.status}</strong> · Total {formatRupees(order.total)}</p>
-                {order.fileUrl && <a href={order.fileUrl} target="_blank" rel="noreferrer">Download document</a>}
+                {(order.fileDataUrl || order.fileUrl) ? (
+                  <p>
+                    <a
+                      className="btn"
+                      href={order.fileDataUrl || order.fileUrl}
+                      download={order.fileName || 'document'}
+                      {...(order.fileUrl ? { target: '_blank', rel: 'noreferrer' } : {})}
+                    >
+                      Download file
+                    </a>
+                  </p>
+                ) : (
+                  <p className="muted">
+                    {backendMode === 'local'
+                      ? 'File not stored in local mode — connect Firebase for shop downloads.'
+                      : 'File not available for download.'}
+                  </p>
+                )}
               </div>
               {next && (
                 <div className="order-actions">

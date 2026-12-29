@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { addItem, listItems, uploadDocument, backendMode } from '../services/store.js';
-import { calculatePrice, formatRupees, makeOrderCode, makeOtp } from '../utils/pricing.js';
+import {
+  calculatePrice, formatHour, formatRupees, isShopOpenNow, makeOrderCode, makeOtp, shopHours,
+} from '../utils/pricing.js';
 import { normalizeIndianMobile, PHONE_ERROR } from '../utils/validate.js';
 import { scanPdf } from '../utils/pdfScan.js';
 
@@ -28,7 +30,13 @@ export default function NewOrder({ routeParams }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [now, setNow] = useState(() => new Date());
   const scanToken = useRef(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 60000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -48,6 +56,10 @@ export default function NewOrder({ routeParams }) {
   }, [preselectedShopId]);
 
   const shop = shops.find((s) => s.id === shopId);
+  const shopClosed = Boolean(shop) && !isShopOpenNow(shop, now);
+  const closedWarning = shopClosed
+    ? `This shop is closed now${shopHours(shop) ? ` · opens ${formatHour(shopHours(shop).opensAt)}` : ''}. Your order will be queued for when it opens.`
+    : '';
   const pagesNum = Number(pages);
   const colourNum = colourPages === '' ? 0 : Number(colourPages);
   const copiesNum = Number(copies);
@@ -113,12 +125,18 @@ export default function NewOrder({ routeParams }) {
         const result = await scanPdf(selected);
         if (scanToken.current !== token) return; // a newer file replaced this one
         if (!result.pages || result.pages < 1) throw new Error('no pages');
+        // One detected count drives the field, the price and this message,
+        // so they can never disagree. (Previously the message listed page
+        // numbers — "Colour pages: 2" meant page 2, while the field held
+        // the count 1, which read as a contradiction.)
+        const colourCount = result.colourPageNumbers.length;
         setPages(String(result.pages));
-        setColourPages(String(result.colourPageNumbers.length));
+        setColourPages(String(colourCount));
         setScanNote(
-          `${result.pages} pages found. Colour pages: ${
-            result.colourPageNumbers.length ? result.colourPageNumbers.join(', ') : 'none'
-          }. You can correct the counts below.`,
+          `${result.pages} pages found. ${colourCount} colour ${
+            colourCount === 1 ? 'page' : 'pages'
+          }${colourCount ? ` (page${colourCount === 1 ? '' : 's'} ${result.colourPageNumbers.join(', ')})` : ''}` +
+          ` and ${result.pages - colourCount} black-and-white. You can correct the counts below.`,
         );
       } catch {
         if (scanToken.current !== token) return;
@@ -152,10 +170,14 @@ export default function NewOrder({ routeParams }) {
     try {
       const code = makeOrderCode();
       const otp = makeOtp();
-      const fileUrl = await uploadDocument(file, code);
+      const uploaded = await uploadDocument(file, code);
       const order = await addItem('orders', {
         code, otp, shopId: shop.id, shopName: shop.name,
-        customerName: name.trim(), phone: mobile, fileName: file.name, fileUrl,
+        shopClosedAtOrder: shopClosed,
+        shopOpensAt: shopHours(shop)?.opensAt ?? null,
+        customerName: name.trim(), phone: mobile, fileName: file.name,
+        fileUrl: uploaded.fileUrl, fileDataUrl: uploaded.fileDataUrl,
+        fileStored: uploaded.fileStored,
         pages: price.pages, colourPages: price.colourPages, copies: price.copies,
         duplex, paper, options,
         total: price.total, status: 'Placed',
@@ -177,6 +199,13 @@ export default function NewOrder({ routeParams }) {
           <p>Show this pickup OTP at {placed.shopName} when the order is ready:</p>
           <p className="otp">{placed.otp}</p>
           <p>Total to pay at the shop: <strong>{formatRupees(placed.total)}</strong></p>
+          {placed.shopClosedAtOrder && (
+            <p className="warning">
+              This shop is closed now
+              {placed.shopOpensAt != null ? ` · opens ${formatHour(placed.shopOpensAt)}` : ''}.
+              Your order will be queued for when it opens.
+            </p>
+          )}
           <p className="muted">Track it any time from the Track page with your order code and phone number.</p>
           {backendMode === 'local' && (
             <p className="muted">Local mode: this order is saved only in this browser until Firebase is connected.</p>
@@ -205,6 +234,7 @@ export default function NewOrder({ routeParams }) {
             ))}
           </select>
         </label>
+        {closedWarning && <p className="warning">{closedWarning}</p>}
 
         <label>
           Your file (PDF or photo)

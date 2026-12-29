@@ -70,5 +70,5 @@ export function formatHour(hour24) {
   const h = Math.floor(hour24);
   const suffix = h >= 12 ? 'PM' : 'AM';
   const display = h % 12 === 0 ? 12 : h % 12;
-  return `${display} ${suffix}`;
+  return `${display}:00 ${suffix}`;
 }

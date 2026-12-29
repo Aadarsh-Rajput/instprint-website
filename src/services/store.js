@@ -98,9 +98,19 @@ export async function addItem(kind, item) {
     return { id: refDoc.id, ...record };
   }
   const data = readLocal();
-  const saved = { id: newId(), ...record };
+  let saved = { id: newId(), ...record };
   data[kind] = [saved, ...(data[kind] || [])];
-  writeLocal(data);
+  try {
+    writeLocal(data);
+  } catch {
+    // Likely localStorage quota (a stored file data URL is large). Retry
+    // without the file bytes so the order itself is never lost; the Shop
+    // Desk then shows the honest "file not stored" note.
+    if (!saved.fileDataUrl) throw new Error('browser storage is full');
+    saved = { ...saved, fileDataUrl: null, fileStored: false };
+    data[kind] = [saved, ...(data[kind] || []).slice(1)];
+    writeLocal(data);
+  }
   return saved;
 }
 
@@ -114,12 +124,35 @@ export async function updateItem(kind, id, changes) {
   writeLocal(data);
 }
 
-// Upload the student's document. In local mode there is nowhere to upload to,
-// so we keep only the file name and say so in the UI.
+// Upload the student's document so the shop can download it from Shop Desk.
+//  - Firebase mode: upload to Storage, return the download URL.
+//  - Local mode: keep files up to ~3 MB as a data URL inside the order in
+//    localStorage (same browser only — labelled as local mode in the UI).
+//    Larger files are not stored; the Shop Desk says so honestly.
+// Returns { fileUrl, fileDataUrl, fileStored }.
+const LOCAL_FILE_MAX_BYTES = 3 * 1024 * 1024;
+
 export async function uploadDocument(file, orderCode) {
-  if (backendMode !== 'firebase' || !file) return null;
-  const path = `orders/${orderCode}/${file.name}`;
-  const fileRef = ref(storage, path);
-  await uploadBytes(fileRef, file);
-  return getDownloadURL(fileRef);
+  if (!file) return { fileUrl: null, fileDataUrl: null, fileStored: false };
+  if (backendMode === 'firebase') {
+    const path = `orders/${orderCode}/${file.name}`;
+    const fileRef = ref(storage, path);
+    await uploadBytes(fileRef, file);
+    const fileUrl = await getDownloadURL(fileRef);
+    return { fileUrl, fileDataUrl: null, fileStored: true };
+  }
+  if (file.size > LOCAL_FILE_MAX_BYTES) {
+    return { fileUrl: null, fileDataUrl: null, fileStored: false };
+  }
+  try {
+    const fileDataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+    return { fileUrl: null, fileDataUrl, fileStored: true };
+  } catch {
+    return { fileUrl: null, fileDataUrl: null, fileStored: false };
+  }
 }
