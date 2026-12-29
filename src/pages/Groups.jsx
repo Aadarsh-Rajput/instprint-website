@@ -154,25 +154,21 @@ export default function Groups() {
           <h3>{active.name}</h3>
           <p>Share this group code: <strong className="otp">{active.code}</strong></p>
           {members.length > 0 ? (
-            <table className="rate-table">
-              <thead><tr><th>Member</th><th>Pages</th><th>Share</th></tr></thead>
-              <tbody>
-                {members.map((m, i) => (
-                  <tr key={i}>
-                    <td>{m.name}{m.creator ? ' (creator)' : ''}</td>
-                    <td>{m.pages}</td>
-                    <td>{formatRupees(m.amount)}</td>
-                  </tr>
-                ))}
-                <tr><td><strong>Total</strong></td><td></td><td><strong>{formatRupees(total)}</strong></td></tr>
-              </tbody>
-            </table>
+            <ul className="member-list">
+              {members.map((m, i) => (
+                <li key={i}>
+                  <span>{m.name}{m.creator ? ' (creator)' : ''} · {m.pages} pages</span>
+                  <span className="member-share">{formatRupees(m.amount)}</span>
+                </li>
+              ))}
+              <li className="total-row"><span>Total</span><span className="member-share">{formatRupees(total)}</span></li>
+            </ul>
           ) : (
             <p className="muted">No members yet. Add the first member below.</p>
           )}
           <form onSubmit={addMember} className="form" noValidate>
-            <div className="form-row">
-              <label>Member name<input value={memberName} onChange={(e) => setMemberName(e.target.value)} required /></label>
+            <div className="form-row cols-2">
+              <label className="span-2">Member name<input value={memberName} onChange={(e) => setMemberName(e.target.value)} required /></label>
               <label>Pages<input type="number" min="1" step="1" value={memberPages} onChange={(e) => setMemberPages(e.target.value)} required /></label>
               <label>Amount (₹)<input type="number" min="0" step="1" value={memberAmount} onChange={(e) => setMemberAmount(e.target.value)} required /></label>
             </div>

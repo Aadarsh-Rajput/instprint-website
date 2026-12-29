@@ -169,7 +169,7 @@ export default function ShopDesk() {
       <p className="muted">
         {shopOrders.length} orders · collected earnings {formatRupees(earnings)}
       </p>
-      <div className="hero-actions">
+      <div className="desk-actions">
         <button className="btn" onClick={loadOrders} disabled={ordersState === 'loading'}>
           {ordersState === 'loading' ? 'Refreshing…' : 'Refresh orders'}
         </button>

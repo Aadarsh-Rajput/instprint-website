@@ -228,21 +228,28 @@ export default function NewOrder({ routeParams }) {
               <option value="">No shops yet — add one on the Shops page</option>
             )}
             {shops.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name} — B/W {formatRupees(s.rates.bw)}, colour {formatRupees(s.rates.colour)}
-              </option>
+              <option key={s.id} value={s.id}>{s.name}</option>
             ))}
           </select>
         </label>
+        {shop && (
+          <p className="shop-rates-line">
+            B/W {formatRupees(shop.rates.bw)} · Colour {formatRupees(shop.rates.colour)} ·
+            Binding {formatRupees(shop.rates.binding)} · Lamination {formatRupees(shop.rates.lamination)}
+          </p>
+        )}
         {closedWarning && <p className="warning">{closedWarning}</p>}
 
-        <label>
-          Your file (PDF or photo)
+        <label className="upload-box">
+          <strong>{file ? 'Change file' : 'Tap to choose your PDF or photo'}</strong>
+          {file
+            ? <span className="upload-file-name">{file.name}</span>
+            : <span className="hint">Assignment, notes or project report · PDF, JPG or PNG · up to 25 MB</span>}
           <input type="file" accept="application/pdf,image/*" onChange={handleFile} required />
         </label>
         {scanNote && <p className="muted">{scanNote}</p>}
 
-        <div className="form-row">
+        <div className="form-row cols-2">
           <label>Total pages
             <input
               type="number" min="1" step="1" inputMode="numeric"
@@ -305,6 +312,7 @@ export default function NewOrder({ routeParams }) {
           </label>
           <label>Phone number
             <input
+              type="tel"
               value={phone} onChange={(e) => setPhone(e.target.value)}
               inputMode="tel" autoComplete="tel" placeholder="98765 43210"
               aria-invalid={Boolean(phoneError)} required

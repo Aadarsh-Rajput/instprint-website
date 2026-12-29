@@ -5,13 +5,14 @@ export default function Footer({ setView }) {
     <footer className="site-footer">
       <div>
         <strong>InstPrint</strong>
-        <p>Upload from your phone, collect from the campus shop without standing in the queue.</p>
+        <p>Upload your PDF from your phone, collect the printout from your campus shop with an OTP.</p>
       </div>
       <div className="footer-links">
-        <button onClick={() => setView('order')}>New order</button>
-        <button onClick={() => setView('shops')}>Print shops</button>
-        <button onClick={() => setView('track')}>Track order</button>
+        <button onClick={() => setView('order')}>New print order</button>
+        <button onClick={() => setView('shops')}>Print shops and rates</button>
+        <button onClick={() => setView('track')}>Track your order</button>
         <button onClick={() => setView('groups')}>Group printing</button>
+        <button onClick={() => setView('desk')}>Shop Desk for owners</button>
       </div>
       <p className="footer-note">
         {backendMode === 'firebase'

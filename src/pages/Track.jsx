@@ -66,6 +66,7 @@ export default function Track() {
         <label>
           Phone number
           <input
+            type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             inputMode="tel"

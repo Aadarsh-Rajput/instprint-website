@@ -123,17 +123,15 @@ export default function Shops({ setView }) {
                   </span>
                 )}
               </p>
-              <table className="rate-table">
-                <tbody>
-                  <tr><td>B/W page</td><td>{formatRupees(shop.rates.bw)}</td></tr>
-                  <tr><td>Colour page</td><td>{formatRupees(shop.rates.colour)}</td></tr>
-                  <tr><td>Binding</td><td>{formatRupees(shop.rates.binding)}</td></tr>
-                  <tr><td>Lamination</td><td>{formatRupees(shop.rates.lamination)}</td></tr>
-                  <tr><td>Stapling</td><td>{formatRupees(shop.rates.staple)}</td></tr>
-                </tbody>
-              </table>
+              <ul className="rate-list compact">
+                <li><span>B/W page</span><span>{formatRupees(shop.rates.bw)}</span></li>
+                <li><span>Colour page</span><span>{formatRupees(shop.rates.colour)}</span></li>
+                <li><span>Binding</span><span>{formatRupees(shop.rates.binding)}</span></li>
+                <li><span>Lamination</span><span>{formatRupees(shop.rates.lamination)}</span></li>
+                <li><span>Stapling</span><span>{formatRupees(shop.rates.staple)}</span></li>
+              </ul>
               <button
-                className="btn primary"
+                className="btn primary block"
                 onClick={() => setView('order', { shop: shop.id })}
               >
                 Order here
@@ -150,21 +148,22 @@ export default function Shops({ setView }) {
           <label>Location<input value={form.location} onChange={set('location')} placeholder="Near main gate" required /></label>
           <label>Phone
             <input
+              type="tel"
               value={form.phone} onChange={set('phone')} inputMode="tel"
               placeholder="98765 43210" aria-invalid={Boolean(phoneError)}
             />
             {phoneError && <span className="field-error">{phoneError}</span>}
           </label>
-          <div className="form-row">
+          <div className="form-row cols-2">
             <label>Opens at (24h)<input type="number" min="0" max="23" step="1" value={form.opensAt} onChange={set('opensAt')} /></label>
             <label>Closes at (24h)<input type="number" min="1" max="24" step="1" value={form.closesAt} onChange={set('closesAt')} /></label>
           </div>
-          <div className="form-row">
+          <div className="form-row cols-2">
             <label>B/W rate (₹)<input type="number" min="0" value={form.bw} onChange={set('bw')} /></label>
             <label>Colour rate (₹)<input type="number" min="0" value={form.colour} onChange={set('colour')} /></label>
             <label>Binding (₹)<input type="number" min="0" value={form.binding} onChange={set('binding')} /></label>
           </div>
-          <div className="form-row">
+          <div className="form-row cols-2">
             <label>Lamination (₹)<input type="number" min="0" value={form.lamination} onChange={set('lamination')} /></label>
             <label>Staple (₹)<input type="number" min="0" value={form.staple} onChange={set('staple')} /></label>
             <label>Shop Desk PIN (4 digits)
