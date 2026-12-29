@@ -61,6 +61,13 @@
     <g opacity="0.16" stroke="#99f6e4" stroke-width="1">
       <path d="M0 340 H1200"/><path d="M0 380 H1200"/><path d="M620 0 V430"/><path d="M700 0 V430"/>
     </g>
+    <g fill="#5eead4" opacity="0.35">
+      <circle cx="610" cy="78" r="3"/><circle cx="646" cy="78" r="3"/><circle cx="682" cy="78" r="3"/><circle cx="718" cy="78" r="3"/>
+      <circle cx="610" cy="108" r="3"/><circle cx="646" cy="108" r="3"/><circle cx="682" cy="108" r="3"/><circle cx="718" cy="108" r="3"/>
+      <circle cx="610" cy="138" r="3"/><circle cx="646" cy="138" r="3"/><circle cx="682" cy="138" r="3"/><circle cx="718" cy="138" r="3"/>
+    </g>
+    <circle cx="640" cy="330" r="92" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="8 10" opacity="0.45"/>
+    <circle cx="640" cy="330" r="62" fill="none" stroke="#5eead4" stroke-width="1.5" opacity="0.28"/>
     <rect class="sweep" x="0" y="-30" width="190" height="500" fill="url(#shine)"/>
   </g>
   <rect x="8" y="8" width="1184" height="414" rx="30" fill="none" stroke="#2dd4bf" stroke-opacity="0.28" stroke-width="2"/>
@@ -68,9 +75,13 @@
 
   <!-- Left copy -->
   <g class="font">
-    <rect x="58" y="48" width="142" height="34" rx="17" fill="#f59e0b"/>
-    <circle class="pulse" cx="82" cy="65" r="6" fill="#07332f"/>
-    <text x="97" y="71" font-size="16" font-weight="800" fill="#07332f" letter-spacing="1.4">LIVE PROJECT</text>
+    <rect x="52" y="40" width="216" height="50" rx="25" fill="#f59e0b" opacity="0.28">
+      <animate attributeName="opacity" values="0.18;0.42;0.18" dur="2s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="58" y="46" width="204" height="38" rx="19" fill="url(#amber)" stroke="#fde68a" stroke-width="2"/>
+    <circle cx="86" cy="65" r="11" fill="#ffffff" opacity="0.95"/>
+    <circle class="pulse" cx="86" cy="65" r="6.5" fill="#dc2626"/>
+    <text x="106" y="72" font-size="18" font-weight="900" fill="#ffffff" letter-spacing="1.6">LIVE PROJECT</text>
 
     <text x="56" y="145" font-size="76" font-weight="850" fill="#faf7f2" letter-spacing="-1.5">Inst<tspan fill="#f59e0b">Print</tspan></text>
     <text x="59" y="184" font-size="29" font-weight="700" fill="#ccfbf1">Smart Student Printing</text>
@@ -86,21 +97,34 @@
       <text x="439" y="307" text-anchor="middle" fill="#0a3d38">Binding ₹40</text>
     </g>
 
-    <g class="mono" font-size="17" font-weight="700">
-      <text x="59" y="365" fill="#5eead4">React</text>
-      <text x="140" y="365" fill="#fbbf24">•</text>
-      <text x="166" y="365" fill="#5eead4">Vite</text>
-      <text x="228" y="365" fill="#fbbf24">•</text>
-      <text x="254" y="365" fill="#5eead4">pdf.js</text>
-      <text x="340" y="365" fill="#fbbf24">•</text>
-      <text x="366" y="365" fill="#5eead4">Firebase-ready</text>
+    <g font-size="15" font-weight="750" fill="#ccfbf1">
+      <circle cx="66" cy="343" r="4" fill="#f59e0b"/><text x="80" y="349">Smart colour scan</text>
+      <circle cx="266" cy="343" r="4" fill="#2dd4bf"/><text x="280" y="349">Shop Desk queue</text>
+      <circle cx="452" cy="343" r="4" fill="#f59e0b"/><text x="466" y="349">Group printing</text>
     </g>
-    <text x="59" y="397" font-size="16" fill="#a7c4bd">aadarsh-rajput.github.io/instprint-website</text>
+    <g class="mono" font-size="17" font-weight="700">
+      <text x="59" y="372" fill="#5eead4">React</text>
+      <text x="140" y="372" fill="#fbbf24">•</text>
+      <text x="166" y="372" fill="#5eead4">Vite</text>
+      <text x="228" y="372" fill="#fbbf24">•</text>
+      <text x="254" y="372" fill="#5eead4">pdf.js</text>
+      <text x="340" y="372" fill="#fbbf24">•</text>
+      <text x="366" y="372" fill="#5eead4">Firebase-ready</text>
+    </g>
+    <text x="59" y="402" font-size="16" fill="#a7c4bd">aadarsh-rajput.github.io/instprint-website</text>
   </g>
 
   <!-- Phone -->
   <g class="float" filter="url(#shadow)">
     <circle cx="995" cy="215" r="176" fill="#f4ecdd" opacity="0.96"/>
+    <rect x="800" y="118" width="92" height="122" rx="10" fill="#ffffff" opacity="0.92" transform="rotate(-10 846 179)"/>
+    <g stroke="#cbd5e1" stroke-width="5" stroke-linecap="round" transform="rotate(-10 846 179)">
+      <path d="M820 150 H874"/><path d="M820 172 H874"/><path d="M820 194 H856"/>
+    </g>
+    <rect x="1092" y="252" width="82" height="108" rx="10" fill="#fef3c7" opacity="0.95" transform="rotate(9 1133 306)"/>
+    <g stroke="#f59e0b" stroke-width="5" stroke-linecap="round" transform="rotate(9 1133 306)">
+      <path d="M1112 282 H1156"/><path d="M1112 304 H1156"/><path d="M1112 326 H1140"/>
+    </g>
     <circle cx="1112" cy="92" r="54" fill="#f59e0b" opacity="0.92"/>
     <rect x="874" y="42" width="242" height="346" rx="40" fill="#10201e"/>
     <rect x="886" y="58" width="218" height="314" rx="28" fill="#faf7f2"/>
