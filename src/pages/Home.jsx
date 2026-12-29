@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const steps = [
   ['Upload your file', 'Choose your assignment PDF or photo from your phone. InstPrint counts the pages for you.'],
@@ -47,31 +47,41 @@ function useReveal() {
 
 export default function Home({ setView }) {
   const rootRef = useReveal();
+  const [showCta, setShowCta] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShowCta(window.scrollY > 260);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   return (
     <main ref={rootRef} className="home">
       <section className="hero">
         <div className="hero-inner">
           <div>
-            <h1>Upload your PDF. We print it at your campus shop.</h1>
-            <p className="lead">
+            <h1 className="hero-anim" style={{ animationDelay: '0ms' }}>Upload your PDF. We print it at your campus shop.</h1>
+            <p className="lead hero-anim" style={{ animationDelay: '90ms' }}>
               Send assignments, notes and project reports from your phone. See the exact
               price first, then collect your printout with an OTP when it is ready —
               no waiting in the shop queue.
             </p>
-            <div className="hero-actions">
+            <div className="hero-actions hero-anim" style={{ animationDelay: '180ms' }}>
               <button className="btn primary big" onClick={() => setView('order')}>Start print order</button>
               <button className="btn big" onClick={() => setView('shops')}>See shops and rates</button>
             </div>
             <div className="price-strip">
-              <div><strong>₹2</strong><span>Black &amp; white page</span></div>
-              <div><strong>₹10</strong><span>Colour page</span></div>
-              <div><strong>₹40</strong><span>Spiral binding</span></div>
+              <div className="price-pop" style={{ animationDelay: '280ms' }}><strong>₹2</strong><span>Black &amp; white page</span></div>
+              <div className="price-pop" style={{ animationDelay: '370ms' }}><strong>₹10</strong><span>Colour page</span></div>
+              <div className="price-pop" style={{ animationDelay: '460ms' }}><strong>₹40</strong><span>Spiral binding</span></div>
             </div>
           </div>
-          <figure className="photo">
+          <figure className="photo hero-photo">
             <img
-              src="https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?w=1200&q=80&auto=format&fit=crop"
-              alt="A colour printer printing a page in a print shop"
+              src="https://images.pexels.com/photos/7014408/pexels-photo-7014408.jpeg?auto=compress&cs=tinysrgb&w=960"
+              srcSet="https://images.pexels.com/photos/7014408/pexels-photo-7014408.jpeg?auto=compress&cs=tinysrgb&w=640 640w, https://images.pexels.com/photos/7014408/pexels-photo-7014408.jpeg?auto=compress&cs=tinysrgb&w=960 960w, https://images.pexels.com/photos/7014408/pexels-photo-7014408.jpeg?auto=compress&cs=tinysrgb&w=1280 1280w"
+              sizes="(max-width: 719px) 100vw, 540px"
+              alt="A student collecting freshly printed pages from a printer"
+              fetchPriority="high"
             />
           </figure>
         </div>
@@ -79,9 +89,9 @@ export default function Home({ setView }) {
 
       <section className="section">
         <h2>How it works</h2>
-        <div className="grid four">
+        <div className="grid four steps-wrap">
           {steps.map(([title, text], i) => (
-            <article className="card step-card reveal" key={title}>
+            <article className="card step-card reveal" key={title} style={{ transitionDelay: `${i * 110}ms` }}>
               <span className="step-num">{i + 1}</span>
               <h3>{title}</h3>
               <p>{text}</p>
@@ -106,8 +116,10 @@ export default function Home({ setView }) {
           </div>
           <figure className="photo reveal">
             <img
-              src="https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=1200&q=80&auto=format&fit=crop"
-              alt="Students in a classroom with printed notes"
+              src="https://images.unsplash.com/photo-1561070791-2526d30994b5?w=960&q=80&auto=format&fit=crop"
+              srcSet="https://images.unsplash.com/photo-1561070791-2526d30994b5?w=640&q=80&auto=format&fit=crop 640w, https://images.unsplash.com/photo-1561070791-2526d30994b5?w=960&q=80&auto=format&fit=crop 960w, https://images.unsplash.com/photo-1561070791-2526d30994b5?w=1280&q=80&auto=format&fit=crop 1280w"
+              sizes="(max-width: 719px) 100vw, 540px"
+              alt="Printed colour charts and colour swatches laid out on a desk"
               loading="lazy"
             />
           </figure>
@@ -117,8 +129,8 @@ export default function Home({ setView }) {
       <section className="section">
         <h2>Why students use InstPrint</h2>
         <div className="grid two">
-          {whyPoints.map(([title, text]) => (
-            <article className="card feature-card reveal" key={title}>
+          {whyPoints.map(([title, text], i) => (
+            <article className="card feature-card reveal" key={title} style={{ transitionDelay: `${i * 80}ms` }}>
               <h3>{title}</h3>
               <p>{text}</p>
             </article>
@@ -142,8 +154,10 @@ export default function Home({ setView }) {
           </div>
           <figure className="photo reveal">
             <img
-              src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1200&q=80&auto=format&fit=crop"
-              alt="Students studying together in the campus library"
+              src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=960&q=80&auto=format&fit=crop"
+              srcSet="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=640&q=80&auto=format&fit=crop 640w, https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=960&q=80&auto=format&fit=crop 960w, https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1280&q=80&auto=format&fit=crop 1280w"
+              sizes="(max-width: 719px) 100vw, 540px"
+              alt="Students on campus working together with a laptop and printed notes"
               loading="lazy"
             />
           </figure>
@@ -153,8 +167,8 @@ export default function Home({ setView }) {
       <section className="section narrow">
         <h2>Common questions</h2>
         <div className="faq-list">
-          {faqs.map(([q, a]) => (
-            <details className="reveal" key={q}>
+          {faqs.map(([q, a], i) => (
+            <details className="reveal" key={q} style={{ transitionDelay: `${i * 60}ms` }}>
               <summary>{q}</summary>
               <p>{a}</p>
             </details>
@@ -162,7 +176,7 @@ export default function Home({ setView }) {
         </div>
       </section>
 
-      <div className="mobile-cta">
+      <div className={showCta ? 'mobile-cta show' : 'mobile-cta'} aria-hidden={!showCta}>
         <button className="btn primary big" onClick={() => setView('order')}>Start print order</button>
       </div>
     </main>

@@ -354,3 +354,110 @@ label.check {
 }
 .btn.block { width: 100%; }
 .form-row > *, .grid > *, .split > *, .hero-inner > * { min-width: 0; }
+
+/* ===== Motion + photo polish (mobile-first, transform/opacity only) ===== */
+main { animation: page-in 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); will-change: opacity, transform; }
+.reveal.in { opacity: 1; transform: none; }
+
+/* Hero entrance */
+.hero-anim { opacity: 0; animation: hero-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes hero-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.price-pop { opacity: 0; animation: price-pop 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) forwards; }
+@keyframes price-pop { from { opacity: 0; transform: translateY(10px) scale(0.94); } to { opacity: 1; transform: none; } }
+.hero-photo { overflow: hidden; border-radius: 12px; animation: hero-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) 140ms both; }
+.hero-photo img { animation: kenburns 14s ease-in-out infinite alternate; }
+@keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.06); } }
+.photo { overflow: hidden; border-radius: 12px; }
+.photo img { aspect-ratio: 4 / 3; height: auto; max-height: 280px; filter: saturate(1.08) contrast(1.03); transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.hero-photo img { max-height: 270px; }
+
+/* Header shadow + drawer + burger morph */
+.site-header { transition: box-shadow 0.25s ease; }
+.site-header.scrolled { box-shadow: 0 4px 18px rgba(20, 40, 36, 0.12); }
+.burger { display: flex; flex-direction: column; gap: 5px; width: 22px; }
+.burger span { display: block; height: 2px; background: currentColor; border-radius: 2px; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease; }
+.burger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.burger.open span:nth-child(2) { opacity: 0; }
+.burger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.nav-backdrop { display: none; }
+@media (max-width: 719px) {
+  .site-nav {
+    display: block; position: absolute; top: 100%; left: 0; right: 0;
+    background: var(--surface); border-bottom: 1px solid var(--line);
+    padding: 0.4rem 1rem 0.9rem; z-index: 49;
+    opacity: 0; transform: translateY(-10px); pointer-events: none;
+    transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 14px 28px rgba(20, 40, 36, 0.12);
+  }
+  .site-nav.open { opacity: 1; transform: none; pointer-events: auto; }
+  .nav-backdrop {
+    display: block; position: fixed; inset: 0; top: 0; z-index: 48;
+    background: rgba(18, 30, 27, 0.38); opacity: 0; pointer-events: none;
+    transition: opacity 0.28s ease;
+  }
+  .nav-backdrop.show { opacity: 1; pointer-events: auto; }
+  .site-header { z-index: 50; }
+}
+
+/* Press / hover feedback */
+.btn { transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease, box-shadow 0.2s ease; -webkit-tap-highlight-color: transparent; }
+.btn:active { transform: scale(0.98); }
+.card { transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease; }
+label.check { transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease; }
+label.check:active { transform: scale(0.99); }
+label.check:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); }
+
+/* Sticky mobile CTA slides up after scrolling */
+.mobile-cta { transform: translateY(110%); transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+.mobile-cta.show { transform: none; box-shadow: 0 -6px 20px rgba(20, 40, 36, 0.10); }
+
+/* How-it-works connecting line */
+.steps-wrap { position: relative; }
+.steps-wrap::before {
+  content: ""; position: absolute; left: 33px; top: 18px; bottom: 18px; width: 2px;
+  background: var(--line); z-index: 0;
+}
+.step-card { position: relative; z-index: 1; }
+.step-num { transition: transform 0.4s cubic-bezier(0.34, 1.4, 0.64, 1); }
+.step-card.in .step-num { transform: scale(1.12); }
+
+/* FAQ smooth open */
+.faq-list details p { animation: faq-in 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes faq-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.faq-list summary { -webkit-tap-highlight-color: transparent; }
+.faq-list summary:active { opacity: 0.7; }
+
+/* Upload dropzone */
+.upload-box { transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease; }
+.upload-box:hover, .upload-box.dragging { border-color: var(--brand); background: var(--brand-soft); }
+.upload-box.dragging { animation: drop-pulse 0.9s ease-in-out infinite; }
+@keyframes drop-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.012); } }
+.upload-box:active { transform: scale(0.99); }
+
+/* Success OTP digits pop in */
+.otp-digit { display: inline-block; opacity: 0; animation: otp-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+@keyframes otp-pop { from { opacity: 0; transform: translateY(12px) scale(0.7); } to { opacity: 1; transform: none; } }
+.card.success { animation: hero-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Track timeline progress animates in */
+.status-flow li::after { transform-origin: top; animation: line-draw 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.status-flow li.done::before { animation: dot-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes line-draw { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes dot-pop { from { transform: scale(0.4); } to { transform: scale(1); } }
+
+@media (min-width: 720px) {
+  .photo img { height: 320px; max-height: 320px; aspect-ratio: auto; }
+  .photo:hover img { transform: scale(1.03); }
+  .hero-photo:hover img { animation-play-state: paused; }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(20, 40, 36, 0.09); }
+  .steps-wrap::before { left: 6%; right: 6%; top: 34px; bottom: auto; width: auto; height: 2px; }
+  .status-flow li::after { transform-origin: left; animation-name: line-draw-x; }
+  @keyframes line-draw-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+}
+@media (max-width: 719px) {
+  .hero-inner { padding: 1.4rem 1rem 1.6rem; gap: 1.15rem; }
+  .hero h1 { font-size: 1.82rem; }
+}

@@ -6,6 +6,27 @@ import {
 import { normalizeIndianMobile, PHONE_ERROR } from '../utils/validate.js';
 import { scanPdf } from '../utils/pdfScan.js';
 
+// Smoothly tweens the displayed total when print options change.
+function AnimatedTotal({ value }) {
+  const [shown, setShown] = useState(value);
+  const prev = useRef(value);
+  useEffect(() => {
+    const from = prev.current; const to = value; prev.current = value;
+    if (from === to) { setShown(to); return undefined; }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setShown(to); return undefined; }
+    let raf; const start = performance.now();
+    const tick = (t) => {
+      const k = Math.min(1, (t - start) / 380);
+      const eased = 1 - Math.pow(1 - k, 3);
+      setShown(Math.round(from + (to - from) * eased));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return <>{formatRupees(shown)}</>;
+}
+
 const MAX_FILE_BYTES = 25 * 1024 * 1024; // 25 MB
 
 export default function NewOrder({ routeParams }) {
@@ -31,6 +52,7 @@ export default function NewOrder({ routeParams }) {
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [now, setNow] = useState(() => new Date());
+  const [dragging, setDragging] = useState(false);
   const scanToken = useRef(0);
 
   useEffect(() => {
@@ -197,7 +219,7 @@ export default function NewOrder({ routeParams }) {
           <h1>Order placed</h1>
           <p>Your order code is <strong>{placed.code}</strong>.</p>
           <p>Show this pickup OTP at {placed.shopName} when the order is ready:</p>
-          <p className="otp">{placed.otp}</p>
+          <p className="otp" aria-label={`Pickup OTP ${placed.otp}`}>{String(placed.otp).split('').map((d, i) => <span key={i} className="otp-digit" style={{ animationDelay: `${i * 90}ms` }}>{d}</span>)}</p>
           <p>Total to pay at the shop: <strong>{formatRupees(placed.total)}</strong></p>
           {placed.shopClosedAtOrder && (
             <p className="warning">
@@ -240,7 +262,7 @@ export default function NewOrder({ routeParams }) {
         )}
         {closedWarning && <p className="warning">{closedWarning}</p>}
 
-        <label className="upload-box">
+        <label className={dragging ? 'upload-box dragging' : 'upload-box'} onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={() => setDragging(false)}>
           <strong>{file ? 'Change file' : 'Tap to choose your PDF or photo'}</strong>
           {file
             ? <span className="upload-file-name">{file.name}</span>
@@ -334,7 +356,7 @@ export default function NewOrder({ routeParams }) {
                 {colourError ? ' (colour pages capped at the total until corrected)' : ''}
                 {copiesError ? ' (counted as 1 copy until corrected)' : ''}
               </p>
-              <p className="price-total">Total: {formatRupees(price.total)}</p>
+              <p className="price-total">Total: <AnimatedTotal value={price.total} /></p>
             </>
           )}
         </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const links = [
   ['home', 'Home'],
@@ -11,6 +11,13 @@ const links = [
 
 export default function Header({ view, setView }) {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   function go(key) {
     setOpen(false);
@@ -18,7 +25,7 @@ export default function Header({ view, setView }) {
   }
 
   return (
-    <header className="site-header">
+    <header className={scrolled ? 'site-header scrolled' : 'site-header'}>
       <button className="logo" onClick={() => go('home')} aria-label="InstPrint home">
         <span className="logo-mark">IP</span>
         <span>
@@ -32,12 +39,11 @@ export default function Header({ view, setView }) {
         aria-expanded={open}
         aria-label={open ? 'Close menu' : 'Open menu'}
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-          {open
-            ? <path d="M5 5l14 14M19 5L5 19" />
-            : <path d="M4 7h16M4 12h16M4 17h16" />}
-        </svg>
+        <span className={open ? 'burger open' : 'burger'} aria-hidden="true">
+          <span /><span /><span />
+        </span>
       </button>
+      <div className={open ? 'nav-backdrop show' : 'nav-backdrop'} onClick={() => setOpen(false)} aria-hidden="true" />
       <nav className={open ? 'site-nav open' : 'site-nav'} aria-label="Main">
         {links.map(([key, label]) => (
           <button
