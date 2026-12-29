@@ -62,27 +62,24 @@ function useReveal() {
 }
 
 function CountUp({ end, prefix }) {
-  const [value, setValue] = useState(0);
-  const ref = useRef(null);
+  // Start part-way to the final value and animate immediately on mount, so
+  // the hero never sits on (or flashes) a wrong 0 / ₹0 while waiting for a
+  // scroll trigger. The genuine 0 stat ("minutes in queue") stays 0.
+  const from = Math.round(end * 0.5);
+  const [value, setValue] = useState(from);
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
+    if (end === from) { setValue(end); return undefined; }
     let raf;
-    const io = new IntersectionObserver((entries) => {
-      if (!entries[0].isIntersecting) return;
-      io.disconnect();
-      const start = performance.now();
-      const tick = (now) => {
-        const p = Math.min(1, (now - start) / 1200);
-        setValue(Math.round(end * (1 - (1 - p) ** 3)));
-        if (p < 1) raf = requestAnimationFrame(tick);
-      };
-      raf = requestAnimationFrame(tick);
-    }, { threshold: 0.4 });
-    io.observe(el);
-    return () => { io.disconnect(); cancelAnimationFrame(raf); };
-  }, [end]);
-  return <span ref={ref}>{prefix}{value}</span>;
+    const start = performance.now();
+    const tick = (now) => {
+      const p = Math.min(1, (now - start) / 900);
+      setValue(Math.round(from + (end - from) * (1 - (1 - p) ** 3)));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [end, from]);
+  return <span>{prefix}{value}</span>;
 }
 
 function LiveOrderCard() {
@@ -92,7 +89,7 @@ function LiveOrderCard() {
     return () => clearInterval(id);
   }, []);
   return (
-    <div className="live-card" aria-hidden="true">
+    <div className="live-card" data-stage={stage} aria-hidden="true">
       <div className="live-card-head">
         <span className="pulse-dot" />
         <strong>Live order · IP-8K2QX</strong>
@@ -102,6 +99,7 @@ function LiveOrderCard() {
       <div className="live-progress">
         <span style={{ width: `${((stage + 1) / orderStages.length) * 100}%` }} />
       </div>
+      <p className="live-status" key={stage}>● {orderStages[stage]}</p>
       <ol className="live-stages">
         {orderStages.map((label, i) => (
           <li key={label} className={i <= stage ? 'done' : ''}>{label}</li>
