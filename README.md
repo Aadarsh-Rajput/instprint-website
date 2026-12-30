@@ -27,9 +27,9 @@ https://aadarsh-rajput.github.io/instprint-website/
 ## Tech stack
 
 - React 18 + Vite (JavaScript)
-- GSAP + ScrollTrigger for animations, Lenis for smooth scrolling, and
-  Vanta.js (DOTS, lazy-loaded with three.js) for the hero background —
-  all with reduced-motion / Save-Data fallbacks
+- GSAP + ScrollTrigger for animations and Lenis for smooth scrolling,
+  with reduced-motion fallbacks (Vanta.js was removed from the hero at
+  the owner's request; static gold dots remain on sections below it)
 - Firebase: Firestore (shops, orders, groups), Storage (uploaded documents)
 - pdf.js for client-side PDF scanning
 - GitHub Pages for hosting, deployed by GitHub Actions
