@@ -112,7 +112,32 @@ a { color: var(--brand); }
   display: grid; place-items: center; border-radius: 13px;
   box-shadow: var(--shadow-sm);
 }
-.logo-mark svg { width: 25px; height: 25px; }
+.logo-mark svg { width: 25px; height: 25px; overflow: visible; }
+/* Printer logo loop: paper feeds in, printed page slides out, pause. */
+.logo-paper-in { animation: logo-feed 3.6s ease-in-out infinite; }
+.logo-paper-out { animation: logo-print 3.6s ease-in-out infinite; }
+.logo-paper-line { animation: logo-lines 3.6s ease-in-out infinite; }
+.logo-status { animation: logo-status 3.6s ease-in-out infinite; transform-origin: 18px 12px; }
+@keyframes logo-feed {
+  0%, 18% { transform: translateY(0); }
+  42%, 78% { transform: translateY(1.6px); }
+  100% { transform: translateY(0); }
+}
+@keyframes logo-print {
+  0%, 22% { transform: translateY(-4.5px); opacity: 0; }
+  34% { opacity: 1; }
+  58%, 84% { transform: translateY(0); opacity: 1; }
+  96%, 100% { transform: translateY(0); opacity: 0; }
+}
+@keyframes logo-lines {
+  0%, 46% { opacity: 0; }
+  62%, 84% { opacity: 1; }
+  96%, 100% { opacity: 0; }
+}
+@keyframes logo-status {
+  0%, 22%, 100% { opacity: 0.35; transform: scale(0.8); }
+  42%, 78% { opacity: 1; transform: scale(1.25); }
+}
 .desk-link {
   background: var(--brand-soft); color: var(--brand-dark); border: none; cursor: pointer;
   font: inherit; font-weight: 700; font-size: 0.92rem;
@@ -979,6 +1004,7 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
   .step-card.will-reveal .step-num { transform: none; transition: none; }
   .steps-wrap::after, .steps-wrap.will-reveal::after { transform: scaleY(1); transition: none; }
   .hero::before { animation: none; transform: none; }
+  .logo-paper-in, .logo-paper-out, .logo-paper-line, .logo-status { animation: none; transform: none; opacity: 1; }
   .page-enter, .animated-amount { animation: none; }
   .printer-sheet-out { transform: none; opacity: 1; }
   .phone-mockup { animation: none; }

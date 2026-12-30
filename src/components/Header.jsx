@@ -51,7 +51,13 @@ export default function Header({ view, setView }) {
         <button className="logo" onClick={() => setView('home')} aria-label="InstPrint home">
           <span className="logo-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M6 9V3h12v6" /><rect x="3" y="9" width="18" height="8" rx="2" /><path d="M6 14h12v7H6z" />
+              <path className="logo-paper-in" d="M6 9V3h12v6" />
+              <rect x="3" y="9" width="18" height="8" rx="2" />
+              <circle className="logo-status" cx="18" cy="12" r="1" fill="#e3c98f" stroke="none" />
+              <g className="logo-paper-out">
+                <path d="M6 14h12v7H6z" fill="var(--brand)" />
+                <path className="logo-paper-line" d="M9 17.5h6M9 20h4" stroke="#e3c98f" strokeWidth="1.4" />
+              </g>
             </svg>
           </span>
           <span>InstPrint<small>Campus printing</small></span>
