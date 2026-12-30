@@ -4,11 +4,7 @@
 //  - Firebase configured  -> Firestore collections (shared, real backend)
 //  - Not configured       -> browser localStorage ("local mode", labelled in
 //                            the UI; data stays on this device only)
-import {
-  addDoc, collection, doc, getDocs, updateDoc,
-} from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { db, storage, isFirebaseConfigured } from './firebase.js';
+import { isFirebaseConfigured, loadFirebase } from './firebase.js';
 
 export const backendMode = isFirebaseConfigured ? 'firebase' : 'local';
 
@@ -16,7 +12,7 @@ const LOCAL_KEY = 'instprint-local-data-v1';
 
 const sampleShop = {
   id: 'sample-shop',
-  name: 'Sample Campus Print Shop (local mode)',
+  name: 'Campus Print Shop (preview shop)',
   location: 'Near main gate',
   phone: '',
   open: true,
@@ -83,7 +79,8 @@ const newId = () => Math.random().toString(36).slice(2, 10);
 export async function listItems(kind) {
   let items;
   if (backendMode === 'firebase') {
-    const snap = await getDocs(collection(db, kind));
+    const { db, firestore } = await loadFirebase();
+    const snap = await firestore.getDocs(firestore.collection(db, kind));
     items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
   } else {
     items = readLocal()[kind] || [];
@@ -94,7 +91,8 @@ export async function listItems(kind) {
 export async function addItem(kind, item) {
   const record = { ...item, createdAt: Date.now() };
   if (backendMode === 'firebase') {
-    const refDoc = await addDoc(collection(db, kind), record);
+    const { db, firestore } = await loadFirebase();
+    const refDoc = await firestore.addDoc(firestore.collection(db, kind), record);
     return { id: refDoc.id, ...record };
   }
   const data = readLocal();
@@ -116,7 +114,8 @@ export async function addItem(kind, item) {
 
 export async function updateItem(kind, id, changes) {
   if (backendMode === 'firebase') {
-    await updateDoc(doc(db, kind, id), changes);
+    const { db, firestore } = await loadFirebase();
+    await firestore.updateDoc(firestore.doc(db, kind, id), changes);
     return;
   }
   const data = readLocal();
@@ -135,10 +134,11 @@ const LOCAL_FILE_MAX_BYTES = 3 * 1024 * 1024;
 export async function uploadDocument(file, orderCode) {
   if (!file) return { fileUrl: null, fileDataUrl: null, fileStored: false };
   if (backendMode === 'firebase') {
+    const { storage, storageModule } = await loadFirebase();
     const path = `orders/${orderCode}/${file.name}`;
-    const fileRef = ref(storage, path);
-    await uploadBytes(fileRef, file);
-    const fileUrl = await getDownloadURL(fileRef);
+    const fileRef = storageModule.ref(storage, path);
+    await storageModule.uploadBytes(fileRef, file);
+    const fileUrl = await storageModule.getDownloadURL(fileRef);
     return { fileUrl, fileDataUrl: null, fileStored: true };
   }
   if (file.size > LOCAL_FILE_MAX_BYTES) {

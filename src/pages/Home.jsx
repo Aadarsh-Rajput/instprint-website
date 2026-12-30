@@ -29,7 +29,7 @@ const services = [
   },
   {
     title: 'Group printing', note: 'One code, clear bill split', price: 'From ₹2 / page', view: 'groups',
-    img: 'photo-1522202176988-66273c2fd55f', alt: 'Students on campus working together with printed notes',
+    img: 'photo-1529156069898-49953e39b3ac', alt: 'A group of students together on campus',
   },
 ];
 
@@ -51,7 +51,7 @@ const faqs = [
 // Real product benefits only — no invented counts or testimonials.
 const features = [
   {
-    title: 'Smart colour scan',
+    title: 'Colour pages, counted',
     text: 'Colour pages are detected page by page, so B/W pages never cost the colour rate.',
     icon: <><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3M8.5 11h5M11 8.5v5" /></>,
   },
@@ -67,7 +67,7 @@ const features = [
   },
   {
     title: 'Group bill split',
-    text: 'Print together with one group code and a clear per-person split. No confusion later.',
+    text: 'Print together with one group code. Everyone sees their own share before ordering.',
     icon: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 15.4c1.6.7 2.7 2.2 3.1 4.6" /></>,
   },
 ];
@@ -85,6 +85,11 @@ function useHomeMotion() {
     const root = ref.current;
     if (!root || prefersReducedMotion()) return undefined;
 
+    const cleanups = [];
+    const listen = (el, type, fn) => {
+      el.addEventListener(type, fn);
+      cleanups.push(() => el.removeEventListener(type, fn));
+    };
     const ctx = gsap.context(() => {
       // Hero entrance: headline lines, subtext, price pills, phone, CTA.
       const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
@@ -133,8 +138,8 @@ function useHomeMotion() {
       });
       if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
         root.querySelectorAll('.service-card').forEach((card) => {
-          card.addEventListener('mouseenter', () => gsap.to(card, { y: -6, duration: 0.35, ease: 'power2.out' }));
-          card.addEventListener('mouseleave', () => gsap.to(card, { y: 0, duration: 0.45, ease: 'power2.out', clearProps: 'transform' }));
+          listen(card, 'mouseenter', () => gsap.to(card, { y: -6, duration: 0.35, ease: 'power2.out' }));
+          listen(card, 'mouseleave', () => gsap.to(card, { y: 0, duration: 0.45, ease: 'power2.out', clearProps: 'transform' }));
         });
       }
 
@@ -170,15 +175,16 @@ function useHomeMotion() {
       // Magnetic primary CTAs — desktop pointer only, subtle 4px pull.
       if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
         root.querySelectorAll('.btn.primary, .btn.on-dark').forEach((btn) => {
-          btn.addEventListener('mousemove', (e) => {
+          // quickTo reuses one tween per axis instead of spawning a new
+          // tween on every mousemove.
+          const xTo = gsap.quickTo(btn, 'x', { duration: 0.35, ease: 'power2.out' });
+          const yTo = gsap.quickTo(btn, 'y', { duration: 0.35, ease: 'power2.out' });
+          listen(btn, 'mousemove', (e) => {
             const r = btn.getBoundingClientRect();
-            gsap.to(btn, {
-              x: ((e.clientX - r.left) / r.width - 0.5) * 8,
-              y: ((e.clientY - r.top) / r.height - 0.5) * 6,
-              duration: 0.35, ease: 'power2.out',
-            });
+            xTo(((e.clientX - r.left) / r.width - 0.5) * 8);
+            yTo(((e.clientY - r.top) / r.height - 0.5) * 6);
           });
-          btn.addEventListener('mouseleave', () => {
+          listen(btn, 'mouseleave', () => {
             gsap.to(btn, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, 0.45)', clearProps: 'transform' });
           });
         });
@@ -187,10 +193,9 @@ function useHomeMotion() {
 
     const refresh = () => ScrollTrigger.refresh();
     window.addEventListener('load', refresh);
-    const t = setTimeout(refresh, 600);
     return () => {
       window.removeEventListener('load', refresh);
-      clearTimeout(t);
+      cleanups.forEach((fn) => fn());
       ctx.revert();
     };
   }, []);
@@ -245,8 +250,8 @@ function HeroVanta() {
           // Transparent canvas: dots render at full strength over the hero's
           // midnight hero instead of being dimmed by an opaque same-colour clear.
           backgroundAlpha: 0,
-          size: mobile ? 2.6 : 4,
-          spacing: mobile ? 46 : 30,
+          size: mobile ? 2.2 : 3.6,
+          spacing: mobile ? 58 : 34,
           showLines: false,
         });
       } catch {
@@ -258,19 +263,42 @@ function HeroVanta() {
       if (effect) { try { effect.destroy(); } catch { /* already gone */ } effect = null; }
     };
 
+    // Delay the 765 kB Three.js download + WebGL start until the browser
+    // is idle after first paint, so it never competes with hero rendering
+    // or the first scroll. Static CSS dots cover the gap.
+    let idleId = null;
+    let timerId = null;
+    const scheduleInit = () => {
+      if (idleId !== null || timerId !== null || effect) return;
+      if ('requestIdleCallback' in window) {
+        idleId = window.requestIdleCallback(() => { idleId = null; init(); }, { timeout: 1500 });
+      } else {
+        timerId = setTimeout(() => { timerId = null; init(); }, 700);
+      }
+    };
+    const cancelScheduled = () => {
+      if (idleId !== null && 'cancelIdleCallback' in window) window.cancelIdleCallback(idleId);
+      if (timerId !== null) clearTimeout(timerId);
+      idleId = null;
+      timerId = null;
+    };
+
     let io = null;
     if ('IntersectionObserver' in window) {
       io = new IntersectionObserver(
-        (entries) => entries.forEach((e) => { if (e.isIntersecting) init(); else destroy(); }),
+        (entries) => entries.forEach((e) => {
+          if (e.isIntersecting) scheduleInit();
+          else { cancelScheduled(); destroy(); }
+        }),
         // Small margin: the WebGL canvas stops as soon as the hero is
         // basically gone, so it never competes with scrolling below.
         { rootMargin: '80px 0px' },
       );
       io.observe(el);
     } else {
-      init();
+      scheduleInit();
     }
-    return () => { cancelled = true; if (io) io.disconnect(); destroy(); };
+    return () => { cancelled = true; cancelScheduled(); if (io) io.disconnect(); destroy(); };
   }, []);
   return <div ref={ref} className="hero-vanta" aria-hidden="true" />;
 }
@@ -364,7 +392,7 @@ function PriceCalculator({ setView }) {
           <p className="calc-savings">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11" /></svg>
             <span>
-              Smart scan saves you <strong>{formatRupees(savings)}</strong> vs printing
+              Colour scan saves you <strong>{formatRupees(savings)}</strong> vs printing
               all {pages} pages in colour ({formatRupees(allColourTotal)}).
             </span>
           </p>
@@ -376,18 +404,42 @@ function PriceCalculator({ setView }) {
   );
 }
 
+// True only while the element is on screen and the tab is visible, so
+// looping animations never burn frames during scroll elsewhere / in
+// background tabs.
+function useOnScreen() {
+  const ref = useRef(null);
+  const [active, setActive] = useState(true);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !('IntersectionObserver' in window)) return undefined;
+    let onScreen = true;
+    const update = () => setActive(onScreen && !document.hidden);
+    const io = new IntersectionObserver((entries) => {
+      onScreen = entries[0].isIntersecting;
+      update();
+    }, { rootMargin: '60px 0px' });
+    io.observe(el);
+    document.addEventListener('visibilitychange', update);
+    return () => { io.disconnect(); document.removeEventListener('visibilitychange', update); };
+  }, []);
+  return [ref, active];
+}
+
 // Animated printer illustration: paper slides out, status cycles.
 // Generic process illustration only — no order data.
 function PrinterAnimation() {
   const [stage, setStage] = useState(0);
+  const [wrapRef, active] = useOnScreen();
   useEffect(() => {
+    if (!active) return undefined;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const timer = setInterval(() => setStage((s) => (s + 1) % 3), 1600);
     return () => clearInterval(timer);
-  }, []);
+  }, [active]);
   const labels = ['Uploaded', 'Printing', 'Ready to collect'];
   return (
-    <div className="printer-anim" aria-hidden="true">
+    <div ref={wrapRef} className={active ? 'printer-anim' : 'printer-anim anim-paused'} aria-hidden="true">
       <svg viewBox="0 0 220 190" className="printer-svg">
         <rect className="printer-sheet-in" x="70" y="8" width="80" height="52" rx="4" />
         <rect className="printer-body" x="35" y="52" width="150" height="62" rx="14" />
@@ -414,7 +466,7 @@ function PrinterAnimation() {
 // Hero phone mockup: a generic, illustrative InstPrint order flow.
 // It shows the product itself instead of generic stock media.
 const HERO_PHOTO = 'https://images.pexels.com/photos/7014408/pexels-photo-7014408.jpeg?auto=compress&cs=tinysrgb&w=480';
-const PHONE_STAGES = ['Upload', 'Smart scan', 'Price', 'Printing', 'Ready'];
+const PHONE_STAGES = ['Upload', 'Colour scan', 'Price', 'Printing', 'Ready'];
 
 function PhoneTotal() {
   const [shown, setShown] = useState(0);
@@ -465,7 +517,7 @@ function PhoneStage({ stage }) {
     const colourPages = new Set([1, 5, 9]);
     return (
       <div className="phone-stage" key="scan">
-        <p className="phone-eyebrow">Smart scan</p>
+        <p className="phone-eyebrow">Colour scan</p>
         <h3>Checking colour pages</h3>
         <div className="phone-scan-grid">
           {Array.from({ length: 12 }, (_, i) => (
@@ -554,15 +606,16 @@ function PhoneMockup() {
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   ));
   const [stage, setStage] = useState(() => (reducedMotion ? 4 : 0));
+  const [wrapRef, active] = useOnScreen();
 
   useEffect(() => {
-    if (reducedMotion) return undefined;
+    if (reducedMotion || !active) return undefined;
     const timer = setInterval(() => setStage((s) => (s + 1) % PHONE_STAGES.length), 2000);
     return () => clearInterval(timer);
-  }, [reducedMotion]);
+  }, [reducedMotion, active]);
 
   return (
-    <div className="hero-visual">
+    <div ref={wrapRef} className={active ? 'hero-visual' : 'hero-visual anim-paused'}>
       <span className="hero-arch" aria-hidden="true" />
       <span className="hero-sun" aria-hidden="true" />
       <figure className="hero-side-photo">
@@ -571,7 +624,7 @@ function PhoneMockup() {
           srcSet={`${HERO_PHOTO} 480w, https://images.pexels.com/photos/7014408/pexels-photo-7014408.jpeg?auto=compress&cs=tinysrgb&w=720 720w`}
           sizes="(max-width: 719px) 140px, 200px"
           alt="Student collecting freshly printed pages from a printer"
-          fetchPriority="high" decoding="async"
+          width="480" height="640" fetchPriority="high" decoding="async"
         />
       </figure>
       <div
@@ -636,11 +689,18 @@ export default function Home({ setView }) {
   const servicesRef = useRef(null);
   const [serviceIdx, setServiceIdx] = useState(0);
 
+  const scrollTicking = useRef(false);
   const onServicesScroll = () => {
-    const el = servicesRef.current;
-    if (!el || !el.firstElementChild) return;
-    const cardW = el.firstElementChild.getBoundingClientRect().width + 14;
-    setServiceIdx(Math.min(services.length - 1, Math.round(el.scrollLeft / cardW)));
+    if (scrollTicking.current) return;
+    scrollTicking.current = true;
+    requestAnimationFrame(() => {
+      scrollTicking.current = false;
+      const el = servicesRef.current;
+      if (!el || !el.firstElementChild) return;
+      const cardW = el.firstElementChild.getBoundingClientRect().width + 14;
+      const next = Math.min(services.length - 1, Math.round(el.scrollLeft / cardW));
+      setServiceIdx((prev) => (prev === next ? prev : next));
+    });
   };
 
   return (
@@ -703,7 +763,7 @@ export default function Home({ setView }) {
                 src={`https://images.unsplash.com/${s.img}?w=480&q=75&auto=format&fit=crop`}
                 srcSet={`https://images.unsplash.com/${s.img}?w=400&q=75&auto=format&fit=crop 400w, https://images.unsplash.com/${s.img}?w=640&q=75&auto=format&fit=crop 640w`}
                 sizes="(max-width: 719px) 68vw, 260px"
-                alt={s.alt} loading="lazy" decoding="async"
+                alt={s.alt} width="640" height="400" loading="lazy" decoding="async"
               />
               <span className="service-body">
                 <strong>{s.title}</strong>
@@ -723,7 +783,7 @@ export default function Home({ setView }) {
       {/* Why students use InstPrint */}
       <section className="section features-section">
         <div className="section-head reveal">
-          <h2>Why students use InstPrint</h2>
+          <h2>Built for campus printing</h2>
         </div>
         <div className="feature-grid">
           {features.map((f) => (
@@ -741,7 +801,7 @@ export default function Home({ setView }) {
       {/* Interactive calculator */}
       <section className="section band-cream">
         <div className="section-head reveal">
-          <h2>Check your price in seconds</h2>
+          <h2>See your exact price</h2>
         </div>
         <p className="section-sub reveal">
           A 40-page report with only 3 colour pages should not cost colour rate
@@ -798,7 +858,7 @@ export default function Home({ setView }) {
               srcSet="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=560&q=75&auto=format&fit=crop 560w, https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=75&auto=format&fit=crop 800w"
               sizes="(max-width: 719px) 100vw, 520px"
               alt="Students on campus working together with a laptop and printed notes"
-              loading="lazy" decoding="async"
+              width="800" height="600" loading="lazy" decoding="async"
             />
           </figure>
         </div>

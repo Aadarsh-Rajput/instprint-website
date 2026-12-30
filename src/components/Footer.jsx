@@ -19,7 +19,7 @@ export default function Footer({ setView }) {
       <p className="footer-note">
         {backendMode === 'firebase'
           ? 'Connected to Firebase — orders and shops are shared live.'
-          : 'Local mode: Firebase is not configured yet, so shops and orders are saved only in this browser.'}
+          : 'Preview on this device: shops and orders are saved only in this browser until live sync is connected.'}
       </p>
     </footer>
   );

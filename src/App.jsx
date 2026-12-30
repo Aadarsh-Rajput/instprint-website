@@ -1,16 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import Home from './pages/Home.jsx';
-import NewOrder from './pages/NewOrder.jsx';
-import Shops from './pages/Shops.jsx';
-import Track from './pages/Track.jsx';
-import Groups from './pages/Groups.jsx';
-import ShopDesk from './pages/ShopDesk.jsx';
+
+// Inner pages load on demand: first paint (Home) no longer pays for the
+// order form, PDF scanner or Shop Desk code.
+const NewOrder = lazy(() => import('./pages/NewOrder.jsx'));
+const Shops = lazy(() => import('./pages/Shops.jsx'));
+const Track = lazy(() => import('./pages/Track.jsx'));
+const Groups = lazy(() => import('./pages/Groups.jsx'));
+const ShopDesk = lazy(() => import('./pages/ShopDesk.jsx'));
 
 gsap.registerPlugin(ScrollTrigger);
 // Mobile browsers resize the viewport as the address bar shows/hides;
@@ -119,20 +121,27 @@ export default function App() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return undefined;
-    let lenis;
-    try {
-      lenis = new Lenis({ lerp: 0.12, smoothWheel: true, syncTouch: false });
-    } catch {
-      return undefined; // native scroll fallback
-    }
-    lenisRef.current = lenis;
-    lenis.on('scroll', ScrollTrigger.update);
-    const raf = (time) => lenis.raf(time * 1000);
-    gsap.ticker.add(raf);
-    gsap.ticker.lagSmoothing(0);
+    // Lenis itself loads only on desktop pointers; phones never download it.
+    let lenis = null;
+    let raf = null;
+    let cancelled = false;
+    import('lenis').then(({ default: Lenis }) => {
+      if (cancelled) return;
+      try {
+        lenis = new Lenis({ lerp: 0.12, smoothWheel: true, syncTouch: false });
+      } catch {
+        return; // native scroll fallback
+      }
+      lenisRef.current = lenis;
+      lenis.on('scroll', ScrollTrigger.update);
+      raf = (time) => lenis.raf(time * 1000);
+      gsap.ticker.add(raf);
+      gsap.ticker.lagSmoothing(0);
+    }).catch(() => { /* native scroll fallback */ });
     return () => {
-      gsap.ticker.remove(raf);
-      lenis.destroy();
+      cancelled = true;
+      if (raf) gsap.ticker.remove(raf);
+      if (lenis) lenis.destroy();
       lenisRef.current = null;
     };
   }, []);
@@ -182,7 +191,9 @@ export default function App() {
       {/* key resets the boundary when navigating, so one bad page cannot
           trap the user on the error screen. */}
       <ErrorBoundary key={route.view}>
-        <Page setView={setView} routeParams={route.params} />
+        <Suspense fallback={<main className="section narrow"><p className="muted">Loading…</p></main>}>
+          <Page setView={setView} routeParams={route.params} />
+        </Suspense>
       </ErrorBoundary>
       <Footer setView={setView} />
       <BackToTop lenisRef={lenisRef} />

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 
+// Desktop nav: the gold "Print now" CTA is the single order action, so
+// there is no duplicate "New order" link beside it.
 const links = [
   ['home', 'Home'],
-  ['order', 'New order'],
   ['shops', 'Shops'],
   ['track', 'Track'],
   ['groups', 'Groups'],
@@ -28,7 +29,15 @@ const bottomLinks = [
 export default function Header({ view, setView }) {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        setScrolled(window.scrollY > 8);
+        ticking = false;
+      });
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);

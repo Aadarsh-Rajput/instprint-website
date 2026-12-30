@@ -1,11 +1,9 @@
 // Firebase setup. Config comes from environment variables (see .env.example).
-// If the variables are missing, `isFirebaseConfigured` is false and the app
-// runs in local mode (browser localStorage) instead of pretending to have a
-// backend. Add the variables and the same code talks to Firestore/Storage.
-import { initializeApp } from 'firebase/app';
-import { getFirestore } from 'firebase/firestore';
-import { getStorage } from 'firebase/storage';
-
+// This module stays light: the Firebase SDK is dynamically imported only
+// when configured and first needed, so unconfigured/local-mode visits never
+// download it. If the variables are missing, `isFirebaseConfigured` is
+// false and the app runs in local mode (browser localStorage) instead of
+// pretending to have a backend.
 const config = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -17,12 +15,25 @@ const config = {
 
 export const isFirebaseConfigured = Boolean(config.apiKey && config.projectId);
 
-let db = null;
-let storage = null;
-if (isFirebaseConfigured) {
-  const app = initializeApp(config);
-  db = getFirestore(app);
-  storage = getStorage(app);
-}
+let firebasePromise = null;
 
-export { db, storage };
+// Loads the SDK + Firestore/Storage handles once, on first real use.
+export function loadFirebase() {
+  if (!firebasePromise) {
+    firebasePromise = (async () => {
+      const [{ initializeApp }, firestore, storageModule] = await Promise.all([
+        import('firebase/app'),
+        import('firebase/firestore'),
+        import('firebase/storage'),
+      ]);
+      const app = initializeApp(config);
+      return {
+        db: firestore.getFirestore(app),
+        storage: storageModule.getStorage(app),
+        firestore,
+        storageModule,
+      };
+    })();
+  }
+  return firebasePromise;
+}

@@ -210,7 +210,7 @@ export default function ShopDesk() {
                 ) : (
                   <p className="muted">
                     {backendMode === 'local'
-                      ? 'File not stored in local mode — connect Firebase for shop downloads.'
+                      ? 'File not stored on this device preview — live sync is needed for shop downloads.'
                       : 'File not available for download.'}
                   </p>
                 )}

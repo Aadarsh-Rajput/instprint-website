@@ -95,7 +95,7 @@ export default function Shops({ setView }) {
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
   return (
-    <main className="section">
+    <main className="section shops-page">
       <h1>Campus print shops</h1>
       {loadState === 'loading' && <p className="muted">Loading shops…</p>}
       {loadState === 'error' && (
@@ -141,7 +141,7 @@ export default function Shops({ setView }) {
         })}
       </div>
 
-      <section className="section narrow">
+      <section className="shops-add">
         <h2>Add your print shop</h2>
         <form onSubmit={addShop} className="form" noValidate>
           <label>Shop name<input value={form.name} onChange={set('name')} required /></label>

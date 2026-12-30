@@ -4,7 +4,6 @@ import {
   calculatePrice, formatHour, formatRupees, isShopOpenNow, makeOrderCode, makeOtp, shopHours,
 } from '../utils/pricing.js';
 import { normalizeIndianMobile, PHONE_ERROR } from '../utils/validate.js';
-import { scanPdf } from '../utils/pdfScan.js';
 
 // Smoothly tweens the displayed total when print options change.
 function AnimatedTotal({ value }) {
@@ -144,6 +143,8 @@ export default function NewOrder({ routeParams }) {
       setScanning(true);
       setScanNote('Scanning pages…');
       try {
+        // PDF.js loads only when a PDF is actually chosen.
+        const { scanPdf } = await import('../utils/pdfScan.js');
         const result = await scanPdf(selected);
         if (scanToken.current !== token) return; // a newer file replaced this one
         if (!result.pages || result.pages < 1) throw new Error('no pages');
@@ -230,7 +231,7 @@ export default function NewOrder({ routeParams }) {
           )}
           <p className="muted">Track it any time from the Track page with your order code and phone number.</p>
           {backendMode === 'local' && (
-            <p className="muted">Local mode: this order is saved only in this browser until Firebase is connected.</p>
+            <p className="muted">Preview on this device: this order is saved only in this browser until live sync is connected, so the shop cannot see it from another device yet.</p>
           )}
         </div>
       </main>
