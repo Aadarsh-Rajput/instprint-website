@@ -229,6 +229,12 @@ export default function NewOrder({ routeParams }) {
               Your order will be queued for when it opens.
             </p>
           )}
+          {placed.fileName && !placed.fileStored && (
+            <p className="warning">
+              Your file was too large to send with the order on the free plan.
+              Please carry the file on your phone and share it at the shop counter.
+            </p>
+          )}
           <p className="muted">Track it any time from the Track page with your order code and phone number.</p>
           {backendMode === 'local' && (
             <p className="muted">Preview on this device: this order is saved only in this browser until live sync is connected, so the shop cannot see it from another device yet.</p>

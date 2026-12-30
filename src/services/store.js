@@ -124,24 +124,22 @@ export async function updateItem(kind, id, changes) {
 }
 
 // Upload the student's document so the shop can download it from Shop Desk.
-//  - Firebase mode: upload to Storage, return the download URL.
+//  - Firebase free (Spark) mode: Cloud Storage needs the paid Blaze plan,
+//    so small files (up to ~650 KB, safely inside Firestore's 1 MB document
+//    limit once base64-encoded) are stored as a data URL inside the order
+//    document in Firestore — shared across devices, still free. Larger
+//    files are not stored; the Shop Desk says so honestly. If Storage is
+//    enabled later, switch this back to a Storage upload.
 //  - Local mode: keep files up to ~3 MB as a data URL inside the order in
 //    localStorage (same browser only — labelled as local mode in the UI).
-//    Larger files are not stored; the Shop Desk says so honestly.
 // Returns { fileUrl, fileDataUrl, fileStored }.
 const LOCAL_FILE_MAX_BYTES = 3 * 1024 * 1024;
+const FIRESTORE_FILE_MAX_BYTES = 650 * 1024;
 
-export async function uploadDocument(file, orderCode) {
+export async function uploadDocument(file) {
   if (!file) return { fileUrl: null, fileDataUrl: null, fileStored: false };
-  if (backendMode === 'firebase') {
-    const { storage, storageModule } = await loadFirebase();
-    const path = `orders/${orderCode}/${file.name}`;
-    const fileRef = storageModule.ref(storage, path);
-    await storageModule.uploadBytes(fileRef, file);
-    const fileUrl = await storageModule.getDownloadURL(fileRef);
-    return { fileUrl, fileDataUrl: null, fileStored: true };
-  }
-  if (file.size > LOCAL_FILE_MAX_BYTES) {
+  const maxBytes = backendMode === 'firebase' ? FIRESTORE_FILE_MAX_BYTES : LOCAL_FILE_MAX_BYTES;
+  if (file.size > maxBytes) {
     return { fileUrl: null, fileDataUrl: null, fileStored: false };
   }
   try {

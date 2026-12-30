@@ -17,22 +17,18 @@ export const isFirebaseConfigured = Boolean(config.apiKey && config.projectId);
 
 let firebasePromise = null;
 
-// Loads the SDK + Firestore/Storage handles once, on first real use.
+// Loads the SDK + Firestore handle once, on first real use. Cloud Storage
+// is intentionally not loaded: it needs the paid Blaze plan, and InstPrint
+// runs on the free Spark plan (small files ride inside Firestore orders).
 export function loadFirebase() {
   if (!firebasePromise) {
     firebasePromise = (async () => {
-      const [{ initializeApp }, firestore, storageModule] = await Promise.all([
+      const [{ initializeApp }, firestore] = await Promise.all([
         import('firebase/app'),
         import('firebase/firestore'),
-        import('firebase/storage'),
       ]);
       const app = initializeApp(config);
-      return {
-        db: firestore.getFirestore(app),
-        storage: storageModule.getStorage(app),
-        firestore,
-        storageModule,
-      };
+      return { db: firestore.getFirestore(app), firestore };
     })();
   }
   return firebasePromise;
