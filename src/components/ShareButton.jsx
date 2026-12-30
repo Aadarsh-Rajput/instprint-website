@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { showToast } from './Toast.jsx';
 
 // Share InstPrint: native share sheet where available (most phones),
 // otherwise copy the link to the clipboard with a short confirmation.
@@ -18,6 +19,7 @@ export default function ShareButton({ className = 'btn', label = 'Share InstPrin
     if (navigator.share) {
       try {
         await navigator.share(data);
+        showToast('Thanks for sharing InstPrint');
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return; // user closed the sheet
@@ -37,6 +39,7 @@ export default function ShareButton({ className = 'btn', label = 'Share InstPrin
       ta.remove();
     }
     setCopied(true);
+    showToast('Link copied — share it with your group');
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setCopied(false), 2200);
   };

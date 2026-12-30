@@ -3,6 +3,7 @@ import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import Loading from './components/Loading.jsx';
+import ToastHost from './components/Toast.jsx';
 import Home from './pages/Home.jsx';
 
 // Inner pages load on demand: first paint (Home) no longer pays for the
@@ -184,6 +185,7 @@ export default function App() {
       </ErrorBoundary>
       <Footer setView={setView} />
       <BackToTop />
+      <ToastHost />
     </>
   );
 }

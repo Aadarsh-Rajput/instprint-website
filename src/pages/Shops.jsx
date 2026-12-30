@@ -3,6 +3,8 @@ import { addItem, listItems } from '../services/store.js';
 import { formatHour, formatRupees, isShopOpenNow, shopHours } from '../utils/pricing.js';
 import { normalizeIndianMobile, PHONE_ERROR } from '../utils/validate.js';
 import Loading from '../components/Loading.jsx';
+import EmptyState from '../components/EmptyState.jsx';
+import { showToast } from '../components/Toast.jsx';
 
 const emptyForm = {
   name: '', location: '', phone: '', pin: '',
@@ -84,6 +86,7 @@ export default function Shops({ setView }) {
       });
       setForm(emptyForm);
       setMessage('Shop added. Use your PIN on the Shop Desk page to see incoming orders.');
+      showToast('Shop added — open Shop Desk with your PIN');
       load();
     } catch {
       setError('Could not add the shop. Please try again.');
@@ -111,7 +114,7 @@ export default function Shops({ setView }) {
         <p className="error">Could not load shops. Please reload the page.</p>
       )}
       {loadState === 'ready' && shops.length === 0 && (
-        <p className="muted">No shops have joined yet. Add the first one below.</p>
+        <EmptyState variant="shop">No shops have joined yet. Add the first one below.</EmptyState>
       )}
       <div className="grid three">
         {shops.map((shop) => {

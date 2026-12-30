@@ -28,6 +28,31 @@ function AnimatedTotal({ value }) {
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024; // 25 MB
 
+// One-time order-placed animation: a printed page slides out of the
+// printer slot, gold lines appear, then a gold tick draws in its circle.
+// Pure CSS transform/opacity + stroke draw; static under reduced motion.
+function SuccessVisual() {
+  return (
+    <div className="success-visual" aria-hidden="true">
+      <svg viewBox="0 0 120 104">
+        <path d="M38 34V14h44v20" fill="none" stroke="#10131a" strokeWidth="4" strokeLinejoin="round" />
+        <rect x="22" y="34" width="76" height="22" rx="7" fill="#10131a" />
+        <circle className="success-dot" cx="88" cy="42" r="3" fill="#e3c98f" />
+        <g className="success-sheet">
+          <rect x="36" y="50" width="48" height="42" rx="3" fill="#fffdf8" stroke="#c6a15b" strokeWidth="2.5" />
+          <path className="success-line line-1" d="M44 62h32" stroke="#c6a15b" strokeWidth="3" strokeLinecap="round" />
+          <path className="success-line line-2" d="M44 71h24" stroke="#e3d9c8" strokeWidth="3" strokeLinecap="round" />
+          <path className="success-line line-3" d="M44 80h28" stroke="#e3d9c8" strokeWidth="3" strokeLinecap="round" />
+        </g>
+        <g className="success-tick">
+          <circle className="success-tick-ring" cx="92" cy="78" r="15" fill="#10131a" stroke="#c6a15b" strokeWidth="2.5" />
+          <path className="success-tick-mark" d="m84.5 78.5 5 5L99.5 73" fill="none" stroke="#e3c98f" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      </svg>
+    </div>
+  );
+}
+
 export default function NewOrder({ routeParams }) {
   const preselectedShopId = routeParams?.get('shop') || '';
   const [shops, setShops] = useState([]);
@@ -141,7 +166,7 @@ export default function NewOrder({ routeParams }) {
     setFile(selected);
     if (isPdf) {
       setScanning(true);
-      setScanNote('Scanning pages…');
+      setScanNote('Scanning colour pages…');
       try {
         // PDF.js loads only when a PDF is actually chosen.
         const { scanPdf } = await import('../utils/pdfScan.js');
@@ -217,10 +242,11 @@ export default function NewOrder({ routeParams }) {
     return (
       <main className="section narrow">
         <div className="card success">
+          <SuccessVisual />
           <h1>Order placed</h1>
           <p>Your order code is <strong>{placed.code}</strong>.</p>
           <p>Show this pickup OTP at {placed.shopName} when the order is ready:</p>
-          <p className="otp" aria-label={`Pickup OTP ${placed.otp}`}>{String(placed.otp).split('').map((d, i) => <span key={i} className="otp-digit" style={{ animationDelay: `${i * 90}ms` }}>{d}</span>)}</p>
+          <p className="otp" aria-label={`Pickup OTP ${placed.otp}`}>{String(placed.otp).split('').map((d, i) => <span key={i} className="otp-digit" style={{ animationDelay: `${750 + i * 110}ms` }}>{d}</span>)}</p>
           <p>Total to pay at the shop: <strong>{formatRupees(placed.total)}</strong></p>
           {placed.shopClosedAtOrder && (
             <p className="warning">
@@ -276,7 +302,19 @@ export default function NewOrder({ routeParams }) {
             : <span className="hint">Assignment, notes or project report · PDF, JPG or PNG · up to 25 MB</span>}
           <input type="file" accept="application/pdf,image/*" onChange={handleFile} required />
         </label>
-        {scanNote && <p className="muted">{scanNote}</p>}
+        {scanning ? (
+          <div className="scan-visual" role="status" aria-live="polite">
+            <span className="scan-page" aria-hidden="true">
+              <i /><i /><i /><i />
+              <span className="scan-beam" />
+            </span>
+            <span className="scan-label">
+              Scanning colour pages<span className="scan-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>
+            </span>
+          </div>
+        ) : (
+          scanNote && <p className="muted">{scanNote}</p>
+        )}
 
         <div className="form-row cols-2">
           <label>Total pages

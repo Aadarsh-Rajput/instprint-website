@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { backendMode, listItems, updateItem } from '../services/store.js';
 import { formatRupees } from '../utils/pricing.js';
 import Loading from '../components/Loading.jsx';
+import EmptyState from '../components/EmptyState.jsx';
+import { showToast } from '../components/Toast.jsx';
 
 const flow = ['Placed', 'Accepted', 'Printing', 'Ready', 'Collected'];
 // Only the unlocked shop id is remembered for this browser tab session —
@@ -81,6 +83,7 @@ export default function ShopDesk() {
     setError('');
     setPin('');
     setUnlockedShopId(shop.id);
+    showToast('Shop Desk unlocked');
     try { sessionStorage.setItem(UNLOCK_KEY, shop.id); } catch { /* ignore */ }
     loadOrders();
   }
@@ -102,6 +105,7 @@ export default function ShopDesk() {
     setError('');
     try {
       await updateItem('orders', order.id, { status: nextStatus });
+      showToast(`Order ${order.code} marked ${nextStatus}`);
       await loadOrders();
     } catch {
       setError('Could not update that order. Please try again.');
@@ -136,7 +140,7 @@ export default function ShopDesk() {
         <h1>Shop Desk</h1>
         <p className="muted">For print shop owners: unlock with the PIN you set when adding your shop.</p>
         {shops.length === 0 ? (
-          <p className="muted">No shops have joined yet. Add your shop on the Shops page first.</p>
+          <EmptyState variant="shop">No shops have joined yet. Add your shop on the Shops page first.</EmptyState>
         ) : (
           <form onSubmit={unlock} className="form" noValidate>
             <label>Shop
@@ -182,7 +186,7 @@ export default function ShopDesk() {
         <p className="error">Could not load orders. Tap Refresh orders to try again.</p>
       )}
       {ordersState === 'ready' && shopOrders.length === 0 && (
-        <p className="muted">No orders yet. New student orders will appear here.</p>
+        <EmptyState variant="orders">No orders yet. New student orders will appear here.</EmptyState>
       )}
       <div className="order-list">
         {shopOrders.map((order) => {

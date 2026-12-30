@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { addItem, listItems, updateItem } from '../services/store.js';
 import { formatRupees, makeGroupCode } from '../utils/pricing.js';
 import Loading from '../components/Loading.jsx';
+import EmptyState from '../components/EmptyState.jsx';
+import { showToast } from '../components/Toast.jsx';
 
 export default function Groups() {
   const [groups, setGroups] = useState([]);
@@ -53,6 +55,7 @@ export default function Groups() {
         members: [{ name: yourName.trim(), pages: 0, amount: 0, creator: true }],
       });
       setActive(group);
+      showToast('Group created — share the code with your group');
       setGroupName('');
       setYourName('');
       setJoinError('');
@@ -80,6 +83,7 @@ export default function Groups() {
       const found = items.find((g) => String(g.code || '').toUpperCase() === wanted);
       if (found) {
         setActive(found);
+        showToast('Group joined — bill split is ready');
         setJoinError('');
         setJoinCode('');
       } else {
@@ -108,6 +112,7 @@ export default function Groups() {
       ];
       await updateItem('groups', active.id, { members });
       setActive({ ...active, members });
+      showToast('Member added to the split');
       setMemberName(''); setMemberPages(''); setMemberAmount('');
       load();
     } catch {
@@ -165,7 +170,7 @@ export default function Groups() {
               <li className="total-row"><span>Total</span><span className="member-share">{formatRupees(total)}</span></li>
             </ul>
           ) : (
-            <p className="muted">No members yet. Add the first member below.</p>
+            <EmptyState variant="group">No members yet. Add the first member below.</EmptyState>
           )}
           <form onSubmit={addMember} className="form" noValidate>
             <div className="form-row cols-2">
@@ -181,7 +186,7 @@ export default function Groups() {
         </section>
       ) : (
         loadState === 'ready' && groups.length === 0 && (
-          <p className="muted">No groups yet. Create one above and share its code with your group.</p>
+          <EmptyState variant="group">No groups yet. Create one above and share its code with your group.</EmptyState>
         )
       )}
     </main>
