@@ -13,6 +13,9 @@ import Groups from './pages/Groups.jsx';
 import ShopDesk from './pages/ShopDesk.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
+// Mobile browsers resize the viewport as the address bar shows/hides;
+// ignoring that resize stops ScrollTrigger refreshing (and janking) mid-scroll.
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const pages = {
   home: Home,
@@ -51,6 +54,51 @@ function parseHash() {
   return { view, params: new URLSearchParams(query) };
 }
 
+// Floating back-to-top button. Appears after scrolling down, sits above
+// the mobile bottom nav, and returns smoothly (Lenis on desktop, native
+// smooth scroll on mobile, instant for reduced-motion users).
+function BackToTop({ lenisRef }) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        setVisible(window.scrollY > 640);
+        ticking = false;
+      });
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const toTop = () => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (lenisRef.current && !reduced) {
+      lenisRef.current.scrollTo(0, { duration: 0.9 });
+    } else {
+      window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' });
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      className={visible ? 'back-to-top show' : 'back-to-top'}
+      onClick={toTop}
+      aria-label="Back to top"
+      aria-hidden={!visible}
+      tabIndex={visible ? 0 : -1}
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 19V5m0 0-6 6m6-6 6 6" />
+      </svg>
+    </button>
+  );
+}
+
 export default function App() {
   const [route, setRoute] = useState(parseHash);
   const lenisRef = useRef(null);
@@ -64,14 +112,16 @@ export default function App() {
   }, []);
 
   // Lenis smooth scrolling, driven by GSAP's ticker so ScrollTrigger and
-  // the scroll position stay perfectly in sync. Skipped entirely for
-  // reduced-motion users (native scroll). syncTouch stays off so mobile
-  // keeps its native touch feel; only wheel/trackpad scrolling is eased.
+  // the scroll position stay perfectly in sync. Desktop wheel/trackpad
+  // only: touch/coarse-pointer devices keep fully native scrolling, which
+  // is what fixed the scroll lag felt on phones. lerp 0.12 keeps the wheel
+  // responsive instead of floaty. Reduced-motion users get native scroll.
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return undefined;
     let lenis;
     try {
-      lenis = new Lenis({ duration: 1.05, smoothWheel: true, syncTouch: false });
+      lenis = new Lenis({ lerp: 0.12, smoothWheel: true, syncTouch: false });
     } catch {
       return undefined; // native scroll fallback
     }
@@ -135,6 +185,7 @@ export default function App() {
         <Page setView={setView} routeParams={route.params} />
       </ErrorBoundary>
       <Footer setView={setView} />
+      <BackToTop lenisRef={lenisRef} />
     </>
   );
 }

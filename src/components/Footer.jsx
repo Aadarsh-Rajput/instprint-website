@@ -1,4 +1,5 @@
 import { backendMode } from '../services/store.js';
+import ShareButton from './ShareButton.jsx';
 
 export default function Footer({ setView }) {
   return (
@@ -6,6 +7,7 @@ export default function Footer({ setView }) {
       <div>
         <strong>InstPrint</strong>
         <p>Upload your PDF from your phone, collect the printout from your campus shop with an OTP.</p>
+        <ShareButton className="btn outline-dark footer-share" />
       </div>
       <div className="footer-links">
         <button onClick={() => setView('order')}>New print order</button>

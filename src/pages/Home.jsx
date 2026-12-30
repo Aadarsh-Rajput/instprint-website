@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { calculatePrice, formatRupees } from '../utils/pricing.js';
+import ShareButton from '../components/ShareButton.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -47,6 +48,32 @@ const faqs = [
   ['I run a print shop. How do I join?', 'Open the Shops page, add your shop with your rates, timings and a 4-digit PIN. Then use Shop Desk to see orders, download files and update status.'],
 ];
 
+// Real product benefits only — no invented counts or testimonials.
+const features = [
+  {
+    title: 'Smart colour scan',
+    text: 'Colour pages are detected page by page, so B/W pages never cost the colour rate.',
+    icon: <><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3M8.5 11h5M11 8.5v5" /></>,
+  },
+  {
+    title: 'Exact price first',
+    text: 'See the full total before you order. Pay at the shop, nothing extra at the counter.',
+    icon: <><path d="M12 3v18M7 7.5c0-1.4 2.2-2.5 5-2.5s5 1.1 5 2.5-2 2.3-5 2.8-5 1.4-5 2.9 2.2 2.8 5 2.8 5-1.2 5-2.6" /></>,
+  },
+  {
+    title: 'OTP pickup',
+    text: 'Track your order here, walk in when it is Ready, collect with your pickup OTP.',
+    icon: <><circle cx="8" cy="15.5" r="4.5" /><path d="m11.2 12.3 8.3-8.3M17 6.5l2.5 2.5M14 9.5l2 2" /></>,
+  },
+  {
+    title: 'Group bill split',
+    text: 'Print together with one group code and a clear per-person split. No confusion later.',
+    icon: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 15.4c1.6.7 2.7 2.2 3.1 4.6" /></>,
+  },
+];
+
+const checklist = ['PDF or photo ready', 'Colour pages checked', 'Campus shop chosen', 'OTP ready at pickup'];
+
 // GSAP motion for the home page: hero entrance timeline, phone parallax,
 // staggered ScrollTrigger reveals, steps line draw and magnetic CTAs.
 // Content is visible by default in CSS — GSAP only sets the "from" state
@@ -70,34 +97,39 @@ function useHomeMotion() {
         .from('.hero-visual', { y: 36, opacity: 0.35, scale: 0.97, duration: 0.45 }, '-=0.45')
         .from('.hero-cta-card', { y: 20, opacity: 0.35, duration: 0.38 }, '-=0.38');
 
-      // Gentle parallax as the hero scrolls away (wrapper only — the phone
-      // itself keeps its CSS float animation).
-      gsap.to('.hero-visual', {
-        y: -34, ease: 'none', immediateRender: false,
-        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6 },
-      });
-      gsap.to('.hero-sun', {
-        y: 42, ease: 'none', immediateRender: false,
-        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6 },
-      });
-      gsap.to('.hero-side-photo', {
-        y: -18, ease: 'none', immediateRender: false,
-        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6 },
-      });
+      // Gentle parallax as the hero scrolls away — desktop fine-pointer
+      // only, and a single element. Three scrubbed layers on phones was a
+      // main cause of scroll lag; mobile keeps the phone's CSS float.
+      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        gsap.to('.hero-visual', {
+          y: -22, ease: 'none', immediateRender: false,
+          scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.4 },
+        });
+      }
 
       // Generic reveals (section heads, calculator, shop band, FAQ head…).
-      gsap.utils.toArray('.reveal:not(.service-card):not(.step-card):not(.faq-list details)').forEach((el) => {
+      // once + fastScrollEnd + clearProps so finished reveals leave no
+      // transforms/will-change behind for the compositor to keep painting.
+      gsap.utils.toArray('.reveal:not(.service-card):not(.step-card):not(.feature-item):not(.faq-list details)').forEach((el) => {
         gsap.from(el, {
-          y: 36, opacity: 0, duration: 0.85, ease: 'power3.out',
-          scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+          y: 28, opacity: 0, duration: 0.65, ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: el, start: 'top 88%', once: true, fastScrollEnd: true },
         });
+      });
+
+      // Why-students feature strip stagger.
+      gsap.from('.feature-item', {
+        y: 30, opacity: 0, duration: 0.6, stagger: 0.08, ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: '.feature-grid', start: 'top 88%', once: true, fastScrollEnd: true },
       });
 
       // Service cards stagger in; desktop hover lift via GSAP.
       gsap.from('.service-card', {
-        y: 44, opacity: 0, scale: 0.96, duration: 0.75, stagger: 0.09, ease: 'power3.out',
-        scrollTrigger: { trigger: '.services-row', start: 'top 86%', once: true },
-        clearProps: 'transform',
+        y: 36, opacity: 0, scale: 0.97, duration: 0.65, stagger: 0.07, ease: 'power3.out',
+        scrollTrigger: { trigger: '.services-row', start: 'top 86%', once: true, fastScrollEnd: true },
+        clearProps: 'transform,opacity',
       });
       if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
         root.querySelectorAll('.service-card').forEach((card) => {
@@ -109,12 +141,14 @@ function useHomeMotion() {
       // How-it-works: cards slide in alternately, numbers pop, and the
       // amber progress line draws with scroll (CSS var drives ::after).
       gsap.from('.step-card', {
-        x: (i) => (i % 2 ? 40 : -40), opacity: 0, duration: 0.8, stagger: 0.14, ease: 'power3.out',
-        scrollTrigger: { trigger: '.steps-wrap', start: 'top 82%', once: true },
+        x: (i) => (i % 2 ? 32 : -32), opacity: 0, duration: 0.65, stagger: 0.11, ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: '.steps-wrap', start: 'top 82%', once: true, fastScrollEnd: true },
       });
       gsap.from('.step-num', {
-        scale: 0.5, rotation: -14, duration: 0.6, stagger: 0.14, ease: 'back.out(2)',
-        scrollTrigger: { trigger: '.steps-wrap', start: 'top 82%', once: true },
+        scale: 0.5, rotation: -14, duration: 0.55, stagger: 0.11, ease: 'back.out(2)',
+        clearProps: 'transform',
+        scrollTrigger: { trigger: '.steps-wrap', start: 'top 82%', once: true, fastScrollEnd: true },
       });
       const stepsWrap = root.querySelector('.steps-wrap');
       if (stepsWrap) {
@@ -122,14 +156,15 @@ function useHomeMotion() {
           { '--steps-progress': 0 },
           {
             '--steps-progress': 1, ease: 'none',
-            scrollTrigger: { trigger: stepsWrap, start: 'top 78%', end: 'bottom 55%', scrub: 0.5 },
+            scrollTrigger: { trigger: stepsWrap, start: 'top 78%', end: 'bottom 55%', scrub: 0.3 },
           });
       }
 
       // FAQ items stagger.
       gsap.from('.faq-list details', {
-        y: 26, opacity: 0, duration: 0.65, stagger: 0.08, ease: 'power3.out',
-        scrollTrigger: { trigger: '.faq-list', start: 'top 88%', once: true },
+        y: 22, opacity: 0, duration: 0.55, stagger: 0.06, ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: '.faq-list', start: 'top 88%', once: true, fastScrollEnd: true },
       });
 
       // Magnetic primary CTAs — desktop pointer only, subtle 4px pull.
@@ -210,8 +245,8 @@ function HeroVanta() {
           // Transparent canvas: dots render at full strength over the hero's
           // midnight hero instead of being dimmed by an opaque same-colour clear.
           backgroundAlpha: 0,
-          size: mobile ? 3 : 4,
-          spacing: mobile ? 38 : 30,
+          size: mobile ? 2.6 : 4,
+          spacing: mobile ? 46 : 30,
           showLines: false,
         });
       } catch {
@@ -227,7 +262,9 @@ function HeroVanta() {
     if ('IntersectionObserver' in window) {
       io = new IntersectionObserver(
         (entries) => entries.forEach((e) => { if (e.isIntersecting) init(); else destroy(); }),
-        { rootMargin: '240px 0px' },
+        // Small margin: the WebGL canvas stops as soon as the hero is
+        // basically gone, so it never competes with scrolling below.
+        { rootMargin: '80px 0px' },
       );
       io.observe(el);
     } else {
@@ -293,6 +330,12 @@ function PriceCalculator({ setView }) {
     () => calculatePrice({ pages, colourPages: colour, copies, options: { binding }, rates: RATES }),
     [pages, colour, copies, binding],
   );
+  // Real comparison: same job priced as if every page were colour.
+  const allColourTotal = useMemo(
+    () => calculatePrice({ pages, colourPages: pages, copies, options: { binding }, rates: RATES }).total,
+    [pages, copies, binding],
+  );
+  const savings = allColourTotal - price.total;
   return (
     <div className="calc-card reveal">
       <div className="calc-controls">
@@ -317,6 +360,15 @@ function PriceCalculator({ setView }) {
           {copies > 1 && <li><span>× {copies} copies</span><span>{formatRupees(price.perCopy)} each</span></li>}
         </ul>
         <p className="calc-total"><span>Total</span><strong><AnimatedAmount value={price.total} /></strong></p>
+        {savings > 0 && (
+          <p className="calc-savings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11" /></svg>
+            <span>
+              Smart scan saves you <strong>{formatRupees(savings)}</strong> vs printing
+              all {pages} pages in colour ({formatRupees(allColourTotal)}).
+            </span>
+          </p>
+        )}
         <button className="btn primary big block" onClick={() => setView('order')}>Order at this price</button>
         <p className="hint calc-hint">Usual campus rates. Your shop total is confirmed before ordering.</p>
       </div>
@@ -361,7 +413,7 @@ function PrinterAnimation() {
 
 // Hero phone mockup: a generic, illustrative InstPrint order flow.
 // It shows the product itself instead of generic stock media.
-const HERO_PHOTO = 'https://images.pexels.com/photos/7014408/pexels-photo-7014408.jpeg?auto=compress&cs=tinysrgb&w=640';
+const HERO_PHOTO = 'https://images.pexels.com/photos/7014408/pexels-photo-7014408.jpeg?auto=compress&cs=tinysrgb&w=480';
 const PHONE_STAGES = ['Upload', 'Smart scan', 'Price', 'Printing', 'Ready'];
 
 function PhoneTotal() {
@@ -516,10 +568,10 @@ function PhoneMockup() {
       <figure className="hero-side-photo">
         <img
           src={HERO_PHOTO}
-          srcSet={`${HERO_PHOTO} 640w, https://images.pexels.com/photos/7014408/pexels-photo-7014408.jpeg?auto=compress&cs=tinysrgb&w=960 960w`}
+          srcSet={`${HERO_PHOTO} 480w, https://images.pexels.com/photos/7014408/pexels-photo-7014408.jpeg?auto=compress&cs=tinysrgb&w=720 720w`}
           sizes="(max-width: 719px) 140px, 200px"
           alt="Student collecting freshly printed pages from a printer"
-          fetchPriority="high"
+          fetchPriority="high" decoding="async"
         />
       </figure>
       <div
@@ -623,12 +675,15 @@ export default function Home({ setView }) {
             <strong>Have a PDF ready?</strong>
             <span>We count pages and colour pages for you.</span>
           </div>
-          <button className="btn primary big" onClick={() => setView('order')}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M12 16V4m0 0 4 4m-4-4L8 8" /><path d="M4 20h16" />
-            </svg>
-            Upload &amp; print
-          </button>
+          <div className="hero-cta-actions">
+            <button className="btn primary big" onClick={() => setView('order')}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 16V4m0 0 4 4m-4-4L8 8" /><path d="M4 20h16" />
+              </svg>
+              Upload &amp; print
+            </button>
+            <ShareButton className="btn big share-btn" />
+          </div>
         </div>
       </div>
 
@@ -645,10 +700,10 @@ export default function Home({ setView }) {
               onClick={() => setView(s.view)}
             >
               <img
-                src={`https://images.unsplash.com/${s.img}?w=640&q=80&auto=format&fit=crop`}
-                srcSet={`https://images.unsplash.com/${s.img}?w=480&q=80&auto=format&fit=crop 480w, https://images.unsplash.com/${s.img}?w=800&q=80&auto=format&fit=crop 800w`}
+                src={`https://images.unsplash.com/${s.img}?w=480&q=75&auto=format&fit=crop`}
+                srcSet={`https://images.unsplash.com/${s.img}?w=400&q=75&auto=format&fit=crop 400w, https://images.unsplash.com/${s.img}?w=640&q=75&auto=format&fit=crop 640w`}
                 sizes="(max-width: 719px) 68vw, 260px"
-                alt={s.alt} loading="lazy"
+                alt={s.alt} loading="lazy" decoding="async"
               />
               <span className="service-body">
                 <strong>{s.title}</strong>
@@ -661,6 +716,24 @@ export default function Home({ setView }) {
         <div className="services-dots" aria-hidden="true">
           {services.map((s, i) => (
             <span key={s.title} className={i === serviceIdx ? 'dot active' : 'dot'} />
+          ))}
+        </div>
+      </section>
+
+      {/* Why students use InstPrint */}
+      <section className="section features-section">
+        <div className="section-head reveal">
+          <h2>Why students use InstPrint</h2>
+        </div>
+        <div className="feature-grid">
+          {features.map((f) => (
+            <article className="feature-item reveal" key={f.title}>
+              <span className="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{f.icon}</svg>
+              </span>
+              <h3>{f.title}</h3>
+              <p>{f.text}</p>
+            </article>
           ))}
         </div>
       </section>
@@ -694,6 +767,14 @@ export default function Home({ setView }) {
           </div>
           <div className="reveal"><PrinterAnimation /></div>
         </div>
+        <ul className="checklist reveal" aria-label="Print checklist">
+          {checklist.map((item) => (
+            <li key={item}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11" /></svg>
+              {item}
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* Shop owners */}
@@ -713,11 +794,11 @@ export default function Home({ setView }) {
           </div>
           <figure className="photo reveal">
             <img
-              src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=960&q=80&auto=format&fit=crop"
-              srcSet="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=640&q=80&auto=format&fit=crop 640w, https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=960&q=80&auto=format&fit=crop 960w"
+              src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=640&q=75&auto=format&fit=crop"
+              srcSet="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=560&q=75&auto=format&fit=crop 560w, https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=75&auto=format&fit=crop 800w"
               sizes="(max-width: 719px) 100vw, 520px"
               alt="Students on campus working together with a laptop and printed notes"
-              loading="lazy"
+              loading="lazy" decoding="async"
             />
           </figure>
         </div>
