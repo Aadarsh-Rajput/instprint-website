@@ -29,8 +29,13 @@ body {
   font-size: 16.5px; line-height: 1.6; overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
 }
-main { animation: page-in 0.38s var(--ease); }
-@keyframes page-in { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
+/* Page-entry motion is handled by GSAP in App.jsx / Home.jsx. */
+
+/* Lenis smooth scroll (recommended base styles) */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
 img { max-width: 100%; }
 h1, h2, h3 { font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif; letter-spacing: -0.02em; }
 h1 { font-size: 2rem; line-height: 1.08; margin: 0 0 0.9rem; font-weight: 800; }
@@ -49,11 +54,11 @@ a { color: var(--brand); }
 }
 .text-link:active { transform: scale(0.96); }
 
-/* Clearly visible scroll reveal */
-.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); will-change: opacity, transform; }
-.reveal.from-left { transform: translateX(-34px); }
-.reveal.from-right { transform: translateX(34px); }
-.reveal.in { opacity: 1; transform: none; }
+/* Scroll reveals are driven by GSAP ScrollTrigger (Home.jsx). Elements are
+   visible by default so content never stays hidden if JS/GSAP fails or the
+   user prefers reduced motion. */
+.reveal { will-change: opacity, transform; }
+.animated-amount { display: inline-block; }
 .section-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
 .section-sub { color: var(--muted); margin: -0.5rem 0 1.2rem; max-width: 560px; }
 
@@ -161,12 +166,18 @@ main { padding-bottom: 92px; }
 }
 
 /* Hero — solid teal colour block */
-.hero { background: var(--brand); color: #fff; border-radius: 0 0 34px 34px; overflow: hidden; }
+.hero { position: relative; background: var(--brand); color: #fff; border-radius: 0 0 34px 34px; overflow: hidden; }
+.hero-vanta {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0.5;
+}
+.hero-vanta canvas { display: block; }
 .hero-inner {
+  position: relative; z-index: 1;
   max-width: 1120px; margin: 0 auto; padding: 1.55rem 1rem 4rem;
   display: grid; grid-template-columns: 1fr; gap: 1.25rem; align-items: center;
 }
 .hero h1 { font-size: 2.55rem; line-height: 1.05; margin-bottom: 0.7rem; }
+.hero-line { display: block; will-change: transform, opacity; }
 .hero-sub { font-size: 1.12rem; line-height: 1.6; color: #c9d8d3; margin: 0 0 1.2rem; max-width: 480px; }
 .hero-pills { display: flex; flex-wrap: wrap; gap: 0.55rem; }
 .hero-pills span {
@@ -424,7 +435,7 @@ main { padding-bottom: 92px; }
   background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
   padding: 0; overflow: hidden; text-align: left; cursor: pointer; font: inherit; color: var(--ink);
   box-shadow: var(--shadow-sm);
-  transition: transform 0.15s ease, box-shadow 0.25s ease, opacity 0.7s var(--ease);
+  transition: box-shadow 0.25s ease;
 }
 .service-card:active { transform: scale(0.965); }
 .service-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; filter: saturate(1.05); }
@@ -480,11 +491,12 @@ main { padding-bottom: 92px; }
   content: ""; position: absolute; left: 27px; top: 30px; bottom: 30px; width: 3px; border-radius: 3px;
   background: var(--brand-soft); z-index: 0;
 }
+.steps-wrap { --steps-progress: 0; }
 .steps-wrap::after {
-  content: ""; position: absolute; left: 27px; top: 30px; width: 3px; border-radius: 3px; height: 0;
-  background: var(--accent); z-index: 0; transition: height 1.6s var(--ease) 0.2s;
+  content: ""; position: absolute; left: 27px; top: 30px; width: 3px; border-radius: 3px;
+  height: calc((100% - 60px) * var(--steps-progress));
+  background: var(--accent); z-index: 0;
 }
-.steps-wrap.in::after { height: calc(100% - 60px); }
 .step-card {
   position: relative; z-index: 1; display: flex; gap: 1rem; align-items: flex-start;
   background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
@@ -495,9 +507,8 @@ main { padding-bottom: 92px; }
   flex: none; display: grid; place-items: center; width: 56px; height: 56px;
   border-radius: 18px; background: var(--brand); color: #fff;
   font-family: "Plus Jakarta Sans", Inter, sans-serif; font-weight: 800; font-size: 1.3rem;
-  box-shadow: var(--shadow-sm); transform: scale(0.6); transition: transform 0.5s var(--bounce);
+  box-shadow: var(--shadow-sm);
 }
-.step-card.in .step-num { transform: scale(1) rotate(-4deg); }
 .feature-card p { color: var(--muted); margin: 0; }
 
 /* Animated printer illustration */
@@ -723,7 +734,7 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
   .hero-actions { flex-direction: row; }
   .hero-actions .btn { width: auto; }
   .service-card { flex-basis: 260px; }
-  .service-card:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
+  .service-card:hover { box-shadow: var(--shadow); }
   .services-dots { display: none; }
   .calc-card { grid-template-columns: 1.15fr 1fr; padding: 1.8rem; gap: 2rem; }
   .how-wrap { grid-template-columns: 1.2fr 1fr; gap: 2.6rem; }
@@ -764,7 +775,8 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
     scroll-behavior: auto !important;
   }
   .reveal, .hero-anim { opacity: 1; transform: none; }
-  .steps-wrap::after { height: calc(100% - 60px); }
+  .steps-wrap { --steps-progress: 1; }
+  .hero-vanta { display: none; }
   .printer-sheet-out { transform: none; opacity: 1; }
   .phone-mockup { animation: none; }
   .phone-segment span.filling { width: 100%; }

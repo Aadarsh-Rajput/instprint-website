@@ -1,5 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { calculatePrice, formatRupees } from '../utils/pricing.js';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const RATES = { bw: 2, colour: 10, binding: 40, lamination: 30, staple: 5 };
 
@@ -41,32 +47,203 @@ const faqs = [
   ['I run a print shop. How do I join?', 'Open the Shops page, add your shop with your rates, timings and a 4-digit PIN. Then use Shop Desk to see orders, download files and update status.'],
 ];
 
-function useReveal() {
+// GSAP motion for the home page: hero entrance timeline, phone parallax,
+// staggered ScrollTrigger reveals, steps line draw and magnetic CTAs.
+// Content is visible by default in CSS — GSAP only sets the "from" state
+// inside this effect, so if GSAP fails or the user prefers reduced motion,
+// nothing ever stays invisible.
+function useHomeMotion() {
   const ref = useRef(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = ref.current;
-    if (!root) return undefined;
-    const els = root.querySelectorAll('.reveal');
-    if (!('IntersectionObserver' in window)) {
-      els.forEach((el) => el.classList.add('in'));
-      return undefined;
-    }
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => {
-        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-      }),
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    if (!root || prefersReducedMotion()) return undefined;
+
+    const ctx = gsap.context(() => {
+      // Hero entrance: headline lines, subtext, price pills, phone, CTA.
+      const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      heroTl
+        .from('.hero-line', { y: 44, opacity: 0, duration: 0.85, stagger: 0.13 })
+        .from('.hero-sub', { y: 26, opacity: 0, duration: 0.7 }, '-=0.5')
+        .from('.hero-pill', { y: 18, opacity: 0, scale: 0.9, duration: 0.55, stagger: 0.09, ease: 'back.out(1.8)' }, '-=0.42')
+        .from('.hero-visual', { y: 64, opacity: 0, scale: 0.95, duration: 0.95 }, '-=0.65')
+        .from('.hero-cta-card', { y: 34, opacity: 0, duration: 0.7 }, '-=0.55');
+
+      // Gentle parallax as the hero scrolls away (wrapper only — the phone
+      // itself keeps its CSS float animation).
+      gsap.to('.hero-visual', {
+        y: -34, ease: 'none', immediateRender: false,
+        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6 },
+      });
+      gsap.to('.hero-sun', {
+        y: 42, ease: 'none', immediateRender: false,
+        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6 },
+      });
+      gsap.to('.hero-side-photo', {
+        y: -18, ease: 'none', immediateRender: false,
+        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6 },
+      });
+
+      // Generic reveals (section heads, calculator, shop band, FAQ head…).
+      gsap.utils.toArray('.reveal:not(.service-card):not(.step-card):not(.faq-list details)').forEach((el) => {
+        gsap.from(el, {
+          y: 36, opacity: 0, duration: 0.85, ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+        });
+      });
+
+      // Service cards stagger in; desktop hover lift via GSAP.
+      gsap.from('.service-card', {
+        y: 44, opacity: 0, scale: 0.96, duration: 0.75, stagger: 0.09, ease: 'power3.out',
+        scrollTrigger: { trigger: '.services-row', start: 'top 86%', once: true },
+        clearProps: 'transform',
+      });
+      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        root.querySelectorAll('.service-card').forEach((card) => {
+          card.addEventListener('mouseenter', () => gsap.to(card, { y: -6, duration: 0.35, ease: 'power2.out' }));
+          card.addEventListener('mouseleave', () => gsap.to(card, { y: 0, duration: 0.45, ease: 'power2.out', clearProps: 'transform' }));
+        });
+      }
+
+      // How-it-works: cards slide in alternately, numbers pop, and the
+      // amber progress line draws with scroll (CSS var drives ::after).
+      gsap.from('.step-card', {
+        x: (i) => (i % 2 ? 40 : -40), opacity: 0, duration: 0.8, stagger: 0.14, ease: 'power3.out',
+        scrollTrigger: { trigger: '.steps-wrap', start: 'top 82%', once: true },
+      });
+      gsap.from('.step-num', {
+        scale: 0.5, rotation: -14, duration: 0.6, stagger: 0.14, ease: 'back.out(2)',
+        scrollTrigger: { trigger: '.steps-wrap', start: 'top 82%', once: true },
+      });
+      const stepsWrap = root.querySelector('.steps-wrap');
+      if (stepsWrap) {
+        gsap.fromTo(stepsWrap,
+          { '--steps-progress': 0 },
+          {
+            '--steps-progress': 1, ease: 'none',
+            scrollTrigger: { trigger: stepsWrap, start: 'top 78%', end: 'bottom 55%', scrub: 0.5 },
+          });
+      }
+
+      // FAQ items stagger.
+      gsap.from('.faq-list details', {
+        y: 26, opacity: 0, duration: 0.65, stagger: 0.08, ease: 'power3.out',
+        scrollTrigger: { trigger: '.faq-list', start: 'top 88%', once: true },
+      });
+
+      // Magnetic primary CTAs — desktop pointer only, subtle 4px pull.
+      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        root.querySelectorAll('.btn.primary, .btn.on-dark').forEach((btn) => {
+          btn.addEventListener('mousemove', (e) => {
+            const r = btn.getBoundingClientRect();
+            gsap.to(btn, {
+              x: ((e.clientX - r.left) / r.width - 0.5) * 8,
+              y: ((e.clientY - r.top) / r.height - 0.5) * 6,
+              duration: 0.35, ease: 'power2.out',
+            });
+          });
+          btn.addEventListener('mouseleave', () => {
+            gsap.to(btn, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, 0.45)', clearProps: 'transform' });
+          });
+        });
+      }
+    }, root);
+
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener('load', refresh);
+    const t = setTimeout(refresh, 600);
+    return () => {
+      window.removeEventListener('load', refresh);
+      clearTimeout(t);
+      ctx.revert();
+    };
   }, []);
   return ref;
+}
+
+// Subtle Vanta DOTS animated background for the hero only. three + vanta
+// are dynamically imported so inner pages never pay for them. Skipped for
+// reduced motion, Save-Data and very low-end devices; mobile gets a much
+// sparser dot field. Destroyed when the hero leaves the viewport or the
+// page unmounts, re-created when it returns.
+function HeroVanta() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReducedMotion()) return undefined;
+    const conn = navigator.connection;
+    if (conn && conn.saveData) return undefined;
+    if ((navigator.deviceMemory && navigator.deviceMemory <= 2)
+      || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)) return undefined;
+
+    let effect = null;
+    let cancelled = false;
+    let initToken = 0;
+
+    const init = async () => {
+      const token = ++initToken;
+      try {
+        const [THREE, dotsModule] = await Promise.all([
+          import('three'),
+          import('vanta/dist/vanta.dots.min.js'),
+        ]);
+        if (cancelled || token !== initToken || effect || !ref.current) return;
+        const DOTS = dotsModule.default || dotsModule;
+        const mobile = window.innerWidth < 720;
+        effect = DOTS({
+          el: ref.current,
+          THREE,
+          mouseControls: false,
+          touchControls: false,
+          gyroControls: false,
+          minHeight: 200,
+          minWidth: 200,
+          scale: 1,
+          scaleMobile: 1,
+          color: 0xd97706,
+          color2: 0x2dd4bf,
+          backgroundColor: 0x0a3d38,
+          size: mobile ? 2.4 : 3,
+          spacing: mobile ? 38 : 26,
+          showLines: false,
+        });
+      } catch {
+        effect = null; // solid teal hero remains — graceful fallback
+      }
+    };
+    const destroy = () => {
+      initToken += 1;
+      if (effect) { try { effect.destroy(); } catch { /* already gone */ } effect = null; }
+    };
+
+    let io = null;
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver(
+        (entries) => entries.forEach((e) => { if (e.isIntersecting) init(); else destroy(); }),
+        { rootMargin: '240px 0px' },
+      );
+      io.observe(el);
+    } else {
+      init();
+    }
+    return () => { cancelled = true; if (io) io.disconnect(); destroy(); };
+  }, []);
+  return <div ref={ref} className="hero-vanta" aria-hidden="true" />;
 }
 
 // Tweens the displayed amount so price changes feel alive.
 function AnimatedAmount({ value }) {
   const [shown, setShown] = useState(value);
   const prev = useRef(value);
+  const amountRef = useRef(null);
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) { firstRender.current = false; return; }
+    if (amountRef.current && !prefersReducedMotion()) {
+      gsap.fromTo(amountRef.current,
+        { scale: 1.14 },
+        { scale: 1, duration: 0.45, ease: 'back.out(2.2)', clearProps: 'transform' });
+    }
+  }, [value]);
   useEffect(() => {
     const from = prev.current; const to = value; prev.current = value;
     if (from === to) { setShown(to); return undefined; }
@@ -80,7 +257,7 @@ function AnimatedAmount({ value }) {
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [value]);
-  return <>{formatRupees(shown)}</>;
+  return <span ref={amountRef} className="animated-amount">{formatRupees(shown)}</span>;
 }
 
 function Stepper({ label, value, onChange, min = 0, max = 500 }) {
@@ -325,7 +502,7 @@ function PhoneMockup() {
   }, [reducedMotion]);
 
   return (
-    <div className="hero-visual hero-anim" style={{ animationDelay: '300ms' }}>
+    <div className="hero-visual">
       <span className="hero-arch" aria-hidden="true" />
       <span className="hero-sun" aria-hidden="true" />
       <figure className="hero-side-photo">
@@ -395,7 +572,7 @@ function PhoneMockup() {
 }
 
 export default function Home({ setView }) {
-  const rootRef = useReveal();
+  const rootRef = useHomeMotion();
   const servicesRef = useRef(null);
   const [serviceIdx, setServiceIdx] = useState(0);
 
@@ -410,19 +587,21 @@ export default function Home({ setView }) {
     <main ref={rootRef} className="home">
       {/* Colour-block hero */}
       <section className="hero">
+        <HeroVanta />
         <div className="hero-inner">
           <div className="hero-copy">
-            <h1 className="hero-anim" style={{ animationDelay: '0ms' }}>
-              Print your assignment.<br />Skip the queue.
+            <h1>
+              <span className="hero-line">Print your assignment.</span>
+              <span className="hero-line">Skip the queue.</span>
             </h1>
-            <p className="hero-sub hero-anim" style={{ animationDelay: '110ms' }}>
+            <p className="hero-sub">
               Upload from your phone, see the exact price, collect from your
               campus shop with an OTP.
             </p>
-            <div className="hero-pills hero-anim" style={{ animationDelay: '220ms' }}>
-              <span>B/W <strong>₹2</strong>/page</span>
-              <span>Colour <strong>₹10</strong>/page</span>
-              <span>Binding <strong>₹40</strong></span>
+            <div className="hero-pills">
+              <span className="hero-pill">B/W <strong>₹2</strong>/page</span>
+              <span className="hero-pill">Colour <strong>₹10</strong>/page</span>
+              <span className="hero-pill">Binding <strong>₹40</strong></span>
             </div>
           </div>
           <PhoneMockup />
@@ -431,7 +610,7 @@ export default function Home({ setView }) {
 
       {/* Overlapping upload CTA card */}
       <div className="hero-cta-wrap">
-        <div className="hero-cta-card hero-anim" style={{ animationDelay: '330ms' }}>
+        <div className="hero-cta-card">
           <div className="hero-cta-text">
             <strong>Have a PDF ready?</strong>
             <span>We count pages and colour pages for you.</span>
@@ -451,10 +630,10 @@ export default function Home({ setView }) {
           <h2>What do you want to print?</h2>
           <button className="text-link" onClick={() => setView('shops')}>All shops &amp; rates</button>
         </div>
-        <div className="services-row" ref={servicesRef} onScroll={onServicesScroll}>
+        <div className="services-row" ref={servicesRef} onScroll={onServicesScroll} data-lenis-prevent>
           {services.map((s, i) => (
             <button
-              key={s.title} className="service-card reveal" style={{ transitionDelay: `${i * 70}ms` }}
+              key={s.title} className="service-card reveal"
               onClick={() => setView(s.view)}
             >
               <img
@@ -494,11 +673,11 @@ export default function Home({ setView }) {
       <section className="section">
         <div className="section-head reveal"><h2>How it works</h2></div>
         <div className="how-wrap">
-          <div className="steps-wrap reveal">
+          <div className="steps-wrap">
             {steps.map(([title, text], i) => (
               <article
                 className={`step-card reveal ${i % 2 ? 'from-right' : 'from-left'}`}
-                key={title} style={{ transitionDelay: `${i * 120}ms` }}
+                key={title}
               >
                 <span className="step-num">{i + 1}</span>
                 <div><h3>{title}</h3><p>{text}</p></div>
@@ -541,7 +720,7 @@ export default function Home({ setView }) {
         <div className="section-head reveal"><h2>Common questions</h2></div>
         <div className="faq-list">
           {faqs.map(([q, a], i) => (
-            <details className="reveal" key={q} style={{ transitionDelay: `${i * 60}ms` }}>
+            <details className="reveal" key={q}>
               <summary>{q}</summary>
               <p>{a}</p>
             </details>
