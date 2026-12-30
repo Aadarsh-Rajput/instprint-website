@@ -74,8 +74,10 @@ const features = [
 
 const checklist = ['PDF or photo ready', 'Colour pages checked', 'Campus shop chosen', 'OTP ready at pickup'];
 
-// GSAP motion for the home page: hero entrance timeline, phone parallax,
-// staggered ScrollTrigger reveals, steps line draw and magnetic CTAs.
+// GSAP motion for the home page: hero entrance timeline, staggered
+// ScrollTrigger reveals, one-time steps line draw and magnetic CTAs.
+// No scrubbed (scroll-linked) animations: they repaint on every scroll
+// frame in both directions and were the upward-scroll lag.
 // Content is visible by default in CSS — GSAP only sets the "from" state
 // inside this effect, so if GSAP fails or the user prefers reduced motion,
 // nothing ever stays invisible.
@@ -101,16 +103,6 @@ function useHomeMotion() {
         .from('.hero-pill', { y: 12, opacity: 0.35, scale: 0.94, duration: 0.35, stagger: 0.04, ease: 'back.out(1.8)' }, '-=0.3')
         .from('.hero-visual', { y: 36, opacity: 0.35, scale: 0.97, duration: 0.45 }, '-=0.45')
         .from('.hero-cta-card', { y: 20, opacity: 0.35, duration: 0.38 }, '-=0.38');
-
-      // Gentle parallax as the hero scrolls away — desktop fine-pointer
-      // only, and a single element. Three scrubbed layers on phones was a
-      // main cause of scroll lag; mobile keeps the phone's CSS float.
-      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        gsap.to('.hero-visual', {
-          y: -22, ease: 'none', immediateRender: false,
-          scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.4 },
-        });
-      }
 
       // Generic reveals (section heads, calculator, shop band, FAQ head…).
       // once + fastScrollEnd + clearProps so finished reveals leave no
@@ -144,7 +136,8 @@ function useHomeMotion() {
       }
 
       // How-it-works: cards slide in alternately, numbers pop, and the
-      // amber progress line draws with scroll (CSS var drives ::after).
+      // amber progress line draws once on enter (CSS var drives a
+      // composited scaleY on ::after) — never scroll-linked.
       gsap.from('.step-card', {
         x: (i) => (i % 2 ? 20 : -20), opacity: 0.35, duration: 0.5, stagger: 0.07, ease: 'power3.out',
         clearProps: 'transform,opacity',
@@ -160,8 +153,8 @@ function useHomeMotion() {
         gsap.fromTo(stepsWrap,
           { '--steps-progress': 0 },
           {
-            '--steps-progress': 1, ease: 'none',
-            scrollTrigger: { trigger: stepsWrap, start: 'top 78%', end: 'bottom 55%', scrub: 0.3 },
+            '--steps-progress': 1, duration: 1.1, ease: 'power2.out',
+            scrollTrigger: { trigger: stepsWrap, start: 'top 78%', once: true, fastScrollEnd: true },
           });
       }
 
@@ -191,10 +184,24 @@ function useHomeMotion() {
       }
     }, root);
 
-    const refresh = () => ScrollTrigger.refresh();
-    window.addEventListener('load', refresh);
+    // One refresh only, after images (load) and fonts settle, so reveal
+    // trigger positions are right without refresh jank during scrolling.
+    let refreshed = false;
+    let cancelled = false;
+    const refreshOnce = () => {
+      if (refreshed || cancelled) return;
+      refreshed = true;
+      ScrollTrigger.refresh();
+    };
+    const afterFonts = () => {
+      if (document.fonts?.ready) document.fonts.ready.then(refreshOnce);
+      else refreshOnce();
+    };
+    if (document.readyState === 'complete') afterFonts();
+    else window.addEventListener('load', afterFonts, { once: true });
     return () => {
-      window.removeEventListener('load', refresh);
+      cancelled = true;
+      window.removeEventListener('load', afterFonts);
       cleanups.forEach((fn) => fn());
       ctx.revert();
     };

@@ -18,6 +18,12 @@
   --danger: #b3261e;
   --shadow: 0 8px 24px rgba(16, 19, 26, 0.09);
   --shadow-sm: 0 3px 12px rgba(16, 19, 26, 0.07);
+  /* Dot patterns as tiny cached SVG tiles, not gradient tiles:
+     gradients repaint every scroll frame on mobile. */
+  --dots-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='1.2' fill='%2396702f' fill-opacity='.16'/%3E%3C/svg%3E");
+  --dots-cream: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='1.2' fill='%2396702f' fill-opacity='.18'/%3E%3C/svg%3E");
+  --dots-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Ccircle cx='13' cy='13' r='1.3' fill='%23c6a15b' fill-opacity='.30'/%3E%3C/svg%3E");
+  --dots-footer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Ccircle cx='13' cy='13' r='1.3' fill='%23c6a15b' fill-opacity='.26'/%3E%3C/svg%3E");
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --bounce: cubic-bezier(0.34, 1.45, 0.64, 1);
 }
@@ -72,7 +78,7 @@ a { color: var(--brand); }
   position: sticky; top: 0; z-index: 60;
   display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
   padding: 0.5rem 1rem; background: var(--surface);
-  transition: box-shadow 0.25s ease;
+  transform: translateZ(0); backface-visibility: hidden;
 }
 .site-header.scrolled { box-shadow: 0 6px 20px rgba(16, 19, 26, 0.10); }
 .logo {
@@ -105,6 +111,7 @@ a { color: var(--brand); }
   background: var(--surface); border-top: 1px solid var(--line);
   padding: 0.35rem 0.4rem calc(0.35rem + env(safe-area-inset-bottom));
   box-shadow: 0 -8px 24px rgba(16, 19, 26, 0.08);
+  transform: translateZ(0); backface-visibility: hidden;
 }
 .bottom-link {
   background: none; border: none; cursor: pointer; font: inherit;
@@ -133,7 +140,7 @@ main { flex: 1 0 auto; width: 100%; padding-bottom: 92px; }
   background: var(--surface); color: var(--brand-dark);
   border: 2px solid var(--brand); border-radius: 16px;
   font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; text-decoration: none;
-  transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.2s ease;
+  transition: background 0.15s ease, transform 0.12s ease;
 }
 .btn svg { width: 20px; height: 20px; flex: none; }
 .btn:hover { background: var(--brand-soft); }
@@ -155,20 +162,20 @@ main { flex: 1 0 auto; width: 100%; padding-bottom: 92px; }
 .card {
   background: var(--surface); border: 1px solid var(--line);
   border-radius: 20px; padding: 1.3rem; margin-bottom: 1rem; box-shadow: var(--shadow-sm);
-  transition: transform 0.25s var(--ease), box-shadow 0.25s ease;
+  transition: transform 0.25s var(--ease);
 }
 .grid .card { margin-bottom: 0; }
 .card.success { border-color: var(--ok); animation: hero-up 0.55s var(--ease) both; }
 .card p:last-child { margin-bottom: 0; }
 .band-cream {
   max-width: none; background-color: var(--cream);
-  background-image: radial-gradient(circle, rgba(150, 112, 47, 0.18) 1.2px, transparent 1.35px);
+  background-image: var(--dots-cream);
   background-size: 32px 32px;
 }
 .band-soft { max-width: none; background: var(--brand-soft); }
 .band-solid {
   max-width: none; color: #fff; background-color: var(--brand);
-  background-image: radial-gradient(circle, rgba(198, 161, 91, 0.30) 1.3px, transparent 1.45px);
+  background-image: var(--dots-dark);
   background-size: 26px 26px;
 }
 .band-solid h2 { color: #fff; }
@@ -187,7 +194,7 @@ main { flex: 1 0 auto; width: 100%; padding-bottom: 92px; }
    covers this field on the first screen; services/features/calculator/FAQ
    keep the still dots. */
 .home {
-  background-image: radial-gradient(circle, rgba(150, 112, 47, 0.16) 1.2px, transparent 1.35px);
+  background-image: var(--dots-light);
   background-size: 32px 32px;
 }
 
@@ -518,7 +525,8 @@ main { flex: 1 0 auto; width: 100%; padding-bottom: 92px; }
 .steps-wrap { --steps-progress: 0; }
 .steps-wrap::after {
   content: ""; position: absolute; left: 27px; top: 30px; width: 3px; border-radius: 3px;
-  height: calc((100% - 60px) * var(--steps-progress));
+  height: calc(100% - 60px);
+  transform: scaleY(var(--steps-progress)); transform-origin: top;
   background: var(--accent); z-index: 0;
 }
 .step-card {
@@ -600,7 +608,7 @@ main { flex: 1 0 auto; width: 100%; padding-bottom: 92px; }
   width: 100%; min-height: 56px; padding: 0.75rem 0.95rem;
   border: 2px solid var(--line); border-radius: 16px;
   font: inherit; font-size: 16px; font-weight: 500; background: #fff; color: var(--ink);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease;
 }
 .form input:focus, .form select:focus, .order-actions input:focus {
   outline: none; border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-soft);
@@ -705,7 +713,7 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
 .site-footer {
   margin-top: auto;
   color: #c9c2b4; background-color: var(--brand-dark);
-  background-image: radial-gradient(circle, rgba(198, 161, 91, 0.26) 1.3px, transparent 1.45px);
+  background-image: var(--dots-footer);
   background-size: 26px 26px;
   padding: 2rem 1rem calc(7.5rem + env(safe-area-inset-bottom));
   display: grid; gap: 1.3rem; grid-template-columns: 1fr; border-radius: 34px 34px 0 0;
@@ -771,6 +779,7 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
 .anim-paused, .anim-paused *, .anim-paused *::before, .anim-paused *::after {
   animation-play-state: paused !important;
 }
+.hero-visual.anim-paused .phone-mockup { animation-play-state: paused; }
 
 /* Shops page: cards and add-shop form share one left edge; a single
    shop does not strand in a 3-column grid with empty space beside it. */
@@ -798,13 +807,29 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
 /* Mobile: smaller shadows so scrolling stays cheap */
 @media (max-width: 719px) {
   :root {
-    --shadow: 0 6px 18px rgba(16, 19, 26, 0.09);
-    --shadow-sm: 0 2px 8px rgba(16, 19, 26, 0.06);
+    --shadow: 0 4px 12px rgba(16, 19, 26, 0.07);
+    --shadow-sm: 0 1px 5px rgba(16, 19, 26, 0.05);
   }
-  .service-card { box-shadow: none; }
-  .feature-item { box-shadow: none; }
-  .phone-mockup { box-shadow: 0 18px 36px rgba(0, 0, 0, 0.30); }
-  .bottom-nav { box-shadow: 0 -4px 14px rgba(16, 19, 26, 0.07); }
+  /* Flat cards on phones: borders define them, shadows only cost paint
+     while scrolling. */
+  .service-card, .feature-item, .card, .hero-cta-card, .calc-card,
+  .step-card, .faq-list details, .photo { box-shadow: none; }
+  .btn.primary { box-shadow: none; }
+  .back-to-top { box-shadow: 0 4px 12px rgba(16, 19, 26, 0.18); }
+  .phone-mockup { box-shadow: 0 12px 24px rgba(0, 0, 0, 0.26); }
+  .bottom-nav { box-shadow: 0 -2px 8px rgba(16, 19, 26, 0.06); }
+  .site-header.scrolled { box-shadow: 0 2px 8px rgba(16, 19, 26, 0.06); }
+}
+
+/* Touch devices: no hover states/transitions to repaint mid-scroll. */
+@media (hover: none) {
+  .btn, .card, .photo img { transition: none; }
+  .btn:hover { background: var(--surface); }
+  .btn.primary:hover { background: #b08d45; border-color: #96762f; }
+  .btn.outline-dark:hover { background: transparent; }
+  .upload-box:hover { border-color: #cfc0a4; background: var(--cream); }
+  .service-card:hover, .card:hover { transform: none; }
+  .photo:hover img { transform: none; }
 }
 
 /* Desktop */

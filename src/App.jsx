@@ -118,8 +118,9 @@ export default function App() {
   // Lenis smooth scrolling, driven by GSAP's ticker so ScrollTrigger and
   // the scroll position stay perfectly in sync. Desktop wheel/trackpad
   // only: touch/coarse-pointer devices keep fully native scrolling, which
-  // is what fixed the scroll lag felt on phones. lerp 0.12 keeps the wheel
-  // responsive instead of floaty. Reduced-motion users get native scroll.
+  // is what fixed the scroll lag felt on phones. lerp 0.18 keeps the wheel
+  // responsive instead of floaty (a lower lerp feels like lag on the
+  // way back up). Reduced-motion users get native scroll.
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return undefined;
@@ -130,7 +131,7 @@ export default function App() {
     import('lenis').then(({ default: Lenis }) => {
       if (cancelled) return;
       try {
-        lenis = new Lenis({ lerp: 0.12, smoothWheel: true, syncTouch: false });
+        lenis = new Lenis({ lerp: 0.18, smoothWheel: true, syncTouch: false });
       } catch {
         return; // native scroll fallback
       }
