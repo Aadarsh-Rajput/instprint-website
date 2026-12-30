@@ -204,18 +204,18 @@ function HeroVanta() {
           minWidth: 200,
           scale: 1,
           scaleMobile: 1,
-          color: 0xf59e0b,
-          color2: 0x2dd4bf,
-          backgroundColor: 0x0a3d38,
+          color: 0xc6a15b,
+          color2: 0xe3c98f,
+          backgroundColor: 0x10131a,
           // Transparent canvas: dots render at full strength over the hero's
-          // ink-teal instead of being dimmed by an opaque same-colour clear.
+          // midnight hero instead of being dimmed by an opaque same-colour clear.
           backgroundAlpha: 0,
           size: mobile ? 3 : 4,
           spacing: mobile ? 38 : 30,
           showLines: false,
         });
       } catch {
-        effect = null; // solid teal hero remains — graceful fallback
+        effect = null; // solid midnight hero remains — graceful fallback
       }
     };
     const destroy = () => {
