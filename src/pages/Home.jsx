@@ -61,12 +61,14 @@ function useHomeMotion() {
     const ctx = gsap.context(() => {
       // Hero entrance: headline lines, subtext, price pills, phone, CTA.
       const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      // Fast entrance (<0.7s total, never below 35% opacity) so the hero
+      // is readable immediately instead of sitting near-empty on load.
       heroTl
-        .from('.hero-line', { y: 44, opacity: 0, duration: 0.85, stagger: 0.13 })
-        .from('.hero-sub', { y: 26, opacity: 0, duration: 0.7 }, '-=0.5')
-        .from('.hero-pill', { y: 18, opacity: 0, scale: 0.9, duration: 0.55, stagger: 0.09, ease: 'back.out(1.8)' }, '-=0.42')
-        .from('.hero-visual', { y: 64, opacity: 0, scale: 0.95, duration: 0.95 }, '-=0.65')
-        .from('.hero-cta-card', { y: 34, opacity: 0, duration: 0.7 }, '-=0.55');
+        .from('.hero-line', { y: 26, opacity: 0.35, duration: 0.45, stagger: 0.06 })
+        .from('.hero-sub', { y: 16, opacity: 0.35, duration: 0.4 }, '-=0.36')
+        .from('.hero-pill', { y: 12, opacity: 0.35, scale: 0.94, duration: 0.35, stagger: 0.04, ease: 'back.out(1.8)' }, '-=0.3')
+        .from('.hero-visual', { y: 36, opacity: 0.35, scale: 0.97, duration: 0.45 }, '-=0.45')
+        .from('.hero-cta-card', { y: 20, opacity: 0.35, duration: 0.38 }, '-=0.38');
 
       // Gentle parallax as the hero scrolls away (wrapper only — the phone
       // itself keeps its CSS float animation).
@@ -162,7 +164,7 @@ function useHomeMotion() {
 
 // Subtle Vanta DOTS animated background for the hero only. three + vanta
 // are dynamically imported so inner pages never pay for them. Skipped for
-// reduced motion, Save-Data and very low-end devices; mobile gets a much
+// reduced motion, Save-Data and very low-memory devices; mobile gets a
 // sparser dot field. Destroyed when the hero leaves the viewport or the
 // page unmounts, re-created when it returns.
 function HeroVanta() {
@@ -172,8 +174,7 @@ function HeroVanta() {
     if (!el || prefersReducedMotion()) return undefined;
     const conn = navigator.connection;
     if (conn && conn.saveData) return undefined;
-    if ((navigator.deviceMemory && navigator.deviceMemory <= 2)
-      || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)) return undefined;
+    if (navigator.deviceMemory && navigator.deviceMemory <= 2) return undefined;
 
     let effect = null;
     let cancelled = false;
@@ -182,10 +183,14 @@ function HeroVanta() {
     const init = async () => {
       const token = ++initToken;
       try {
-        const [THREE, dotsModule] = await Promise.all([
-          import('three'),
-          import('vanta/dist/vanta.dots.min.js'),
-        ]);
+        const THREE = await import('three');
+        if (cancelled || token !== initToken || effect || !ref.current) return;
+        // vanta.dots captures window.THREE once at module-load time for its
+        // DOTS class (passing THREE in options only reaches VantaBase), so
+        // it must be set BEFORE importing vanta — otherwise DOTS init throws
+        // and Vanta silently falls back to the solid background colour.
+        window.THREE = THREE;
+        const dotsModule = await import('vanta/dist/vanta.dots.min.js');
         if (cancelled || token !== initToken || effect || !ref.current) return;
         const DOTS = dotsModule.default || dotsModule;
         const mobile = window.innerWidth < 720;
@@ -199,11 +204,14 @@ function HeroVanta() {
           minWidth: 200,
           scale: 1,
           scaleMobile: 1,
-          color: 0xd97706,
+          color: 0xf59e0b,
           color2: 0x2dd4bf,
           backgroundColor: 0x0a3d38,
-          size: mobile ? 2.4 : 3,
-          spacing: mobile ? 38 : 26,
+          // Transparent canvas: dots render at full strength over the hero's
+          // ink-teal instead of being dimmed by an opaque same-colour clear.
+          backgroundAlpha: 0,
+          size: mobile ? 3 : 4,
+          spacing: mobile ? 38 : 30,
           showLines: false,
         });
       } catch {
