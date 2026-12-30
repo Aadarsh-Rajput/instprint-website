@@ -100,6 +100,16 @@ a { color: var(--brand); }
   transform: translateZ(0); backface-visibility: hidden;
 }
 .site-header.scrolled { box-shadow: 0 6px 20px rgba(16, 19, 26, 0.10); }
+/* Gold scroll-progress hairline above the sticky header. scaleX only,
+   updated via ref in App.jsx — no re-render, no layout, no lag. */
+.scroll-progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 70;
+  background: rgba(198, 161, 91, 0.18); pointer-events: none;
+}
+.scroll-progress span {
+  display: block; height: 100%; background: var(--accent);
+  transform: scaleX(0); transform-origin: left center;
+}
 .logo {
   display: flex; align-items: center; gap: 0.6rem; min-height: 48px;
   background: none; border: none; cursor: pointer; padding: 0.15rem 0;
@@ -529,7 +539,55 @@ main { flex: 1 0 auto; width: 100%; padding-bottom: 92px; }
   box-shadow: var(--shadow-sm);
 }
 .service-card:active { transform: scale(0.965); }
-.service-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+/* Service visuals: inline SVG scenes (Home.jsx ServiceVisual) replacing
+   stock photos — zero downloads, brand colours, fixed aspect ratio so
+   there is never layout shift. All motion is transform/opacity and the
+   row gets .anim-paused while offscreen. */
+.service-visual { display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: var(--brand); }
+.service-visual svg { display: block; width: 100%; height: 100%; }
+.service-card.will-reveal .service-visual svg { transform: scale(1.06); opacity: 0.6; transition: transform 0.6s var(--ease), opacity 0.6s var(--ease); transition-delay: var(--reveal-delay, 0ms); }
+.service-card.will-reveal.in .service-visual svg { transform: none; opacity: 1; }
+.sv-bg { fill: #10131a; }
+.sv-dot { fill: #c6a15b; opacity: 0.28; }
+.sv-paper { fill: #faf6ee; }
+.sv-paper-back { fill: #e9dfca; }
+.sv-lines rect, .sv-line { fill: #d8cdb4; }
+.sv-line-strong { fill: #171a21; }
+.sv-line-gold { fill: #c6a15b; }
+.sv-line-soft { fill: rgba(250, 246, 238, 0.55); }
+.sv-cover { fill: #1b2029; }
+.sv-cover-edge { fill: none; stroke: rgba(198, 161, 91, 0.55); stroke-width: 2; }
+.sv-ring { fill: none; stroke: #c6a15b; stroke-width: 3.4; animation: sv-ring 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.sv-check circle { fill: #c6a15b; }
+.sv-check path { fill: none; stroke: #10131a; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.sv-check { animation: sv-pop 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.sv-float { animation: sv-float 4.5s ease-in-out infinite; }
+.sv-thumb-l { animation: sv-tilt-l 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.sv-thumb-r { animation: sv-tilt-r 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.sv-bar { transform-box: fill-box; transform-origin: bottom center; animation: sv-grow 3.4s ease-in-out infinite; }
+.sv-pulse { animation: sv-pulse 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.sv-c-gold { fill: #c6a15b; }
+.sv-c-rust { fill: #c96f4a; }
+.sv-c-slate { fill: #5b7a99; }
+.sv-laminate-edge { fill: none; stroke: rgba(198, 161, 91, 0.8); stroke-width: 2.5; }
+.sv-seal { fill: #c6a15b; }
+.sv-seal-check { fill: none; stroke: #10131a; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.sv-ribbon { fill: #b08d45; }
+.sv-shine { fill: rgba(255, 255, 255, 0.35); animation: sv-shine 3.8s ease-in-out infinite; }
+.sv-avatar { animation: sv-bob 3.6s ease-in-out infinite; }
+.sv-avatar-bg { opacity: 0.92; }
+.sv-avatar-head { fill: #faf6ee; }
+.sv-split-line { fill: none; stroke: rgba(198, 161, 91, 0.75); stroke-width: 2.5; stroke-linecap: round; }
+.sv-bill-pill { fill: #1b2029; stroke: rgba(198, 161, 91, 0.6); stroke-width: 1.5; }
+@keyframes sv-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes sv-pop { 0%, 72%, 100% { transform: scale(1); } 82% { transform: scale(1.14); } }
+@keyframes sv-tilt-l { 0%, 100% { transform: rotate(-3deg) translateY(0); } 50% { transform: rotate(-1deg) translateY(-4px); } }
+@keyframes sv-tilt-r { 0%, 100% { transform: rotate(3deg) translateY(0); } 50% { transform: rotate(1deg) translateY(-4px); } }
+@keyframes sv-grow { 0%, 100% { transform: scaleY(0.82); } 50% { transform: scaleY(1); } }
+@keyframes sv-pulse { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.25); opacity: 1; } }
+@keyframes sv-ring { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.16); } }
+@keyframes sv-shine { 0%, 55% { transform: translateX(0) rotate(18deg); opacity: 0; } 65% { opacity: 1; } 90%, 100% { transform: translateX(430px) rotate(18deg); opacity: 0; } }
+@keyframes sv-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 .service-body { display: block; padding: 0.95rem 1.05rem 1.1rem; }
 .service-body strong { display: block; font-size: 1.08rem; font-family: "Plus Jakarta Sans", Inter, sans-serif; }
 .service-note { display: block; color: var(--muted); font-size: 0.9rem; margin: 0.15rem 0 0.5rem; }
@@ -1006,6 +1064,8 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
   .hero::before { animation: none; transform: none; }
   .logo-paper-in, .logo-paper-out, .logo-paper-line, .logo-status { animation: none; transform: none; opacity: 1; }
   .page-enter, .animated-amount { animation: none; }
+  .service-card.will-reveal .service-visual svg { transform: none; opacity: 1; transition: none; }
+  .sv-shine { opacity: 0; }
   .printer-sheet-out { transform: none; opacity: 1; }
   .phone-mockup { animation: none; }
   .phone-segment span.filling { width: 100%; }

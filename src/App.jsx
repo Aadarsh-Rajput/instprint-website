@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
@@ -92,6 +92,38 @@ function BackToTop() {
   );
 }
 
+
+// Slim gold scroll-progress bar. Updates the bar's transform directly via
+// ref inside one rAF per scroll burst — no React re-render, no layout work,
+// so native scrolling stays exactly as smooth as before.
+function ScrollProgress() {
+  const barRef = useRef(null);
+  useEffect(() => {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const el = barRef.current;
+      if (!el) return;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const k = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      el.style.transform = `scaleX(${k})`;
+    };
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+  return <div className="scroll-progress" aria-hidden="true"><span ref={barRef} /></div>;
+}
+
 export default function App() {
   const [route, setRoute] = useState(parseHash);
 
@@ -140,6 +172,7 @@ export default function App() {
 
   return (
     <>
+      <ScrollProgress />
       <Header view={route.view} setView={setView} />
       {/* key resets the boundary when navigating, so one bad page cannot
           trap the user on the error screen. */}

@@ -8,27 +8,101 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 const RATES = { bw: 2, colour: 10, binding: 40, lamination: 30, staple: 5 };
 
 const services = [
-  {
-    title: 'Assignment print', note: 'Black & white, A4', price: '₹2 / page', view: 'order',
-    img: 'photo-1434030216411-0b793f4b4173', alt: 'Student writing assignment notes at a desk',
-  },
-  {
-    title: 'Colour prints', note: 'Charts, diagrams, photos', price: '₹10 / page', view: 'order',
-    img: 'photo-1561070791-2526d30994b5', alt: 'Printed colour charts and colour swatches',
-  },
-  {
-    title: 'Spiral binding', note: 'Project reports & records', price: '₹40', view: 'order',
-    img: 'photo-1512820790803-83ca734da794', alt: 'Bound books and reports stacked together',
-  },
-  {
-    title: 'Lamination', note: 'Certificates & ID copies', price: '₹30', view: 'order',
-    img: 'photo-1456513080510-7bf3a84b82f8', alt: 'Printed notes and documents on a desk',
-  },
-  {
-    title: 'Group printing', note: 'One code, clear bill split', price: 'From ₹2 / page', view: 'groups',
-    img: 'photo-1529156069898-49953e39b3ac', alt: 'A group of students together on campus',
-  },
+  { title: 'Assignment print', note: 'Black & white, A4', price: '₹2 / page', view: 'order', visual: 'assignment' },
+  { title: 'Colour prints', note: 'Charts, diagrams, photos', price: '₹10 / page', view: 'order', visual: 'colour' },
+  { title: 'Spiral binding', note: 'Project reports & records', price: '₹40', view: 'order', visual: 'spiral' },
+  { title: 'Lamination', note: 'Certificates & ID copies', price: '₹30', view: 'order', visual: 'lamination' },
+  { title: 'Group printing', note: 'One code, clear bill split', price: 'From ₹2 / page', view: 'groups', visual: 'group' },
 ];
+
+
+// Service card visuals: hand-drawn SVG scenes in brand colours instead of
+// stock photos — sharper, on-brand, and zero image downloads. Motion is
+// CSS transform/opacity only and pauses offscreen (anim-paused on the row).
+function ServiceVisual({ kind }) {
+  const dots = Array.from({ length: 24 }, (_, i) => (
+    <circle key={i} cx={18 + (i % 8) * 42} cy={20 + Math.floor(i / 8) * 78} r="2.2" className="sv-dot" />
+  ));
+  return (
+    <span className={`service-visual sv-${kind}`} aria-hidden="true">
+      <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">
+        <rect width="320" height="200" className="sv-bg" />
+        {dots}
+        {kind === 'assignment' && (
+          <g className="sv-float">
+            <rect x="104" y="34" width="118" height="142" rx="8" className="sv-paper sv-paper-back" transform="rotate(-7 163 105)" />
+            <rect x="104" y="30" width="118" height="142" rx="8" className="sv-paper" transform="rotate(3 163 101)" />
+            <g className="sv-lines" transform="rotate(3 163 101)">
+              <rect x="122" y="54" width="62" height="9" rx="4.5" className="sv-line-strong" />
+              <rect x="122" y="78" width="82" height="6" rx="3" />
+              <rect x="122" y="94" width="82" height="6" rx="3" />
+              <rect x="122" y="110" width="58" height="6" rx="3" />
+              <rect x="122" y="132" width="82" height="6" rx="3" />
+              <rect x="122" y="148" width="44" height="6" rx="3" />
+            </g>
+            <g className="sv-check">
+              <circle cx="226" cy="152" r="21" />
+              <path d="m216 152 7 7 14-15" />
+            </g>
+          </g>
+        )}
+        {kind === 'colour' && (
+          <g>
+            <g className="sv-thumb sv-thumb-l"><rect x="52" y="48" width="92" height="118" rx="8" className="sv-paper" /><circle cx="82" cy="82" r="13" className="sv-c-rust" /><path d="M62 148 96 108l22 24 16-16v32H62z" className="sv-c-slate" /></g>
+            <g className="sv-thumb sv-thumb-r"><rect x="178" y="48" width="92" height="118" rx="8" className="sv-paper" /><rect x="194" y="118" width="14" height="32" rx="3" className="sv-bar sv-c-gold" /><rect x="216" y="98" width="14" height="52" rx="3" className="sv-bar sv-c-rust" style={{ animationDelay: '0.25s' }} /><rect x="238" y="76" width="14" height="74" rx="3" className="sv-bar sv-c-slate" style={{ animationDelay: '0.5s' }} /></g>
+            <circle cx="160" cy="42" r="10" className="sv-c-gold sv-pulse" />
+            <circle cx="188" cy="34" r="6" className="sv-c-rust sv-pulse" style={{ animationDelay: '0.4s' }} />
+            <circle cx="136" cy="32" r="5" className="sv-c-slate sv-pulse" style={{ animationDelay: '0.8s' }} />
+          </g>
+        )}
+        {kind === 'spiral' && (
+          <g className="sv-float">
+            <rect x="104" y="26" width="128" height="150" rx="10" className="sv-cover" />
+            <rect x="104" y="26" width="128" height="150" rx="10" className="sv-cover-edge" />
+            <rect x="140" y="56" width="66" height="10" rx="5" className="sv-line-gold" />
+            <rect x="140" y="80" width="48" height="6" rx="3" className="sv-line-soft" />
+            <rect x="140" y="94" width="56" height="6" rx="3" className="sv-line-soft" />
+            <circle cx="196" cy="140" r="15" className="sv-seal" />
+            <path d="m189 140 5 5 9-10" className="sv-seal-check" />
+            {Array.from({ length: 7 }, (_, i) => (
+              <circle key={i} cx="104" cy={44 + i * 19} r="8" className="sv-ring" style={{ animationDelay: `${i * 0.18}s` }} />
+            ))}
+          </g>
+        )}
+        {kind === 'lamination' && (
+          <g>
+            <rect x="66" y="38" width="188" height="126" rx="10" className="sv-paper" />
+            <rect x="66" y="38" width="188" height="126" rx="10" className="sv-laminate-edge" />
+            <rect x="126" y="60" width="68" height="9" rx="4.5" className="sv-line-strong" />
+            <rect x="96" y="84" width="128" height="6" rx="3" className="sv-line" />
+            <rect x="112" y="99" width="96" height="6" rx="3" className="sv-line" />
+            <circle cx="160" cy="134" r="16" className="sv-seal" />
+            <path d="m152 134 6 6 11-12" className="sv-seal-check" />
+            <path d="M160 150l-7 18 7-5 7 5z" className="sv-ribbon" />
+            <rect x="-40" y="20" width="46" height="170" className="sv-shine" transform="rotate(18 0 100)" />
+          </g>
+        )}
+        {kind === 'group' && (
+          <g>
+            {[
+              [92, 'sv-c-slate', '0s'], [160, 'sv-c-gold', '0.35s'], [228, 'sv-c-rust', '0.7s'],
+            ].map(([cx, cls, delay]) => (
+              <g key={cx} className="sv-avatar" style={{ animationDelay: delay }}>
+                <circle cx={cx} cy="74" r="27" className={`sv-avatar-bg ${cls}`} />
+                <circle cx={cx} cy="66" r="10" className="sv-avatar-head" />
+                <path d={`M${cx - 15} 94c3-11 9-16 15-16s12 5 15 16z`} className="sv-avatar-head" />
+              </g>
+            ))}
+            <path d="M92 112v14m68-14v14m68-14v14M92 126h136" className="sv-split-line" />
+            {[92, 160, 228].map((cx) => (
+              <g key={cx}><rect x={cx - 30} y="140" width="60" height="26" rx="13" className="sv-bill-pill" /><rect x={cx - 16} y="150" width="32" height="6" rx="3" className="sv-line-gold" /></g>
+            ))}
+          </g>
+        )}
+      </svg>
+    </span>
+  );
+}
 
 const steps = [
   ['Upload your file', 'Choose your assignment PDF or photo from your phone. InstPrint counts the pages for you.'],
@@ -508,6 +582,7 @@ function PhoneMockup() {
 export default function Home({ setView }) {
   const rootRef = useHomeMotion();
   const servicesRef = useRef(null);
+  const [servicesWrapRef, servicesActive] = useOnScreen();
   const [serviceIdx, setServiceIdx] = useState(0);
 
   const scrollTicking = useRef(false);
@@ -573,18 +648,13 @@ export default function Home({ setView }) {
           <h2>What do you want to print?</h2>
           <button className="text-link" onClick={() => setView('shops')}>All shops &amp; rates</button>
         </div>
-        <div className="services-row" ref={servicesRef} onScroll={onServicesScroll}>
+        <div className={servicesActive ? 'services-row' : 'services-row anim-paused'} ref={(el) => { servicesRef.current = el; servicesWrapRef.current = el; }} onScroll={onServicesScroll}>
           {services.map((s, i) => (
             <button
               key={s.title} className="service-card reveal"
               onClick={() => setView(s.view)}
             >
-              <img
-                src={`https://images.unsplash.com/${s.img}?w=400&q=70&auto=format&fit=crop`}
-                srcSet={`https://images.unsplash.com/${s.img}?w=400&q=70&auto=format&fit=crop 400w, https://images.unsplash.com/${s.img}?w=640&q=70&auto=format&fit=crop 640w`}
-                sizes="(max-width: 719px) 68vw, 260px"
-                alt={s.alt} width="480" height="300" loading="eager" fetchPriority="low" decoding="async"
-              />
+              <ServiceVisual kind={s.visual} />
               <span className="service-body">
                 <strong>{s.title}</strong>
                 <span className="service-note">{s.note}</span>
