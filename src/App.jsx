@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
+import Loading from './components/Loading.jsx';
 import Home from './pages/Home.jsx';
 
 // Inner pages load on demand: first paint (Home) no longer pays for the
@@ -177,7 +178,7 @@ export default function App() {
       {/* key resets the boundary when navigating, so one bad page cannot
           trap the user on the error screen. */}
       <ErrorBoundary key={route.view}>
-        <Suspense fallback={<main className="section narrow"><p className="muted">Loading…</p></main>}>
+        <Suspense fallback={<main className="section narrow"><Loading label="Loading…" /></main>}>
           <Page setView={setView} routeParams={route.params} />
         </Suspense>
       </ErrorBoundary>

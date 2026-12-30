@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { addItem, listItems, updateItem } from '../services/store.js';
 import { formatRupees, makeGroupCode } from '../utils/pricing.js';
+import Loading from '../components/Loading.jsx';
 
 export default function Groups() {
   const [groups, setGroups] = useState([]);
@@ -126,7 +127,7 @@ export default function Groups() {
         Printing notes for the whole group? Create a group, share the code, and add each
         member's pages and amount so the bill split is clear for everyone.
       </p>
-      {loadState === 'loading' && <p className="muted">Loading groups…</p>}
+      {loadState === 'loading' && <Loading label="Loading groups…" compact />}
       {loadState === 'error' && (
         <p className="error">Could not load saved groups. You can still create a new group below.</p>
       )}

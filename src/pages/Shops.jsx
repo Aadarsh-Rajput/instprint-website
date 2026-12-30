@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { addItem, listItems } from '../services/store.js';
 import { formatHour, formatRupees, isShopOpenNow, shopHours } from '../utils/pricing.js';
 import { normalizeIndianMobile, PHONE_ERROR } from '../utils/validate.js';
+import Loading from '../components/Loading.jsx';
 
 const emptyForm = {
   name: '', location: '', phone: '', pin: '',
@@ -97,7 +98,15 @@ export default function Shops({ setView }) {
   return (
     <main className="section shops-page">
       <h1>Campus print shops</h1>
-      {loadState === 'loading' && <p className="muted">Loading shops…</p>}
+      {loadState === 'loading' && (
+        <>
+          <Loading label="Loading shops…" />
+          <div className="grid three" aria-hidden="true">
+            <div className="card shop-skeleton"><i /><i /><i /><i /></div>
+            <div className="card shop-skeleton"><i /><i /><i /><i /></div>
+          </div>
+        </>
+      )}
       {loadState === 'error' && (
         <p className="error">Could not load shops. Please reload the page.</p>
       )}

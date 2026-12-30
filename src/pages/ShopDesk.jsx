@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { backendMode, listItems, updateItem } from '../services/store.js';
 import { formatRupees } from '../utils/pricing.js';
+import Loading from '../components/Loading.jsx';
 
 const flow = ['Placed', 'Accepted', 'Printing', 'Ready', 'Collected'];
 // Only the unlocked shop id is remembered for this browser tab session —
@@ -115,7 +116,7 @@ export default function ShopDesk() {
     return (
       <main className="section narrow">
         <h1>Shop Desk</h1>
-        <p className="muted">Loading shops…</p>
+        <Loading label="Loading shops…" />
       </main>
     );
   }
@@ -176,7 +177,7 @@ export default function ShopDesk() {
         <button className="btn" onClick={lock}>Lock Shop Desk</button>
       </div>
       {error && <p className="error">{error}</p>}
-      {ordersState === 'loading' && <p className="muted">Loading orders…</p>}
+      {ordersState === 'loading' && <Loading label="Loading orders…" compact />}
       {ordersState === 'error' && (
         <p className="error">Could not load orders. Tap Refresh orders to try again.</p>
       )}
