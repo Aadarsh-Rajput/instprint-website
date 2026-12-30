@@ -26,9 +26,8 @@
 /* No global smooth scroll: it fought hash-route jumps and Lenis. */
 body {
   margin: 0; color: var(--ink);
-  /* Flat ivory: the old full-page dot field repainted on every scroll
-     frame and read as dust on form pages. Dots now live only in the
-     hero, shop band and footer. */
+  /* Flat ivory on form/inner pages. Static dots live on Home below the
+     hero (.home), plus the shop band and footer. */
   background-color: var(--bg);
   font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
   font-size: 16.5px; line-height: 1.6; overflow-x: hidden;
@@ -161,7 +160,11 @@ main { flex: 1 0 auto; width: 100%; padding-bottom: 92px; }
 .grid .card { margin-bottom: 0; }
 .card.success { border-color: var(--ok); animation: hero-up 0.55s var(--ease) both; }
 .card p:last-child { margin-bottom: 0; }
-.band-cream { max-width: none; background-color: var(--cream); }
+.band-cream {
+  max-width: none; background-color: var(--cream);
+  background-image: radial-gradient(circle, rgba(150, 112, 47, 0.18) 1.2px, transparent 1.35px);
+  background-size: 32px 32px;
+}
 .band-soft { max-width: none; background: var(--brand-soft); }
 .band-solid {
   max-width: none; color: #fff; background-color: var(--brand);
@@ -180,14 +183,19 @@ main { flex: 1 0 auto; width: 100%; padding-bottom: 92px; }
   transition: transform 0.6s var(--ease);
 }
 
-/* Hero — midnight ink colour block with champagne Vanta dots */
+/* Static gold dots for Home sections below the hero. The opaque hero
+   covers this field on the first screen, so only the animated Vanta
+   dots show there; services/features/calculator/FAQ keep the still dots. */
+.home {
+  background-image: radial-gradient(circle, rgba(150, 112, 47, 0.16) 1.2px, transparent 1.35px);
+  background-size: 32px 32px;
+}
+
+/* Hero — plain midnight ink with animated champagne Vanta dots only.
+   No static dot layer here; if Vanta is skipped it stays plain midnight. */
 .hero {
   position: relative; color: #fff; border-radius: 0 0 34px 34px; overflow: hidden;
   background-color: var(--brand);
-  /* Static gold dots under the Vanta canvas, so the hero still has dots
-     when Vanta is skipped (reduced motion / Save-Data / low memory). */
-  background-image: radial-gradient(circle, rgba(198, 161, 91, 0.30) 1.3px, transparent 1.45px);
-  background-size: 30px 30px;
 }
 .hero-vanta {
   position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0.65;
@@ -457,7 +465,6 @@ main { flex: 1 0 auto; width: 100%; padding-bottom: 92px; }
   background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
   padding: 0; overflow: hidden; text-align: left; cursor: pointer; font: inherit; color: var(--ink);
   box-shadow: var(--shadow-sm);
-  transition: box-shadow 0.25s ease;
 }
 .service-card:active { transform: scale(0.965); }
 .service-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
@@ -800,6 +807,8 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
     --shadow-sm: 0 2px 8px rgba(16, 19, 26, 0.06);
   }
   .hero-vanta { opacity: 0.5; }
+  .service-card { box-shadow: none; }
+  .feature-item { box-shadow: none; }
   .phone-mockup { box-shadow: 0 18px 36px rgba(0, 0, 0, 0.30); }
   .bottom-nav { box-shadow: 0 -4px 14px rgba(16, 19, 26, 0.07); }
 }

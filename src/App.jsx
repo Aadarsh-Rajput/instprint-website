@@ -63,12 +63,14 @@ function BackToTop({ lenisRef }) {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     let ticking = false;
+    let current = false;
     const onScroll = () => {
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
-        setVisible(window.scrollY > 640);
         ticking = false;
+        const next = window.scrollY > 640;
+        if (next !== current) { current = next; setVisible(next); }
       });
     };
     onScroll();

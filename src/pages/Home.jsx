@@ -117,23 +117,23 @@ function useHomeMotion() {
       // transforms/will-change behind for the compositor to keep painting.
       gsap.utils.toArray('.reveal:not(.service-card):not(.step-card):not(.feature-item):not(.faq-list details)').forEach((el) => {
         gsap.from(el, {
-          y: 28, opacity: 0, duration: 0.65, ease: 'power3.out',
+          y: 18, opacity: 0.35, duration: 0.45, ease: 'power3.out',
           clearProps: 'transform,opacity',
-          scrollTrigger: { trigger: el, start: 'top 88%', once: true, fastScrollEnd: true },
+          scrollTrigger: { trigger: el, start: 'top 95%', once: true, fastScrollEnd: true },
         });
       });
 
       // Why-students feature strip stagger.
       gsap.from('.feature-item', {
-        y: 30, opacity: 0, duration: 0.6, stagger: 0.08, ease: 'power3.out',
+        y: 18, opacity: 0.35, duration: 0.42, stagger: 0.045, ease: 'power3.out',
         clearProps: 'transform,opacity',
-        scrollTrigger: { trigger: '.feature-grid', start: 'top 88%', once: true, fastScrollEnd: true },
+        scrollTrigger: { trigger: '.feature-grid', start: 'top 95%', once: true, fastScrollEnd: true },
       });
 
       // Service cards stagger in; desktop hover lift via GSAP.
       gsap.from('.service-card', {
-        y: 36, opacity: 0, scale: 0.97, duration: 0.65, stagger: 0.07, ease: 'power3.out',
-        scrollTrigger: { trigger: '.services-row', start: 'top 86%', once: true, fastScrollEnd: true },
+        y: 20, opacity: 0.35, scale: 0.99, duration: 0.45, stagger: 0.04, ease: 'power3.out',
+        scrollTrigger: { trigger: '.services-row', start: 'top 95%', once: true, fastScrollEnd: true },
         clearProps: 'transform,opacity',
       });
       if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -146,7 +146,7 @@ function useHomeMotion() {
       // How-it-works: cards slide in alternately, numbers pop, and the
       // amber progress line draws with scroll (CSS var drives ::after).
       gsap.from('.step-card', {
-        x: (i) => (i % 2 ? 32 : -32), opacity: 0, duration: 0.65, stagger: 0.11, ease: 'power3.out',
+        x: (i) => (i % 2 ? 20 : -20), opacity: 0.35, duration: 0.5, stagger: 0.07, ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: { trigger: '.steps-wrap', start: 'top 82%', once: true, fastScrollEnd: true },
       });
@@ -167,7 +167,7 @@ function useHomeMotion() {
 
       // FAQ items stagger.
       gsap.from('.faq-list details', {
-        y: 22, opacity: 0, duration: 0.55, stagger: 0.06, ease: 'power3.out',
+        y: 16, opacity: 0.35, duration: 0.45, stagger: 0.04, ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: { trigger: '.faq-list', start: 'top 88%', once: true, fastScrollEnd: true },
       });
@@ -265,7 +265,7 @@ function HeroVanta() {
 
     // Delay the 765 kB Three.js download + WebGL start until the browser
     // is idle after first paint, so it never competes with hero rendering
-    // or the first scroll. Static CSS dots cover the gap.
+    // or the first scroll. The hero is plain midnight until Vanta starts.
     let idleId = null;
     let timerId = null;
     const scheduleInit = () => {
@@ -283,22 +283,49 @@ function HeroVanta() {
       timerId = null;
     };
 
+    // Destroying WebGL mid-scroll can hitch the services -> features
+    // transition, so teardown waits for an idle slot (max 500ms). The
+    // negative top margin stops Vanta while a sliver of hero is still
+    // leaving, instead of after it is fully gone.
+    let destroyIdleId = null;
+    let destroyTimerId = null;
+    const cancelScheduledDestroy = () => {
+      if (destroyIdleId !== null && 'cancelIdleCallback' in window) window.cancelIdleCallback(destroyIdleId);
+      if (destroyTimerId !== null) clearTimeout(destroyTimerId);
+      destroyIdleId = null;
+      destroyTimerId = null;
+    };
+    const scheduleDestroy = () => {
+      if (!effect || destroyIdleId !== null || destroyTimerId !== null) return;
+      if ('requestIdleCallback' in window) {
+        destroyIdleId = window.requestIdleCallback(
+          () => { destroyIdleId = null; destroy(); }, { timeout: 500 },
+        );
+      } else {
+        destroyTimerId = setTimeout(() => { destroyTimerId = null; destroy(); }, 300);
+      }
+    };
+
     let io = null;
     if ('IntersectionObserver' in window) {
       io = new IntersectionObserver(
         (entries) => entries.forEach((e) => {
-          if (e.isIntersecting) scheduleInit();
-          else { cancelScheduled(); destroy(); }
+          if (e.isIntersecting) { cancelScheduledDestroy(); scheduleInit(); }
+          else { cancelScheduled(); scheduleDestroy(); }
         }),
-        // Small margin: the WebGL canvas stops as soon as the hero is
-        // basically gone, so it never competes with scrolling below.
-        { rootMargin: '80px 0px' },
+        { rootMargin: '-80px 0px 0px 0px' },
       );
       io.observe(el);
     } else {
       scheduleInit();
     }
-    return () => { cancelled = true; cancelScheduled(); if (io) io.disconnect(); destroy(); };
+    return () => {
+      cancelled = true;
+      cancelScheduled();
+      cancelScheduledDestroy();
+      if (io) io.disconnect();
+      destroy();
+    };
   }, []);
   return <div ref={ref} className="hero-vanta" aria-hidden="true" />;
 }
@@ -418,7 +445,7 @@ function useOnScreen() {
     const io = new IntersectionObserver((entries) => {
       onScreen = entries[0].isIntersecting;
       update();
-    }, { rootMargin: '60px 0px' });
+    }, { rootMargin: '0px' });
     io.observe(el);
     document.addEventListener('visibilitychange', update);
     return () => { io.disconnect(); document.removeEventListener('visibilitychange', update); };
@@ -760,10 +787,10 @@ export default function Home({ setView }) {
               onClick={() => setView(s.view)}
             >
               <img
-                src={`https://images.unsplash.com/${s.img}?w=480&q=75&auto=format&fit=crop`}
-                srcSet={`https://images.unsplash.com/${s.img}?w=400&q=75&auto=format&fit=crop 400w, https://images.unsplash.com/${s.img}?w=640&q=75&auto=format&fit=crop 640w`}
+                src={`https://images.unsplash.com/${s.img}?w=400&q=70&auto=format&fit=crop`}
+                srcSet={`https://images.unsplash.com/${s.img}?w=400&q=70&auto=format&fit=crop 400w, https://images.unsplash.com/${s.img}?w=640&q=70&auto=format&fit=crop 640w`}
                 sizes="(max-width: 719px) 68vw, 260px"
-                alt={s.alt} width="640" height="400" loading="lazy" decoding="async"
+                alt={s.alt} width="480" height="300" loading="eager" fetchPriority="low" decoding="async"
               />
               <span className="service-body">
                 <strong>{s.title}</strong>

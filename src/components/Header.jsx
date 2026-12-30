@@ -30,12 +30,14 @@ export default function Header({ view, setView }) {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     let ticking = false;
+    let current = false;
     const onScroll = () => {
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
-        setScrolled(window.scrollY > 8);
         ticking = false;
+        const next = window.scrollY > 8;
+        if (next !== current) { current = next; setScrolled(next); }
       });
     };
     onScroll();
