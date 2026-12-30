@@ -1,10 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { calculatePrice, formatRupees } from '../utils/pricing.js';
 import ShareButton from '../components/ShareButton.jsx';
 
-gsap.registerPlugin(ScrollTrigger);
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -74,159 +71,77 @@ const features = [
 
 const checklist = ['PDF or photo ready', 'Colour pages checked', 'Campus shop chosen', 'OTP ready at pickup'];
 
-// GSAP motion for the home page: hero entrance timeline, staggered
-// ScrollTrigger reveals, one-time steps line draw and magnetic CTAs.
-// No scrubbed (scroll-linked) animations: they repaint on every scroll
-// frame in both directions and were the upward-scroll lag.
-// Content is visible by default in CSS — GSAP only sets the "from" state
-// inside this effect, so if GSAP fails or the user prefers reduced motion,
-// nothing ever stays invisible.
+// Scroll reveals with one IntersectionObserver + CSS transitions.
+// Native scrolling only: nothing runs per scroll frame, so scrolling in
+// either direction never repaints animation work. Content is visible by
+// default — the hidden "will-reveal" state is added by this effect
+// (before paint, via useLayoutEffect) only when IO is available and the
+// user has not asked for reduced motion, so if JS/IO fails nothing ever
+// stays invisible.
 function useHomeMotion() {
   const ref = useRef(null);
   useLayoutEffect(() => {
     const root = ref.current;
     if (!root || prefersReducedMotion()) return undefined;
+    if (!('IntersectionObserver' in window)) return undefined;
 
-    const cleanups = [];
-    const listen = (el, type, fn) => {
-      el.addEventListener(type, fn);
-      cleanups.push(() => el.removeEventListener(type, fn));
+    const targets = [...root.querySelectorAll('.reveal, .steps-wrap')];
+    const timers = [];
+    const cleanupEl = (el) => {
+      el.classList.remove('will-reveal', 'in');
+      el.style.removeProperty('--reveal-delay');
     };
-    const ctx = gsap.context(() => {
-      // Hero entrance: headline lines, subtext, price pills, phone, CTA.
-      const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      // Fast entrance (<0.7s total, never below 35% opacity) so the hero
-      // is readable immediately instead of sitting near-empty on load.
-      heroTl
-        .from('.hero-line', { y: 26, opacity: 0.35, duration: 0.45, stagger: 0.06 })
-        .from('.hero-sub', { y: 16, opacity: 0.35, duration: 0.4 }, '-=0.36')
-        .from('.hero-pill', { y: 12, opacity: 0.35, scale: 0.94, duration: 0.35, stagger: 0.04, ease: 'back.out(1.8)' }, '-=0.3')
-        .from('.hero-visual', { y: 36, opacity: 0.35, scale: 0.97, duration: 0.45 }, '-=0.45')
-        .from('.hero-cta-card', { y: 20, opacity: 0.35, duration: 0.38 }, '-=0.38');
+    targets.forEach((el) => {
+      // Stagger by position among reveal siblings (service/feature/step/
+      // FAQ groups), capped so later items never wait long.
+      const siblings = el.parentElement
+        ? [...el.parentElement.children].filter((c) => c.classList?.contains('reveal'))
+        : [];
+      const index = Math.max(0, siblings.indexOf(el));
+      el.style.setProperty('--reveal-delay', `${Math.min(index, 5) * 45}ms`);
+      el.classList.add('will-reveal');
+    });
 
-      // Generic reveals (section heads, calculator, shop band, FAQ head…).
-      // once + fastScrollEnd + clearProps so finished reveals leave no
-      // transforms/will-change behind for the compositor to keep painting.
-      gsap.utils.toArray('.reveal:not(.service-card):not(.step-card):not(.feature-item):not(.faq-list details)').forEach((el) => {
-        gsap.from(el, {
-          y: 18, opacity: 0.35, duration: 0.45, ease: 'power3.out',
-          clearProps: 'transform,opacity',
-          scrollTrigger: { trigger: el, start: 'top 95%', once: true, fastScrollEnd: true },
+    let io;
+    try {
+      io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          const el = entry.target;
+          // Reveal when it enters, or immediately if it is already above
+          // the viewport (page refreshed mid-scroll) so scrolling back
+          // up never meets faded-out sections.
+          if (!entry.isIntersecting && entry.boundingClientRect.bottom >= 0) return;
+          io.unobserve(el);
+          if (entry.boundingClientRect.bottom < 0) { cleanupEl(el); return; }
+          el.classList.add('in');
+          // Drop the reveal classes once the transition is done so hover/
+          // press transforms are never delayed or overridden afterwards.
+          timers.push(setTimeout(() => cleanupEl(el), el.classList.contains('steps-wrap') ? 1300 : 900));
         });
-      });
-
-      // Why-students feature strip stagger.
-      gsap.from('.feature-item', {
-        y: 18, opacity: 0.35, duration: 0.42, stagger: 0.045, ease: 'power3.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: { trigger: '.feature-grid', start: 'top 95%', once: true, fastScrollEnd: true },
-      });
-
-      // Service cards stagger in; desktop hover lift via GSAP.
-      gsap.from('.service-card', {
-        y: 20, opacity: 0.35, scale: 0.99, duration: 0.45, stagger: 0.04, ease: 'power3.out',
-        scrollTrigger: { trigger: '.services-row', start: 'top 95%', once: true, fastScrollEnd: true },
-        clearProps: 'transform,opacity',
-      });
-      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        root.querySelectorAll('.service-card').forEach((card) => {
-          listen(card, 'mouseenter', () => gsap.to(card, { y: -6, duration: 0.35, ease: 'power2.out' }));
-          listen(card, 'mouseleave', () => gsap.to(card, { y: 0, duration: 0.45, ease: 'power2.out', clearProps: 'transform' }));
-        });
-      }
-
-      // How-it-works: cards slide in alternately, numbers pop, and the
-      // amber progress line draws once on enter (CSS var drives a
-      // composited scaleY on ::after) — never scroll-linked.
-      gsap.from('.step-card', {
-        x: (i) => (i % 2 ? 20 : -20), opacity: 0.35, duration: 0.5, stagger: 0.07, ease: 'power3.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: { trigger: '.steps-wrap', start: 'top 82%', once: true, fastScrollEnd: true },
-      });
-      gsap.from('.step-num', {
-        scale: 0.5, rotation: -14, duration: 0.55, stagger: 0.11, ease: 'back.out(2)',
-        clearProps: 'transform',
-        scrollTrigger: { trigger: '.steps-wrap', start: 'top 82%', once: true, fastScrollEnd: true },
-      });
-      const stepsWrap = root.querySelector('.steps-wrap');
-      if (stepsWrap) {
-        gsap.fromTo(stepsWrap,
-          { '--steps-progress': 0 },
-          {
-            '--steps-progress': 1, duration: 1.1, ease: 'power2.out',
-            scrollTrigger: { trigger: stepsWrap, start: 'top 78%', once: true, fastScrollEnd: true },
-          });
-      }
-
-      // FAQ items stagger.
-      gsap.from('.faq-list details', {
-        y: 16, opacity: 0.35, duration: 0.45, stagger: 0.04, ease: 'power3.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: { trigger: '.faq-list', start: 'top 88%', once: true, fastScrollEnd: true },
-      });
-
-      // Magnetic primary CTAs — desktop pointer only, subtle 4px pull.
-      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        root.querySelectorAll('.btn.primary, .btn.on-dark').forEach((btn) => {
-          // quickTo reuses one tween per axis instead of spawning a new
-          // tween on every mousemove.
-          const xTo = gsap.quickTo(btn, 'x', { duration: 0.35, ease: 'power2.out' });
-          const yTo = gsap.quickTo(btn, 'y', { duration: 0.35, ease: 'power2.out' });
-          listen(btn, 'mousemove', (e) => {
-            const r = btn.getBoundingClientRect();
-            xTo(((e.clientX - r.left) / r.width - 0.5) * 8);
-            yTo(((e.clientY - r.top) / r.height - 0.5) * 6);
-          });
-          listen(btn, 'mouseleave', () => {
-            gsap.to(btn, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, 0.45)', clearProps: 'transform' });
-          });
-        });
-      }
-    }, root);
-
-    // One refresh only, after images (load) and fonts settle, so reveal
-    // trigger positions are right without refresh jank during scrolling.
-    let refreshed = false;
-    let cancelled = false;
-    const refreshOnce = () => {
-      if (refreshed || cancelled) return;
-      refreshed = true;
-      ScrollTrigger.refresh();
-    };
-    const afterFonts = () => {
-      if (document.fonts?.ready) document.fonts.ready.then(refreshOnce);
-      else refreshOnce();
-    };
-    if (document.readyState === 'complete') afterFonts();
-    else window.addEventListener('load', afterFonts, { once: true });
+      }, { rootMargin: '0px 0px -5% 0px', threshold: 0 });
+    } catch {
+      targets.forEach(cleanupEl);
+      return undefined;
+    }
+    targets.forEach((el) => io.observe(el));
     return () => {
-      cancelled = true;
-      window.removeEventListener('load', afterFonts);
-      cleanups.forEach((fn) => fn());
-      ctx.revert();
+      io.disconnect();
+      timers.forEach(clearTimeout);
+      targets.forEach(cleanupEl);
     };
   }, []);
   return ref;
 }
 
-// Tweens the displayed amount so price changes feel alive.
+// Tweens the displayed amount so price changes feel alive. The pop is a
+// CSS animation restarted by keying the span on the target value.
 function AnimatedAmount({ value }) {
   const [shown, setShown] = useState(value);
   const prev = useRef(value);
-  const amountRef = useRef(null);
-  const firstRender = useRef(true);
-  useEffect(() => {
-    if (firstRender.current) { firstRender.current = false; return; }
-    if (amountRef.current && !prefersReducedMotion()) {
-      gsap.fromTo(amountRef.current,
-        { scale: 1.14 },
-        { scale: 1, duration: 0.45, ease: 'back.out(2.2)', clearProps: 'transform' });
-    }
-  }, [value]);
   useEffect(() => {
     const from = prev.current; const to = value; prev.current = value;
     if (from === to) { setShown(to); return undefined; }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setShown(to); return undefined; }
+    if (prefersReducedMotion()) { setShown(to); return undefined; }
     let raf; const start = performance.now();
     const tick = (t) => {
       const k = Math.min(1, (t - start) / 420);
@@ -236,7 +151,7 @@ function AnimatedAmount({ value }) {
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [value]);
-  return <span ref={amountRef} className="animated-amount">{formatRupees(shown)}</span>;
+  return <span key={value} className="animated-amount">{formatRupees(shown)}</span>;
 }
 
 function Stepper({ label, value, onChange, min = 0, max = 500 }) {
@@ -521,7 +436,7 @@ function PhoneMockup() {
   }, [reducedMotion, active]);
 
   return (
-    <div ref={wrapRef} className={active ? 'hero-visual' : 'hero-visual anim-paused'}>
+    <div ref={wrapRef} className={active ? 'hero-visual hero-anim' : 'hero-visual hero-anim anim-paused'}>
       <span className="hero-arch" aria-hidden="true" />
       <span className="hero-sun" aria-hidden="true" />
       <figure className="hero-side-photo">
@@ -616,17 +531,17 @@ export default function Home({ setView }) {
         <div className="hero-inner">
           <div className="hero-copy">
             <h1>
-              <span className="hero-line">Print your assignment.</span>
-              <span className="hero-line">Skip the queue.</span>
+              <span className="hero-line hero-anim">Print your assignment.</span>
+              <span className="hero-line hero-anim" style={{ animationDelay: '60ms' }}>Skip the queue.</span>
             </h1>
-            <p className="hero-sub">
+            <p className="hero-sub hero-anim" style={{ animationDelay: '120ms' }}>
               Upload from your phone, see the exact price, collect from your
               campus shop with an OTP.
             </p>
             <div className="hero-pills">
-              <span className="hero-pill">B/W <strong>₹2</strong>/page</span>
-              <span className="hero-pill">Colour <strong>₹10</strong>/page</span>
-              <span className="hero-pill">Binding <strong>₹40</strong></span>
+              <span className="hero-pill hero-anim" style={{ animationDelay: '180ms' }}>B/W <strong>₹2</strong>/page</span>
+              <span className="hero-pill hero-anim" style={{ animationDelay: '220ms' }}>Colour <strong>₹10</strong>/page</span>
+              <span className="hero-pill hero-anim" style={{ animationDelay: '260ms' }}>Binding <strong>₹40</strong></span>
             </div>
           </div>
           <PhoneMockup />
@@ -635,7 +550,7 @@ export default function Home({ setView }) {
 
       {/* Overlapping upload CTA card */}
       <div className="hero-cta-wrap">
-        <div className="hero-cta-card">
+        <div className="hero-cta-card hero-anim" style={{ animationDelay: '200ms' }}>
           <div className="hero-cta-text">
             <strong>Have a PDF ready?</strong>
             <span>We count pages and colour pages for you.</span>
@@ -658,7 +573,7 @@ export default function Home({ setView }) {
           <h2>What do you want to print?</h2>
           <button className="text-link" onClick={() => setView('shops')}>All shops &amp; rates</button>
         </div>
-        <div className="services-row" ref={servicesRef} onScroll={onServicesScroll} data-lenis-prevent>
+        <div className="services-row" ref={servicesRef} onScroll={onServicesScroll}>
           {services.map((s, i) => (
             <button
               key={s.title} className="service-card reveal"

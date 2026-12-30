@@ -24,12 +24,14 @@
   --dots-cream: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='1.2' fill='%2396702f' fill-opacity='.18'/%3E%3C/svg%3E");
   --dots-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Ccircle cx='13' cy='13' r='1.3' fill='%23c6a15b' fill-opacity='.30'/%3E%3C/svg%3E");
   --dots-footer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Ccircle cx='13' cy='13' r='1.3' fill='%23c6a15b' fill-opacity='.26'/%3E%3C/svg%3E");
+  --dots-hero: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Ccircle cx='13' cy='13' r='1.3' fill='%23c6a15b' fill-opacity='.36'/%3E%3C/svg%3E");
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --bounce: cubic-bezier(0.34, 1.45, 0.64, 1);
 }
 
 * { box-sizing: border-box; }
-/* No global smooth scroll: it fought hash-route jumps and Lenis. */
+/* Native scrolling everywhere; no global smooth-scroll so hash-route
+   jumps stay instant. Back-to-top opts into smooth scroll itself. */
 body {
   margin: 0; color: var(--ink);
   /* Flat ivory on form/inner pages. Static dots live on Home below the
@@ -39,13 +41,9 @@ body {
   font-size: 16.5px; line-height: 1.6; overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
 }
-/* Page-entry motion is handled by GSAP in App.jsx / Home.jsx. */
-
-/* Lenis smooth scroll (recommended base styles) */
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
-.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
-.lenis.lenis-stopped { overflow: hidden; }
+/* Page-entry motion for inner pages (class added in App.jsx). */
+.page-enter { animation: page-in 0.45s var(--ease) both; }
+@keyframes page-in { from { opacity: 0.35; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 img { max-width: 100%; }
 h1, h2, h3 { font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif; letter-spacing: -0.02em; }
 h1 { font-size: 2rem; line-height: 1.08; margin: 0 0 0.9rem; font-weight: 800; }
@@ -64,12 +62,33 @@ a { color: var(--brand); }
 }
 .text-link:active { transform: scale(0.96); }
 
-/* Scroll reveals are driven by GSAP ScrollTrigger (Home.jsx). Elements are
-   visible by default so content never stays hidden if JS/GSAP fails or the
-   user prefers reduced motion. */
-/* No permanent will-change: dozens of promoted layers were a scroll-lag
-   cause. GSAP handles compositing during each reveal and clears after. */
-.animated-amount { display: inline-block; }
+/* Scroll reveals: one IntersectionObserver in Home.jsx adds .will-reveal
+   (hidden state, JS-only) then .in when the element enters. Elements are
+   visible by default, so content never stays hidden if JS/IO fails or the
+   user prefers reduced motion. Classes are removed after the transition
+   so no transform/transition lingers to repaint during scrolling. */
+.reveal.will-reveal {
+  opacity: 0.35; transform: translateY(18px);
+  transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.will-reveal.in { opacity: 1; transform: none; }
+.service-card.reveal.will-reveal { transform: translateY(20px) scale(0.99); }
+.service-card.reveal.will-reveal.in { transform: none; }
+.step-card.reveal.will-reveal.from-left { transform: translateX(-20px); }
+.step-card.reveal.will-reveal.from-right { transform: translateX(20px); }
+.step-card.reveal.will-reveal.in { transform: none; }
+.faq-list details.reveal.will-reveal { transform: translateY(16px); }
+.faq-list details.reveal.will-reveal.in { transform: none; }
+.step-card.will-reveal .step-num {
+  transform: scale(0.5) rotate(-14deg);
+  transition: transform 0.55s var(--bounce);
+  transition-delay: calc(var(--reveal-delay, 0ms) + 60ms);
+}
+.step-card.will-reveal.in .step-num { transform: none; }
+/* Calculator total pop, restarted by React key on value change. */
+.animated-amount { display: inline-block; animation: amount-pop 0.45s var(--bounce); }
+@keyframes amount-pop { from { transform: scale(1.14); } to { transform: scale(1); } }
 .section-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
 .section-sub { color: var(--muted); margin: -0.5rem 0 1.2rem; max-width: 560px; }
 
@@ -198,11 +217,26 @@ main { flex: 1 0 auto; width: 100%; padding-bottom: 92px; }
   background-size: 32px 32px;
 }
 
-/* Hero — plain premium midnight ink, no dot layer on the first screen. */
+/* Hero — premium midnight ink with a lightweight gold dot layer: a
+   cached SVG tile on an oversized pseudo-element, drifting slowly via
+   composited transform only (no canvas/WebGL, no background-position
+   repaint). Pauses while the hero is offscreen; static if the user
+   prefers reduced motion. */
 .hero {
   position: relative; color: #fff; border-radius: 0 0 34px 34px; overflow: hidden;
   background-color: var(--brand);
 }
+.hero::before {
+  content: ""; position: absolute; inset: -72px; z-index: 0;
+  background-image: var(--dots-hero); background-size: 26px 26px;
+  pointer-events: none;
+  animation: hero-dots-drift 28s ease-in-out infinite alternate;
+}
+@keyframes hero-dots-drift {
+  from { transform: translate3d(-18px, -13px, 0); }
+  to { transform: translate3d(18px, 13px, 0); }
+}
+.hero:has(.hero-visual.anim-paused)::before { animation-play-state: paused; }
 .hero-inner {
   position: relative; z-index: 1;
   max-width: 1120px; margin: 0 auto; padding: 1.55rem 1rem 4rem;
@@ -439,8 +473,8 @@ main { flex: 1 0 auto; width: 100%; padding-bottom: 92px; }
 }
 .phone-bottom-nav svg { width: 18px; height: 18px; }
 .phone-bottom-nav span.active { background: var(--brand-soft); color: var(--brand-dark); }
-.hero-anim { opacity: 0; animation: hero-up 0.75s var(--ease) forwards; }
-@keyframes hero-up { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+.hero-anim { opacity: 0.35; animation: hero-up 0.55s var(--ease) forwards; }
+@keyframes hero-up { from { opacity: 0.35; transform: translateY(22px); } to { opacity: 1; transform: none; } }
 
 /* Overlapping upload CTA card */
 .hero-cta-wrap { max-width: 1120px; margin: -2.1rem auto 0; padding: 0 1rem; position: relative; z-index: 5; }
@@ -522,13 +556,15 @@ main { flex: 1 0 auto; width: 100%; padding-bottom: 92px; }
   content: ""; position: absolute; left: 27px; top: 30px; bottom: 30px; width: 3px; border-radius: 3px;
   background: var(--brand-soft); z-index: 0;
 }
-.steps-wrap { --steps-progress: 0; }
 .steps-wrap::after {
   content: ""; position: absolute; left: 27px; top: 30px; width: 3px; border-radius: 3px;
   height: calc(100% - 60px);
-  transform: scaleY(var(--steps-progress)); transform-origin: top;
+  transform: scaleY(1); transform-origin: top;
+  transition: transform 1.1s var(--ease);
   background: var(--accent); z-index: 0;
 }
+.steps-wrap.will-reveal::after { transform: scaleY(0); }
+.steps-wrap.will-reveal.in::after { transform: scaleY(1); }
 .step-card {
   position: relative; z-index: 1; display: flex; gap: 1rem; align-items: flex-start;
   background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
@@ -821,9 +857,18 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
   .site-header.scrolled { box-shadow: 0 2px 8px rgba(16, 19, 26, 0.06); }
 }
 
+/* Desktop pointer: plain CSS hover lift, no JS tracking the mouse. */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: scale(0.97); }
+  .service-card:not(.will-reveal) { transition: transform 0.35s var(--ease); }
+  .service-card:hover { transform: translateY(-6px); }
+  .service-card:active { transform: scale(0.965); }
+}
+
 /* Touch devices: no hover states/transitions to repaint mid-scroll. */
 @media (hover: none) {
-  .btn, .card, .photo img { transition: none; }
+  .btn, .card, .photo img, .service-card:not(.will-reveal) { transition: none; }
   .btn:hover { background: var(--surface); }
   .btn.primary:hover { background: #b08d45; border-color: #96762f; }
   .btn.outline-dark:hover { background: transparent; }
@@ -929,8 +974,11 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .reveal, .hero-anim { opacity: 1; transform: none; }
-  .steps-wrap { --steps-progress: 1; }
+  .reveal, .reveal.will-reveal, .hero-anim { opacity: 1; transform: none; transition: none; }
+  .step-card.will-reveal .step-num { transform: none; transition: none; }
+  .steps-wrap::after, .steps-wrap.will-reveal::after { transform: scaleY(1); transition: none; }
+  .hero::before { animation: none; transform: none; }
+  .page-enter, .animated-amount { animation: none; }
   .printer-sheet-out { transform: none; opacity: 1; }
   .phone-mockup { animation: none; }
   .phone-segment span.filling { width: 100%; }

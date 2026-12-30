@@ -1,6 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
@@ -13,11 +11,6 @@ const Shops = lazy(() => import('./pages/Shops.jsx'));
 const Track = lazy(() => import('./pages/Track.jsx'));
 const Groups = lazy(() => import('./pages/Groups.jsx'));
 const ShopDesk = lazy(() => import('./pages/ShopDesk.jsx'));
-
-gsap.registerPlugin(ScrollTrigger);
-// Mobile browsers resize the viewport as the address bar shows/hides;
-// ignoring that resize stops ScrollTrigger refreshing (and janking) mid-scroll.
-ScrollTrigger.config({ ignoreMobileResize: true });
 
 const pages = {
   home: Home,
@@ -57,9 +50,9 @@ function parseHash() {
 }
 
 // Floating back-to-top button. Appears after scrolling down, sits above
-// the mobile bottom nav, and returns smoothly (Lenis on desktop, native
-// smooth scroll on mobile, instant for reduced-motion users).
-function BackToTop({ lenisRef }) {
+// the mobile bottom nav, and returns with native smooth scrolling
+// (instant for reduced-motion users).
+function BackToTop() {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     let ticking = false;
@@ -80,11 +73,7 @@ function BackToTop({ lenisRef }) {
 
   const toTop = () => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (lenisRef.current && !reduced) {
-      lenisRef.current.scrollTo(0, { duration: 0.9 });
-    } else {
-      window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' });
-    }
+    window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' });
   };
 
   return (
@@ -105,48 +94,12 @@ function BackToTop({ lenisRef }) {
 
 export default function App() {
   const [route, setRoute] = useState(parseHash);
-  const lenisRef = useRef(null);
 
+  // Native scrolling everywhere: no scroll-hijacking library, so wheel,
+  // trackpad and touch all move at the browser's own pace in both
+  // directions with nothing repainting per scroll frame.
   const scrollToTop = useCallback(() => {
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { immediate: true, force: true });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    }
-  }, []);
-
-  // Lenis smooth scrolling, driven by GSAP's ticker so ScrollTrigger and
-  // the scroll position stay perfectly in sync. Desktop wheel/trackpad
-  // only: touch/coarse-pointer devices keep fully native scrolling, which
-  // is what fixed the scroll lag felt on phones. lerp 0.18 keeps the wheel
-  // responsive instead of floaty (a lower lerp feels like lag on the
-  // way back up). Reduced-motion users get native scroll.
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return undefined;
-    // Lenis itself loads only on desktop pointers; phones never download it.
-    let lenis = null;
-    let raf = null;
-    let cancelled = false;
-    import('lenis').then(({ default: Lenis }) => {
-      if (cancelled) return;
-      try {
-        lenis = new Lenis({ lerp: 0.18, smoothWheel: true, syncTouch: false });
-      } catch {
-        return; // native scroll fallback
-      }
-      lenisRef.current = lenis;
-      lenis.on('scroll', ScrollTrigger.update);
-      raf = (time) => lenis.raf(time * 1000);
-      gsap.ticker.add(raf);
-      gsap.ticker.lagSmoothing(0);
-    }).catch(() => { /* native scroll fallback */ });
-    return () => {
-      cancelled = true;
-      if (raf) gsap.ticker.remove(raf);
-      if (lenis) lenis.destroy();
-      lenisRef.current = null;
-    };
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
 
   useEffect(() => {
@@ -158,19 +111,16 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, [scrollToTop]);
 
-  // Light page-entry motion for inner pages. Home runs its own richer
-  // GSAP timeline, so it is excluded here.
-  useEffect(() => {
+  // Light page-entry motion for inner pages via a CSS animation class.
+  // Home runs its own hero entrance, so it is excluded here.
+  useLayoutEffect(() => {
     if (route.view === 'home') return undefined;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const main = document.querySelector('main');
     if (!main) return undefined;
-    const tween = gsap.fromTo(
-      main,
-      { opacity: 0, y: 18 },
-      { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out', clearProps: 'transform,opacity' },
-    );
-    return () => tween.kill();
+    main.classList.add('page-enter');
+    const timer = setTimeout(() => main.classList.remove('page-enter'), 500);
+    return () => { clearTimeout(timer); main.classList.remove('page-enter'); };
   }, [route.view]);
 
   // Pages call setView('order') or setView('order', { shop: id }).
@@ -199,7 +149,7 @@ export default function App() {
         </Suspense>
       </ErrorBoundary>
       <Footer setView={setView} />
-      <BackToTop lenisRef={lenisRef} />
+      <BackToTop />
     </>
   );
 }
