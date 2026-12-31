@@ -2181,10 +2181,14 @@ main{scroll-margin-top:88px}
 }
 
 /* Hero rates: sixth item (Lamination) on laptop only, so the two
-   columns balance 3 rows x 2. Mobile keeps the current five. */
+   columns balance 3 rows x 2. Mobile keeps the current five.
+   Laptop order puts the longer words last: B/W | Colour,
+   Binding | Lamination, Stationery | Staple & punching. */
 .hero-rate-extra{display:none}
 @media(min-width:720px){
-  .hero-rate-extra{display:block}
+  .hero-rate-extra{display:block;order:4}
+  .hero-rates>span:nth-child(5){order:5}
+  .hero-rates>span:nth-child(4){order:6}
 }
 
 /* Mobile audit fixes (360/390/430) — real errors only, no redesign:
