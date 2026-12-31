@@ -171,19 +171,37 @@ a { color: var(--brand); }
 .site-nav { display: none; }
 
 /* Mobile bottom navigation (app shell) */
+/* Liquid-glass bottom nav (adapted idea, light CSS only): one floating
+   glass pill. Solid midnight fallback; blur only where supported. */
 .bottom-nav {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+  position: fixed; left: 12px; right: 12px;
+  bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 60;
   display: grid; grid-template-columns: repeat(5, 1fr);
-  background: var(--surface); border-top: 1px solid var(--line);
-  padding: 0.35rem 0.4rem calc(0.35rem + env(safe-area-inset-bottom));
-  box-shadow: 0 -8px 24px rgba(16, 19, 26, 0.08);
+  background: rgba(16, 19, 26, 0.94);
+  border: 1px solid rgba(198, 161, 91, 0.38);
+  border-radius: 28px;
+  padding: 0.4rem 0.45rem;
+  box-shadow: 0 14px 34px rgba(11, 14, 20, 0.32), inset 0 1px 0 rgba(255, 253, 248, 0.16);
   transform: translateZ(0); backface-visibility: hidden;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .bottom-nav {
+    background: rgba(16, 19, 26, 0.78);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .bottom-nav {
+    background: var(--brand);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
 }
 .bottom-link {
   background: none; border: none; cursor: pointer; font: inherit;
   display: flex; flex-direction: column; align-items: center; gap: 1px;
-  min-height: 54px; padding: 0.3rem 0.1rem; border-radius: 14px;
-  color: var(--muted); font-size: 0.72rem; font-weight: 600;
+  min-height: 56px; padding: 0.3rem 0.1rem; border-radius: 20px;
+  color: #c9c2b4; font-size: 0.72rem; font-weight: 600;
   transition: color 0.2s ease, transform 0.12s ease;
 }
 .bottom-link:active { transform: scale(0.93); }
@@ -192,8 +210,8 @@ a { color: var(--brand); }
   transition: background 0.25s var(--ease), transform 0.3s var(--bounce);
 }
 .bottom-icon svg { width: 23px; height: 23px; }
-.bottom-link.active { color: var(--brand-dark); font-weight: 800; }
-.bottom-link.active .bottom-icon { background: var(--brand-soft); transform: translateY(-2px) scale(1.06); }
+.bottom-link.active { color: #fff; font-weight: 800; }
+.bottom-link.active .bottom-icon { background: var(--accent); color: var(--brand-dark); transform: translateY(-2px) scale(1.06); }
 .bottom-link { position: relative; }
 .bottom-link::after {
   content: ""; position: absolute; left: 50%; bottom: 1px; width: 20px; height: 3px;
@@ -211,7 +229,7 @@ a { color: var(--brand); }
 /* Footer anchored: short pages (Track/Groups/Shop Desk) fill the
    viewport instead of leaving a floating footer + beige strip. */
 #root { display: flex; flex-direction: column; min-height: 100dvh; }
-main { flex: 1 0 auto; width: 100%; padding-bottom: 92px; }
+main { flex: 1 0 auto; width: 100%; padding-bottom: 118px; }
 
 /* Buttons — chunky */
 .btn {
@@ -861,7 +879,7 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
   color: #c9c2b4; background-color: var(--brand-dark);
   background-image: var(--dots-footer);
   background-size: 26px 26px;
-  padding: 2rem 1rem calc(7.5rem + env(safe-area-inset-bottom));
+  padding: 2rem 1rem calc(8.8rem + env(safe-area-inset-bottom));
   display: grid; gap: 1.3rem; grid-template-columns: 1fr; border-radius: 34px 34px 0 0;
 }
 .site-footer strong { color: #fff; font-size: 1.25rem; font-family: "Plus Jakarta Sans", Inter, sans-serif; }
@@ -938,7 +956,7 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
 
 /* Back to top — above the mobile bottom nav */
 .back-to-top {
-  position: fixed; right: 1rem; bottom: calc(96px + env(safe-area-inset-bottom));
+  position: fixed; right: 1rem; bottom: calc(112px + env(safe-area-inset-bottom));
   z-index: 55; width: 52px; height: 52px; border-radius: 50%;
   border: 1px solid rgba(198, 161, 91, 0.55); cursor: pointer;
   background: var(--brand); color: var(--accent);
@@ -963,7 +981,7 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
   .btn.primary { box-shadow: none; }
   .back-to-top { box-shadow: 0 4px 12px rgba(16, 19, 26, 0.18); }
   .phone-mockup { box-shadow: 0 12px 24px rgba(0, 0, 0, 0.26); }
-  .bottom-nav { box-shadow: 0 -2px 8px rgba(16, 19, 26, 0.06); }
+  .bottom-nav { box-shadow: 0 10px 26px rgba(11, 14, 20, 0.28), inset 0 1px 0 rgba(255, 253, 248, 0.16); }
   .site-header.scrolled { box-shadow: 0 2px 8px rgba(16, 19, 26, 0.06); }
 }
 
@@ -1043,7 +1061,7 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
   .hero-cta-card { flex-direction: row; align-items: center; justify-content: space-between; padding: 1.4rem 1.6rem; }
   .hero-cta-card .btn { width: auto; }
   .hero-cta-actions { flex-direction: row; }
-  .feature-grid { grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .feature-grid { gap: 1rem; }
   .back-to-top { right: 1.5rem; bottom: 1.5rem; }
   .hero-actions { flex-direction: row; }
   .hero-actions .btn { width: auto; }
@@ -1173,7 +1191,7 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
 
 /* Toast: premium pill above the mobile bottom nav. */
 .toast {
-  position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom));
+  position: fixed; left: 50%; bottom: calc(112px + env(safe-area-inset-bottom));
   z-index: 80; display: flex; align-items: center; gap: 0.6rem;
   max-width: min(92vw, 430px); padding: 0.8rem 1.05rem;
   background: var(--brand); color: #fff; border: 1px solid rgba(198, 161, 91, 0.55);
@@ -1292,4 +1310,158 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
   .scan-beam { opacity: 0; }
   .reveal.will-reveal h2::after { transform: scaleX(1); transition: none; }
   .bottom-link.active .bottom-icon svg { animation: none; }
+}
+
+/* ===== Best-3 toolkit additions: bento features + footer reveal =====
+   Adapted ideas only (Watermelon/Kokonut bento, footer logo reveal,
+   liquid-glass nav above). No libraries, transform/opacity motion. */
+
+/* Bento grid: scan is the hero card, group is wide on mobile. */
+.bento-grid { grid-template-columns: 1fr 1fr; }
+.bento-grid .feature-item { display: flex; flex-direction: column; overflow: hidden; }
+.bento-scan, .bento-group { grid-column: span 2; }
+.bento-visual { display: block; margin-top: auto; padding-top: 0.9rem; }
+
+/* Scan card: page thumbnails, one colour page, sweeping beam. */
+.bento-thumbs {
+  position: relative; display: flex; gap: 0.55rem; overflow: hidden;
+  background: rgba(255, 253, 248, 0.06); border: 1px solid rgba(198, 161, 91, 0.35);
+  border-radius: 14px; padding: 0.8rem;
+}
+.bento-thumb {
+  flex: 1; aspect-ratio: 0.74; background: #fffdf8; border-radius: 6px;
+  border: 2px solid transparent; padding: 0.45rem 0.35rem;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.bento-thumb i { display: block; height: 4px; border-radius: 3px; background: var(--line); }
+.bento-thumb i:nth-child(2) { width: 72%; }
+.bento-thumb.colour { border-color: var(--accent); background: #f5ebd7; }
+.bento-thumb b {
+  display: block; margin-top: auto; height: 34%; border-radius: 4px;
+  background: var(--accent); opacity: 0.85;
+}
+.bento-beam {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 34px;
+  background: rgba(198, 161, 91, 0.20); border-right: 2.5px solid var(--accent);
+  animation: bento-beam-sweep 3.2s ease-in-out infinite alternate;
+}
+@keyframes bento-beam-sweep {
+  from { transform: translateX(-40px); }
+  to { transform: translateX(calc(100vw - 120px)); }
+}
+.bento-chip {
+  display: inline-block; margin-top: 0.65rem; padding: 0.28rem 0.75rem;
+  border-radius: 999px; background: var(--accent); color: var(--brand-dark);
+  font-size: 0.82rem; font-weight: 800;
+}
+
+/* Price card: honest rate lines. */
+.bento-rates { display: flex; flex-direction: column; gap: 0.3rem; }
+.bento-rates span {
+  display: flex; justify-content: space-between; gap: 0.6rem;
+  padding: 0.32rem 0; border-bottom: 1px dashed var(--line); font-size: 0.88rem;
+}
+.bento-rates em { font-style: normal; color: var(--muted); font-weight: 600; }
+.bento-rates strong { color: var(--accent-dark); }
+
+/* OTP card. */
+.bento-otp { display: flex; flex-direction: column; gap: 0.55rem; align-items: flex-start; }
+.bento-ready {
+  padding: 0.22rem 0.7rem; border-radius: 999px; background: var(--brand);
+  color: var(--accent); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.03em;
+}
+.bento-otp-boxes { display: flex; gap: 0.4rem; }
+.bento-otp-boxes b {
+  display: grid; place-items: center; width: 34px; height: 42px;
+  background: var(--cream); border: 1.5px solid var(--accent); border-radius: 10px;
+  font-family: "Plus Jakarta Sans", Inter, sans-serif; font-size: 1.05rem;
+  animation: bento-otp-pop 2.8s var(--bounce) infinite;
+}
+@keyframes bento-otp-pop {
+  0%, 55%, 100% { transform: translateY(0); }
+  25% { transform: translateY(-5px); }
+}
+
+/* Group card: avatars + share bars. */
+.bento-group .bento-visual { display: flex; align-items: center; gap: 1rem; }
+.bento-avatars { display: flex; }
+.bento-avatars i {
+  display: grid; place-items: center; width: 40px; height: 40px; margin-left: -9px;
+  border-radius: 50%; border: 2.5px solid var(--surface); font-style: normal;
+  font-weight: 800; font-size: 0.9rem; background: var(--brand); color: var(--accent);
+  animation: bento-avatar-bob 2.6s ease-in-out infinite;
+}
+.bento-avatars i:first-child { margin-left: 0; }
+.bento-avatars i:nth-child(2) { background: var(--accent); color: var(--brand-dark); animation-delay: 0.3s; }
+.bento-avatars i:nth-child(3) { background: var(--cream); color: var(--brand-dark); animation-delay: 0.6s; }
+@keyframes bento-avatar-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.bento-shares { flex: 1; display: flex; flex-direction: column; gap: 0.45rem; }
+.bento-shares i { display: block; height: 9px; border-radius: 5px; background: var(--cream); position: relative; overflow: hidden; }
+.bento-shares i::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: var(--accent); transform-origin: left;
+  animation: bento-share-fill 3s var(--ease) infinite alternate;
+}
+.bento-shares i:nth-child(1)::after { transform: scaleX(0.72); }
+.bento-shares i:nth-child(2)::after { transform: scaleX(0.5); animation-delay: 0.3s; }
+.bento-shares i:nth-child(3)::after { transform: scaleX(0.34); animation-delay: 0.6s; }
+@keyframes bento-share-fill { from { opacity: 0.45; } to { opacity: 1; } }
+
+@media (min-width: 720px) {
+  .bento-grid { grid-template-columns: repeat(4, 1fr); }
+  .bento-scan { grid-column: span 2; grid-row: span 2; }
+  .bento-price-card, .feature-item.bento-rates { grid-column: span 2; }
+  .bento-group { grid-column: span 1; }
+  .bento-group .bento-visual { flex-direction: column; align-items: flex-start; gap: 0.7rem; }
+  .bento-shares { width: 100%; }
+  .bento-beam { animation-name: bento-beam-sweep-desktop; }
+  @keyframes bento-beam-sweep-desktop {
+    from { transform: translateX(-40px); }
+    to { transform: translateX(520px); }
+  }
+}
+
+/* Footer logo reveal: outlined letters fill ivory one by one, gold dot
+   pops last, gold rule draws under the word. Once, on scroll into view. */
+.footer-wordmark {
+  grid-column: 1 / -1; overflow: hidden; padding-top: 0.6rem;
+  font-family: "Plus Jakarta Sans", Inter, sans-serif; font-weight: 800;
+  font-size: clamp(3.1rem, 13.5vw, 7.2rem); line-height: 0.98;
+  letter-spacing: -0.03em; white-space: nowrap; user-select: none;
+}
+.footer-letter {
+  display: inline-block; color: transparent;
+  -webkit-text-stroke: 1.5px rgba(198, 161, 91, 0.55);
+  opacity: 0.35; transform: translateY(0.38em);
+  transition: transform 0.7s var(--ease), opacity 0.7s var(--ease), color 0.7s var(--ease);
+}
+.footer-wordmark.revealed .footer-letter {
+  color: #f7f3ec; opacity: 1; transform: none;
+}
+.footer-wordmark-dot {
+  display: inline-block; width: 0.14em; height: 0.14em; margin-left: 0.06em;
+  border-radius: 50%; background: var(--accent);
+  opacity: 0; transform: scale(0);
+  transition: transform 0.55s var(--bounce) 0.62s, opacity 0.4s ease 0.62s;
+}
+.footer-wordmark.revealed .footer-wordmark-dot { opacity: 1; transform: scale(1); }
+.footer-wordmark::after {
+  content: ""; display: block; height: 4px; margin-top: 0.18em; border-radius: 4px;
+  background: var(--accent); transform: scaleX(0); transform-origin: left;
+  transition: transform 0.9s var(--ease) 0.35s;
+}
+.footer-wordmark.revealed::after { transform: scaleX(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bento-beam, .bento-otp-boxes b, .bento-avatars i, .bento-shares i::after {
+    animation: none;
+  }
+  .bento-beam { opacity: 0; }
+  .footer-letter, .footer-wordmark-dot, .footer-wordmark::after {
+    transition: none; opacity: 1; transform: none; color: #f7f3ec;
+  }
+  .footer-wordmark::after { transform: scaleX(1); }
 }

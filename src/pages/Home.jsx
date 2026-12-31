@@ -122,26 +122,64 @@ const faqs = [
 // Real product benefits only — no invented counts or testimonials.
 const features = [
   {
-    title: 'Colour pages, counted',
+    title: 'Colour pages, counted', kind: 'scan',
     text: 'Colour pages are detected page by page, so B/W pages never cost the colour rate.',
     icon: <><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3M8.5 11h5M11 8.5v5" /></>,
   },
   {
-    title: 'Exact price first',
+    title: 'Exact price first', kind: 'price',
     text: 'See the full total before you order. Pay at the shop, nothing extra at the counter.',
     icon: <><path d="M12 3v18M7 7.5c0-1.4 2.2-2.5 5-2.5s5 1.1 5 2.5-2 2.3-5 2.8-5 1.4-5 2.9 2.2 2.8 5 2.8 5-1.2 5-2.6" /></>,
   },
   {
-    title: 'OTP pickup',
+    title: 'OTP pickup', kind: 'otp',
     text: 'Track your order here, walk in when it is Ready, collect with your pickup OTP.',
     icon: <><circle cx="8" cy="15.5" r="4.5" /><path d="m11.2 12.3 8.3-8.3M17 6.5l2.5 2.5M14 9.5l2 2" /></>,
   },
   {
-    title: 'Group bill split',
+    title: 'Group bill split', kind: 'group',
     text: 'Print together with one group code. Everyone sees their own share before ordering.',
     icon: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 15.4c1.6.7 2.7 2.2 3.1 4.6" /></>,
   },
 ];
+
+
+// Bento mini-visuals: product moments, not decoration. CSS/SVG only,
+// looping bits pause offscreen via anim-paused on the grid.
+function BentoVisual({ kind }) {
+  if (kind === 'scan') return (
+    <span className="bento-visual bento-scan" aria-hidden="true">
+      <span className="bento-thumbs">
+        {[0,1,2,3].map((i) => (
+          <span key={i} className={i === 1 ? 'bento-thumb colour' : 'bento-thumb'}>
+            <i /><i />{i === 1 ? <b /> : <i />}
+          </span>
+        ))}
+        <span className="bento-beam" />
+      </span>
+      <span className="bento-chip">Colour page found</span>
+    </span>
+  );
+  if (kind === 'price') return (
+    <span className="bento-visual bento-rates" aria-hidden="true">
+      <span><em>Black &amp; white</em><strong>₹2</strong></span>
+      <span><em>Colour</em><strong>₹10</strong></span>
+      <span><em>Spiral binding</em><strong>₹40</strong></span>
+    </span>
+  );
+  if (kind === 'otp') return (
+    <span className="bento-visual bento-otp" aria-hidden="true">
+      <span className="bento-ready">Ready</span>
+      <span className="bento-otp-boxes">{['4','8','2','1'].map((d,i)=><b key={i} style={{animationDelay:`${i*0.35}s`}}>{d}</b>)}</span>
+    </span>
+  );
+  return (
+    <span className="bento-visual bento-group" aria-hidden="true">
+      <span className="bento-avatars"><i>A</i><i>B</i><i>C</i></span>
+      <span className="bento-shares"><i /><i /><i /></span>
+    </span>
+  );
+}
 
 const checklist = ['PDF or photo ready', 'Colour pages checked', 'Campus shop chosen', 'OTP ready at pickup'];
 
@@ -584,6 +622,7 @@ export default function Home({ setView }) {
   const servicesRef = useRef(null);
   const [servicesWrapRef, servicesActive] = useOnScreen();
   const [serviceIdx, setServiceIdx] = useState(0);
+  const [bentoRef, bentoActive] = useOnScreen();
 
   const scrollTicking = useRef(false);
   const onServicesScroll = () => {
@@ -675,14 +714,15 @@ export default function Home({ setView }) {
         <div className="section-head reveal">
           <h2>Built for campus printing</h2>
         </div>
-        <div className="feature-grid">
+        <div ref={bentoRef} className={bentoActive ? 'feature-grid bento-grid' : 'feature-grid bento-grid anim-paused'}>
           {features.map((f) => (
-            <article className="feature-item reveal" key={f.title}>
+            <article className={`feature-item bento-${f.kind} reveal`} key={f.title}>
               <span className="feature-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{f.icon}</svg>
               </span>
               <h3>{f.title}</h3>
               <p>{f.text}</p>
+              <BentoVisual kind={f.kind} />
             </article>
           ))}
         </div>
