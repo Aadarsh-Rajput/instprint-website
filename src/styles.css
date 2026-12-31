@@ -1732,11 +1732,10 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
 @media (min-width: 720px) {
   .site-footer { grid-template-columns: 1fr; padding: 2.6rem 1.5rem 1.6rem; }
   .footer-top {
-    grid-template-columns: 1.35fr 0.85fr 1fr 1.05fr;
+    grid-template-columns: 0.85fr 1fr 1.35fr;
     gap: 2.4rem;
   }
-  .footer-brand, .footer-status { grid-column: auto; }
-  .footer-status { align-self: stretch; align-items: center; }
+  .footer-brand { grid-column: auto; justify-self: end; }
 }
 
 @media (prefers-reduced-motion: reduce) {
