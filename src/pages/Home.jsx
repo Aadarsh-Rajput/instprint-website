@@ -756,7 +756,8 @@ export default function Home({ setView }) {
       </section>
 
       {/* Interactive calculator */}
-      <section className="section band-cream">
+      <section className="section band-cream calc-section">
+        <span className="bg-watermark" aria-hidden="true">PRINT</span>
         <div className="section-head reveal">
           <h2>See your exact price</h2>
         </div>
@@ -768,7 +769,7 @@ export default function Home({ setView }) {
       </section>
 
       {/* How it works + printer animation */}
-      <section className="section">
+      <section className="section how-section">
         <div className="section-head reveal"><h2>How it works</h2></div>
         <div className="how-wrap">
           <div className="steps-wrap">
@@ -795,7 +796,7 @@ export default function Home({ setView }) {
       </section>
 
       {/* Shop owners */}
-      <section className="section band-solid">
+      <section className="section band-solid shop-section">
         <div className="split">
           <div className="reveal">
             <h2>Run a print shop near campus?</h2>
@@ -822,7 +823,7 @@ export default function Home({ setView }) {
       </section>
 
       {/* FAQ */}
-      <section className="section narrow">
+      <section className="section narrow faq-section">
         <div className="section-head reveal"><h2>Common questions</h2></div>
         <div className="faq-list">
           {faqs.map(([q, a], i) => (
