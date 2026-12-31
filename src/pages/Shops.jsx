@@ -113,7 +113,7 @@ export default function Shops({ setView }) {
         </>
       )}
       {loadState === 'error' && (
-        <p className="error">Could not load shops. Please reload the page.</p>
+        <p className="error" role="alert">Could not load shops. Please reload the page.</p>
       )}
       {loadState === 'ready' && shops.length === 0 && (
         <EmptyState variant="shop">No shops have joined yet. Add the first one below.</EmptyState>
@@ -166,7 +166,7 @@ export default function Shops({ setView }) {
               value={form.phone} onChange={set('phone')} inputMode="tel" autoComplete="tel" maxLength="15"
               placeholder="98765 43210" aria-invalid={Boolean(phoneError)}
             />
-            {phoneError && <span className="field-error">{phoneError}</span>}
+            {phoneError && <span className="field-error" role="alert">{phoneError}</span>}
           </label>
           <div className="form-row cols-2">
             <label>Opens at (24h)<input type="number" min="0" max="23" step="1" value={form.opensAt} onChange={set('opensAt')} /></label>
@@ -193,10 +193,10 @@ export default function Shops({ setView }) {
                 aria-invalid={Boolean(pinError)}
                 required
               />
-              {pinError && <span className="field-error">{pinError}</span>}
+              {pinError && <span className="field-error" role="alert">{pinError}</span>}
             </label>
           </div>
-          {error && <p className="error">{error}</p>}
+          {error && <p className="error" role="alert">{error}</p>}
           <button className="btn primary" disabled={busy}>{busy ? 'Adding…' : 'Add shop'}</button>
           {message && <p className="muted">{message}</p>}
         </form>

@@ -271,6 +271,12 @@ export default function NewOrder({ routeParams }) {
   return (
     <main className="section narrow">
       <h1>New print order</h1>
+      <ol className="order-steps" aria-label="Order progress">
+        <li className={file ? 'done' : 'current'} aria-current={!file ? 'step' : undefined}>1 · Add file</li>
+        <li className={file && pages ? 'done' : file ? 'current' : ''} aria-current={file && !pages ? 'step' : undefined}>2 · Check price</li>
+        <li className={file && pages ? 'current' : ''} aria-current={file && pages ? 'step' : undefined}>3 · Place order</li>
+      </ol>
+      <p className="trust-note">Pay at the shop. Collect only with your 6-digit pickup OTP — do not share it before pickup.</p>
       <form onSubmit={placeOrder} className="form" noValidate>
         <label>
           Print shop
@@ -321,7 +327,7 @@ export default function NewOrder({ routeParams }) {
               value={pages} onChange={(e) => setPages(e.target.value)}
               aria-invalid={Boolean(pagesError)} required
             />
-            {pagesError && <span className="field-error">{pagesError}</span>}
+            {pagesError && <span className="field-error" role="alert">{pagesError}</span>}
           </label>
           <label>Colour pages
             <input
@@ -330,7 +336,7 @@ export default function NewOrder({ routeParams }) {
               value={colourPages} onChange={(e) => setColourPages(e.target.value)}
               aria-invalid={Boolean(colourError)}
             />
-            {colourError && <span className="field-error">{colourError}</span>}
+            {colourError && <span className="field-error" role="alert">{colourError}</span>}
           </label>
           <label>Copies
             <input
@@ -338,7 +344,7 @@ export default function NewOrder({ routeParams }) {
               value={copies} onChange={(e) => setCopies(e.target.value)}
               aria-invalid={Boolean(copiesError)} required
             />
-            {copiesError && <span className="field-error">{copiesError}</span>}
+            {copiesError && <span className="field-error" role="alert">{copiesError}</span>}
           </label>
         </div>
 
@@ -382,7 +388,7 @@ export default function NewOrder({ routeParams }) {
               inputMode="tel" autoComplete="tel" maxLength="15" placeholder="98765 43210"
               aria-invalid={Boolean(phoneError)} required
             />
-            {phoneError && <span className="field-error">{phoneError}</span>}
+            {phoneError && <span className="field-error" role="alert">{phoneError}</span>}
           </label>
         </div>
 
@@ -403,8 +409,8 @@ export default function NewOrder({ routeParams }) {
             </>
           )}
         </div>
-        {error && <p className="error">{error}</p>}
-        <button className="btn primary" disabled={busy || scanning}>
+        {error && <p className="error" role="alert">{error}</p>}
+        <button className="btn primary order-submit" disabled={busy || scanning} aria-busy={busy || scanning}>
           {busy ? 'Placing order…' : scanning ? 'Scanning file…' : 'Place order'}
         </button>
       </form>

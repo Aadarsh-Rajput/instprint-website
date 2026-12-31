@@ -52,6 +52,7 @@ export default function Header({ view, setView }) {
         <Logo className="logo" onClick={() => setView('home')} />
         <button
           className={view === 'desk' ? 'desk-link active' : 'desk-link'}
+          aria-current={view === 'desk' ? 'page' : undefined}
           onClick={() => setView('desk')}
         >
           Shop Desk
@@ -61,6 +62,7 @@ export default function Header({ view, setView }) {
             <button
               key={key}
               className={view === key ? 'nav-link active' : 'nav-link'}
+              aria-current={view === key ? 'page' : undefined}
               onClick={() => setView(key)}
             >
               {label}

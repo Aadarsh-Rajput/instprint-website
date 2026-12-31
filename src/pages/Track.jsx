@@ -92,10 +92,10 @@ export default function Track() {
             required
           />
           <span className="hint">Use the same mobile number you gave while ordering.</span>
-          {phoneError && <span className="field-error">{phoneError}</span>}
+          {phoneError && <span className="field-error" role="alert">{phoneError}</span>}
         </label>
         <button className="btn primary track-btn" disabled={busy} aria-busy={busy}>{busy ? <span className="track-checking">Checking<span aria-hidden="true">…</span></span> : 'Track'}</button>
-        {error && <p className="error">{error}</p>}
+        {error && <p className="error" role="alert">{error}</p>}
       </form>
 
       {!order && !searched && (

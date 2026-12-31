@@ -126,8 +126,30 @@ function ScrollProgress() {
   return <div className="scroll-progress" aria-hidden="true"><span ref={barRef} /></div>;
 }
 
+function OfflineBanner() {
+  const [online, setOnline] = useState(() => navigator.onLine);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    return () => { window.removeEventListener('online', update); window.removeEventListener('offline', update); };
+  }, []);
+  if (online) return null;
+  return <div className="offline-banner" role="alert">You are offline. Check your connection — orders need internet to reach the shop.</div>;
+}
+
+const titles = { home:'InstPrint — Campus Printing Service', order:'New print order · InstPrint', shops:'Campus print shops · InstPrint', track:'Track your order · InstPrint', groups:'Group printing · InstPrint', desk:'Shop Desk · InstPrint' };
+
 export default function App() {
   const [route, setRoute] = useState(parseHash);
+  useEffect(() => { document.title = titles[route.view] || titles.home; }, [route.view]);
+  const skipToContent = () => {
+    const main = document.querySelector('main');
+    if (!main) return;
+    main.setAttribute('tabindex', '-1');
+    main.focus({ preventScroll: true });
+    main.scrollIntoView({ block: 'start' });
+  };
 
   // Native scrolling everywhere: no scroll-hijacking library, so wheel,
   // trackpad and touch all move at the browser's own pace in both
@@ -174,6 +196,8 @@ export default function App() {
 
   return (
     <>
+      <button type="button" className="skip-link" onClick={skipToContent}>Skip to content</button>
+      <OfflineBanner />
       <ScrollProgress />
       <Header view={route.view} setView={setView} />
       {/* key resets the boundary when navigating, so one bad page cannot

@@ -148,7 +148,7 @@ export default function Groups() {
       </p>
       {loadState === 'loading' && <Loading label="Loading groups…" compact />}
       {loadState === 'error' && (
-        <p className="error">Could not load saved groups. You can still create a new group below.</p>
+        <p className="error" role="alert">Could not load saved groups. You can still create a new group below.</p>
       )}
 
       <div className="grid two">
@@ -159,13 +159,13 @@ export default function Groups() {
           <button className="btn primary" disabled={creating}>
             {creating ? 'Creating…' : 'Create group'}
           </button>
-          {createError && <p className="error">{createError}</p>}
+          {createError && <p className="error" role="alert">{createError}</p>}
         </form>
         <form onSubmit={joinGroup} className="form card" noValidate>
           <h3>Join with a code</h3>
           <label>Group code<input value={joinCode} onChange={(e) => setJoinCode(e.target.value)} placeholder="For example AB12CD34" maxLength="8" autoComplete="off" required /></label>
           <button className="btn" disabled={joining}>{joining ? 'Joining…' : 'Join group'}</button>
-          {joinError && <p className="error">{joinError}</p>}
+          {joinError && <p className="error" role="alert">{joinError}</p>}
         </form>
       </div>
 
@@ -192,7 +192,7 @@ export default function Groups() {
               <label>Pages<input type="number" min="1" step="1" value={memberPages} onChange={(e) => setMemberPages(e.target.value)} required /></label>
               <label>Amount (₹)<input type="number" min="0" step="1" value={memberAmount} onChange={(e) => setMemberAmount(e.target.value)} required /></label>
             </div>
-            {memberError && <p className="error">{memberError}</p>}
+            {memberError && <p className="error" role="alert">{memberError}</p>}
             <button className="btn" disabled={addingMember}>
               {addingMember ? 'Adding…' : 'Add member'}
             </button>

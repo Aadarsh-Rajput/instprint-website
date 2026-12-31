@@ -182,7 +182,7 @@ export default function ShopDesk() {
     return (
       <main className="section narrow">
         <h1>Shop Desk</h1>
-        <p className="error">Could not load shops. Please reload the page and try again.</p>
+        <p className="error" role="alert">Could not load shops. Please reload the page and try again.</p>
         <button className="btn primary" onClick={() => window.location.reload()}>Reload</button>
       </main>
     );
@@ -215,7 +215,7 @@ export default function ShopDesk() {
               />
             </label>
             <button className="btn primary">Unlock Shop Desk</button>
-            {error && <p className="error">{error}</p>}
+            {error && <p className="error" role="alert">{error}</p>}
           </form>
         )}
       </main>
@@ -234,10 +234,10 @@ export default function ShopDesk() {
         </button>
         <button className="btn" onClick={lock}>Lock Shop Desk</button>
       </div>
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
       {ordersState === 'loading' && <Loading label="Loading orders…" compact />}
       {ordersState === 'error' && (
-        <p className="error">Could not load orders. Tap Refresh orders to try again.</p>
+        <p className="error" role="alert">Could not load orders. Tap Refresh orders to try again.</p>
       )}
       {ordersState === 'ready' && shopOrders.length === 0 && (
         <EmptyState variant="orders">No orders yet. New student orders will appear here.</EmptyState>
