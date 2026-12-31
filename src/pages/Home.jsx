@@ -1,8 +1,13 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { calculatePrice, formatRupees } from '../utils/pricing.js';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { formatRupees } from '../utils/pricing.js';
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const RATES = { bw: 2, colour: 10, binding: 40, lamination: 30, staple: 5 };
+const RATES = { bw: 2, colour: 10, binding: 40, lamination: 30, staple: 0 }; // stapling is free
+// Calculator-only usual rates: duplex B/W is cheaper per side, A3 doubles
+// print rates, finishing is charged per copy. Order pricing is untouched.
+const fmtMoney = (n) => (Number.isInteger(n)
+  ? formatRupees(n)
+  : `₹${n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 
 const iconProps = {
   viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '1.8',
@@ -18,7 +23,7 @@ const services = [
     icon: <><path d="M8 4h11v16H8z" /><path d="M8 7H5.5M8 11H5.5M8 15H5.5M8 19H5.5" /></> },
   { title: 'Lamination', note: 'Certificates & ID copies', price: '₹30', view: 'order',
     icon: <><rect x="4" y="4" width="16" height="16" rx="2" /><rect x="8" y="8" width="8" height="8" rx="1" /></> },
-  { title: 'Stapling', note: 'Assignments & records', price: '₹5', view: 'order',
+  { title: 'Stapling', note: 'Assignments & records', price: 'Free', view: 'order',
     icon: <><path d="M5 19V8a3 3 0 0 1 3-3h11M5 19h14M8 19v-6" /></> },
   { title: 'Group printing', note: 'One code, clear bill split', price: 'From ₹2 / page', view: 'groups',
     icon: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 15.4c1.6.7 2.7 2.2 3.1 4.6" /></> },
@@ -110,13 +115,13 @@ function AnimatedAmount({ value }) {
     let raf; const start = performance.now();
     const tick = (t) => {
       const k = Math.min(1, (t - start) / 360);
-      setShown(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))));
+      setShown(Math.round((from + (to - from) * (1 - Math.pow(1 - k, 3))) * 2) / 2);
       if (k < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => { cancelAnimationFrame(raf); clearTimeout(popTimer); };
   }, [value]);
-  return <span className={pop ? 'amount-pop' : undefined}>{formatRupees(shown)}</span>;
+  return <span className={pop ? 'amount-pop' : undefined}>{fmtMoney(shown)}</span>;
 }
 
 function Stepper({ label, value, onChange, min = 0, max = 500 }) {
@@ -135,48 +140,107 @@ function Stepper({ label, value, onChange, min = 0, max = 500 }) {
   );
 }
 
+const FINISHES = [
+  ['none', 'None', 0],
+  ['staple', 'Staple — Free', RATES.staple],
+  ['spiral', 'Spiral', RATES.binding],
+  ['lamination', 'Lamination', RATES.lamination],
+];
+const PRESETS = [
+  ['Assignment', { pages: 12, colour: 0, sides: 'single', finish: 'staple' }],
+  ['Report', { pages: 40, colour: 3, sides: 'duplex', finish: 'spiral' }],
+  ['Notes', { pages: 60, colour: 0, sides: 'duplex', finish: 'none' }],
+];
+
+function Segmented({ label, hint, value, options, onChange }) {
+  return (
+    <div className="calc-field">
+      <span className="stepper-label">{label}{hint && <small> {hint}</small>}</span>
+      <div className="seg" role="group" aria-label={label}>
+        {options.map(([val, text, disabled]) => (
+          <button key={val} type="button" aria-pressed={value === val} disabled={disabled}
+            className={value === val ? 'seg-btn selected' : 'seg-btn'}
+            onClick={() => onChange(val)}>{text}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function PriceCalculator({ setView }) {
   const [pages, setPages] = useState(40);
   const [colour, setColour] = useState(3);
   const [copies, setCopies] = useState(1);
-  const [binding, setBinding] = useState(true);
-  const price = useMemo(
-    () => calculatePrice({ pages, colourPages: colour, copies, options: { binding }, rates: RATES }),
-    [pages, colour, copies, binding],
-  );
-  const allColourTotal = useMemo(
-    () => calculatePrice({ pages, colourPages: pages, copies, options: { binding }, rates: RATES }).total,
-    [pages, copies, binding],
-  );
-  const savings = allColourTotal - price.total;
+  const [sides, setSides] = useState('single');
+  const [size, setSize] = useState('A4');
+  const [finish, setFinish] = useState('spiral');
+  const [punching, setPunching] = useState(false);
+  const duplex = sides === 'duplex';
+  const sizeMult = size === 'A3' ? 2 : 1;
+  const bwRate = (duplex ? 1.5 : RATES.bw) * sizeMult;
+  const colourRate = RATES.colour * sizeMult;
+  const finishPrice = FINISHES.find(([v]) => v === finish)[2];
+  const finishLabel = FINISHES.find(([v]) => v === finish)[1];
+  const bwPages = pages - colour;
+  const punchOn = punching && finish !== 'spiral';
+  const punchPrice = 0; // hole punching is free
+  const perCopy = bwPages * bwRate + colour * colourRate + finishPrice + punchPrice;
+  const total = perCopy * copies;
+  const allColourTotal = (pages * colourRate + finishPrice + punchPrice) * copies;
+  const savings = allColourTotal - total;
+  const sheets = copies * Math.ceil(pages / (duplex ? 2 : 1));
+  const sheetsSaved = copies * pages - sheets;
+  const activePreset = PRESETS.find(([, p]) => p.pages === pages && p.colour === colour
+    && p.sides === sides && p.finish === finish && size === 'A4' && copies === 1 && !punching)?.[0];
+  const applyPreset = (p) => {
+    setPages(p.pages); setColour(p.colour); setSides(p.sides);
+    setFinish(p.finish); setSize('A4'); setCopies(1); setPunching(false);
+  };
   return (
     <div className="calc-card reveal">
       <div className="calc-controls">
+        <div className="calc-presets" role="group" aria-label="Quick presets">
+          {PRESETS.map(([name, p]) => (
+            <button key={name} type="button" aria-pressed={activePreset === name}
+              className={activePreset === name ? 'preset-chip selected' : 'preset-chip'}
+              onClick={() => applyPreset(p)}>{name}</button>
+          ))}
+        </div>
         <Stepper label="Total pages" value={pages} min={1} onChange={(n) => { setPages(n); if (colour > n) setColour(n); }} />
         <Stepper label="Colour pages" value={colour} max={pages} onChange={setColour} />
         <Stepper label="Copies" value={copies} min={1} max={20} onChange={setCopies} />
-        <div className={binding ? 'stepper-row binding-row on' : 'stepper-row binding-row'}>
-          <span className="stepper-label">Spiral binding <small>+₹40</small></span>
-          <button
-            type="button" role="switch" aria-checked={binding} aria-label="Spiral binding"
-            className={binding ? 'toggle on' : 'toggle'} onClick={() => setBinding(!binding)}
-          >
-            <span className="toggle-knob" />
-          </button>
-        </div>
+        <Segmented label="Sides" hint={duplex ? `B/W ${fmtMoney(bwRate)}/side` : undefined}
+          value={sides} onChange={setSides}
+          options={[['single', 'Single side'], ['duplex', 'Back-to-back']]} />
+        <Segmented label="Paper size" hint={size === 'A3' ? 'print rates double' : undefined}
+          value={size} onChange={setSize}
+          options={[['A4', 'A4'], ['A3', 'A3']]} />
+        <Segmented label="Finish" hint="per copy"
+          value={finish} onChange={(v) => { setFinish(v); if (v === 'spiral') setPunching(false); }}
+          options={FINISHES.map(([v, text, price]) => [v, price ? `${text} ${fmtMoney(price)}` : text])} />
+        <Segmented label="Hole punching"
+          hint={finish === 'spiral' ? 'not needed with spiral binding' : 'for file, per copy'}
+          value={punching && finish !== 'spiral' ? 'punch' : 'none'}
+          onChange={(v) => setPunching(v === 'punch')}
+          options={[['none', 'None'], ['punch', '2-hole punching — Free', finish === 'spiral']]} />
       </div>
       <div className="calc-result">
         <ul className="calc-lines">
-          <li><span>{price.bwPages} B/W pages × ₹2</span><span>{formatRupees(price.bwPages * RATES.bw)}</span></li>
-          <li><span>{price.colourPages} colour pages × ₹10</span><span>{formatRupees(price.colourPages * RATES.colour)}</span></li>
-          {binding && <li><span>Spiral binding</span><span>{formatRupees(RATES.binding)}</span></li>}
-          {copies > 1 && <li><span>× {copies} copies</span><span>{formatRupees(price.perCopy)} each</span></li>}
+          <li><span>{bwPages} B/W {size} pages × {fmtMoney(bwRate)}{duplex ? ' (back-to-back)' : ''}</span><span>{fmtMoney(bwPages * bwRate)}</span></li>
+          <li><span>{colour} colour {size} pages × {fmtMoney(colourRate)}</span><span>{fmtMoney(colour * colourRate)}</span></li>
+          {finish !== 'none' && <li><span>{finishLabel === 'Spiral' ? 'Spiral binding' : finishLabel.replace(' — Free', '')}{copies > 1 && finishPrice > 0 ? ' (per copy)' : ''}</span><span>{finishPrice > 0 ? fmtMoney(finishPrice) : 'Free'}</span></li>}
+          {punchOn && <li><span>2-hole punching</span><span>Free</span></li>}
+          {copies > 1 && <li><span>× {copies} copies</span><span>{fmtMoney(perCopy)} each</span></li>}
+          <li className="calc-sheets">
+            <span>{sheets} sheet{sheets === 1 ? '' : 's'} used{duplex && sheetsSaved > 0 ? ` · saves ${sheetsSaved} sheet${sheetsSaved === 1 ? '' : 's'} vs single side` : ''}</span>
+            <span>{duplex ? 'Back-to-back' : 'Single side'}</span>
+          </li>
         </ul>
-        <p className="calc-total"><span>Total</span><strong><AnimatedAmount value={price.total} /></strong></p>
+        <p className="calc-total"><span>Total</span><strong><AnimatedAmount value={total} /></strong></p>
         {savings > 0 && (
           <p className="calc-savings">
-            Colour scan saves you <strong>{formatRupees(savings)}</strong> vs printing
-            all {pages} pages in colour ({formatRupees(allColourTotal)}).
+            Colour scan saves you <strong>{fmtMoney(savings)}</strong> vs printing
+            all {pages} pages in colour ({fmtMoney(allColourTotal)}).
           </p>
         )}
         <button className="btn primary big block" onClick={() => setView('order')}>Order at this price <span className="btn-arrow" aria-hidden="true">→</span></button>
@@ -321,14 +385,6 @@ export default function Home({ setView }) {
           <div className="faq-intro reveal">
             <h2>Common questions</h2>
             <p>Price, payment, pickup and group printing — short answers before you order.</p>
-            <div className="faq-help">
-              <h3>Still stuck?</h3>
-              <p>Track your order with your order code, or check campus shops and rates first.</p>
-              <div className="faq-help-actions">
-                <button className="btn on-dark" onClick={() => setView('track')}>Track your order</button>
-                <button className="btn outline-dark" onClick={() => setView('shops')}>View shops</button>
-              </div>
-            </div>
           </div>
           <div className="faq-list">
             {faqs.map(([q, a]) => (
