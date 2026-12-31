@@ -1319,7 +1319,7 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
 /* Bento grid: scan is the hero card, group is wide on mobile. */
 .bento-grid { grid-template-columns: 1fr 1fr; }
 .bento-grid .feature-item { display: flex; flex-direction: column; overflow: hidden; }
-.bento-scan, .bento-group { grid-column: span 2; }
+.bento-scan, .bento-group, .bento-desk { grid-column: span 2; }
 .bento-visual { display: block; margin-top: auto; padding-top: 0.9rem; }
 
 /* Scan card: page thumbnails, one colour page, sweeping beam. */
@@ -1410,11 +1410,33 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
 .bento-shares i:nth-child(3)::after { transform: scaleX(0.34); animation-delay: 0.6s; }
 @keyframes bento-share-fill { from { opacity: 0.45; } to { opacity: 1; } }
 
+/* Shop Desk card: live order queue rows, Printing pulses. */
+.bento-queue { display: flex; flex-direction: column; gap: 0.45rem; }
+.bento-queue > span {
+  display: flex; align-items: center; gap: 0.55rem;
+  padding: 0.42rem 0.7rem; border-radius: 10px; background: var(--cream);
+  font-size: 0.86rem; font-weight: 700; color: var(--muted);
+}
+.bento-queue i {
+  width: 9px; height: 9px; border-radius: 50%; flex: none;
+  background: var(--line);
+}
+.bento-queue > span.active { background: var(--brand); color: #f7f3ec; }
+.bento-queue > span.active i {
+  background: var(--accent);
+  animation: bento-queue-pulse 1.8s ease-in-out infinite;
+}
+@keyframes bento-queue-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.45); opacity: 0.65; }
+}
+
 @media (min-width: 720px) {
   .bento-grid { grid-template-columns: repeat(4, 1fr); }
+  /* 4-col fill: scan 2x2 left, price + OTP top right,
+     group + Shop Desk bottom right — no empty cell. */
   .bento-scan { grid-column: span 2; grid-row: span 2; }
-  .bento-price-card, .feature-item.bento-rates { grid-column: span 2; }
-  .bento-group { grid-column: span 1; }
+  .bento-price, .bento-otp, .bento-group, .bento-desk { grid-column: span 1; }
   .bento-group .bento-visual { flex-direction: column; align-items: flex-start; gap: 0.7rem; }
   .bento-shares { width: 100%; }
   .bento-beam { animation-name: bento-beam-sweep-desktop; }
@@ -1427,22 +1449,29 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
 /* Footer logo reveal: outlined letters fill ivory one by one, gold dot
    pops last, gold rule draws under the word. Once, on scroll into view. */
 .footer-wordmark {
-  grid-column: 1 / -1; overflow: hidden; padding-top: 0.6rem;
+  grid-column: 1 / -1; overflow: hidden; padding-top: 0.6rem; width: 100%;
   font-family: "Plus Jakarta Sans", Inter, sans-serif; font-weight: 800;
-  font-size: clamp(3.1rem, 13.5vw, 7.2rem); line-height: 0.98;
-  letter-spacing: -0.03em; white-space: nowrap; user-select: none;
+  /* Sized to the viewport so the word spans nearly the full footer
+     width at any screen size; flex spacing below absorbs the rest. */
+  font-size: clamp(2.6rem, 21vw, 24rem); line-height: 0.98;
+  letter-spacing: -0.02em; white-space: nowrap; user-select: none;
+}
+.footer-wordmark > span {
+  display: flex; align-items: baseline; justify-content: space-between;
+  width: 100%;
 }
 .footer-letter {
   display: inline-block; color: transparent;
   -webkit-text-stroke: 1.5px rgba(198, 161, 91, 0.55);
-  opacity: 0.35; transform: translateY(0.38em);
+  opacity: 0.35; transform: translateY(0.25em);
   transition: transform 0.7s var(--ease), opacity 0.7s var(--ease), color 0.7s var(--ease);
 }
 .footer-wordmark.revealed .footer-letter {
   color: #f7f3ec; opacity: 1; transform: none;
 }
 .footer-wordmark-dot {
-  display: inline-block; width: 0.14em; height: 0.14em; margin-left: 0.06em;
+  display: inline-block; flex: none; align-self: flex-end;
+  width: 0.14em; height: 0.14em; margin-bottom: 0.1em;
   border-radius: 50%; background: var(--accent);
   opacity: 0; transform: scale(0);
   transition: transform 0.55s var(--bounce) 0.62s, opacity 0.4s ease 0.62s;
@@ -1456,7 +1485,8 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
 .footer-wordmark.revealed::after { transform: scaleX(1); }
 
 @media (prefers-reduced-motion: reduce) {
-  .bento-beam, .bento-otp-boxes b, .bento-avatars i, .bento-shares i::after {
+  .bento-beam, .bento-otp-boxes b, .bento-avatars i, .bento-shares i::after,
+  .bento-queue > span.active i {
     animation: none;
   }
   .bento-beam { opacity: 0; }

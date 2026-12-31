@@ -141,6 +141,11 @@ const features = [
     text: 'Print together with one group code. Everyone sees their own share before ordering.',
     icon: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 15.4c1.6.7 2.7 2.2 3.1 4.6" /></>,
   },
+  {
+    title: 'Shop Desk queue', kind: 'desk',
+    text: 'Owners see every order in one queue and move it from Placed to Ready.',
+    icon: <><path d="M4 10V4h16v6M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" /><path d="M6 14h12v7H6zM9 17.5h6" /></>,
+  },
 ];
 
 
@@ -171,6 +176,13 @@ function BentoVisual({ kind }) {
     <span className="bento-visual bento-otp" aria-hidden="true">
       <span className="bento-ready">Ready</span>
       <span className="bento-otp-boxes">{['4','8','2','1'].map((d,i)=><b key={i} style={{animationDelay:`${i*0.35}s`}}>{d}</b>)}</span>
+    </span>
+  );
+  if (kind === 'desk') return (
+    <span className="bento-visual bento-queue" aria-hidden="true">
+      <span><i />Placed</span>
+      <span className="active"><i />Printing</span>
+      <span><i />Ready</span>
     </span>
   );
   return (
