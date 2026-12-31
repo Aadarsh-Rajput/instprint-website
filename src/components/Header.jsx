@@ -68,7 +68,7 @@ export default function Header({ view, setView }) {
               {label}
             </button>
           ))}
-          <button className="btn primary nav-cta" onClick={() => setView('order')}>Print now</button>
+          <button className={view === 'order' ? 'btn primary nav-cta active' : 'btn primary nav-cta'} aria-current={view === 'order' ? 'page' : undefined} onClick={() => setView('order')}>Print now</button>
         </nav>
       </header>
 

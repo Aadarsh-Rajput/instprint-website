@@ -299,8 +299,8 @@ export default function NewOrder({ routeParams }) {
         )}
         {closedWarning && <p className="warning">{closedWarning}</p>}
 
-        <label className={dragging ? 'upload-box dragging' : 'upload-box'} onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={() => setDragging(false)}>
-          <strong>{file ? 'Change file' : 'Tap to choose your PDF, Word file or photo'}</strong>
+        <label className={dragging ? 'upload-box dragging' : 'upload-box'} onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(e) => { e.preventDefault(); setDragging(false); handleFile({ target: { files: e.dataTransfer.files } }); }}>
+          <strong>{file ? 'Change file' : 'Drop your file here, or choose a PDF, Word file or photo'}</strong>
           {file
             ? <span className="upload-file-name">{sanitizeFileName(file.name)}</span>
             : <span className="hint">Assignment, notes or project report · PDF, DOC, DOCX, JPG or PNG · up to 25 MB</span>}
@@ -320,7 +320,7 @@ export default function NewOrder({ routeParams }) {
           scanNote && <p className="muted">{scanNote}</p>
         )}
 
-        <div className="form-row cols-2">
+        <div className="form-row cols-3">
           <label>Total pages
             <input
               type="number" min="1" step="1" inputMode="numeric"
@@ -348,7 +348,7 @@ export default function NewOrder({ routeParams }) {
           </label>
         </div>
 
-        <div className="form-row">
+        <div className="form-row cols-2">
           <label>Paper size
             <select value={paper} onChange={(e) => setPaper(e.target.value)}>
               <option>A4</option><option>A3</option><option>Legal</option>
@@ -377,7 +377,7 @@ export default function NewOrder({ routeParams }) {
           </div>
         </fieldset>
 
-        <div className="form-row">
+        <div className="form-row cols-2">
           <label>Your name
             <input value={name} onChange={(e) => setName(e.target.value)} maxLength="80" autoComplete="name" required />
           </label>

@@ -278,6 +278,8 @@ export default function ShopDesk() {
                 <div className="order-actions">
                   {next === 'Collected' && (
                     <input
+                      className="otp-input"
+                      aria-label={`Pickup OTP for order ${order.code}`}
                       placeholder="6-digit customer OTP"
                       inputMode="numeric"
                       autoComplete="one-time-code"

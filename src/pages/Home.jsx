@@ -324,7 +324,17 @@ function PriceCalculator({ setView }) {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     document.body.classList.add('modal-open');
-    const onKey = (e) => { if (e.key === 'Escape') closeModal(); };
+    const onKey = (e) => {
+      if (e.key === 'Escape') closeModal();
+      if (e.key === 'Tab') {
+        const sheet = document.querySelector('.sheet');
+        const focusable = sheet ? [...sheet.querySelectorAll('button:not(:disabled), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')] : [];
+        if (!focusable.length) return;
+        const first = focusable[0]; const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
     document.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = prevOverflow;
@@ -444,7 +454,7 @@ function PriceCalculator({ setView }) {
                 <span className="shop-icon"><svg {...iconProps}>{item.icon}</svg></span>
                 <span className="shop-meta">
                   <h3 className="shop-name">{item.name}</h3>
-                  <p className="shop-from">from {fmtMoney(from)}</p>
+                  <p className="shop-from">from {fmtMoney(from)} · {item.variants.length} options</p>
                 </span>
                 <button type="button" className="shop-add"
                   aria-label={`Add ${item.name}, from ${fmtMoney(from)}${qty ? `, ${qty} added` : ''}`}

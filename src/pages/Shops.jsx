@@ -109,6 +109,7 @@ export default function Shops({ setView }) {
           <div className="grid three" aria-hidden="true">
             <div className="card shop-skeleton"><i /><i /><i /><i /></div>
             <div className="card shop-skeleton"><i /><i /><i /><i /></div>
+            <div className="card shop-skeleton"><i /><i /><i /><i /></div>
           </div>
         </>
       )}
@@ -172,12 +173,12 @@ export default function Shops({ setView }) {
             <label>Opens at (24h)<input type="number" min="0" max="23" step="1" value={form.opensAt} onChange={set('opensAt')} /></label>
             <label>Closes at (24h)<input type="number" min="1" max="24" step="1" value={form.closesAt} onChange={set('closesAt')} /></label>
           </div>
-          <div className="form-row cols-2">
+          <div className="form-row cols-3">
             <label>B/W rate (₹)<input type="number" min="0" value={form.bw} onChange={set('bw')} /></label>
             <label>Colour rate (₹)<input type="number" min="0" value={form.colour} onChange={set('colour')} /></label>
             <label>Binding (₹)<input type="number" min="0" value={form.binding} onChange={set('binding')} /></label>
           </div>
-          <div className="form-row cols-2">
+          <div className="form-row cols-3">
             <label>Lamination (₹)<input type="number" min="0" value={form.lamination} onChange={set('lamination')} /></label>
             <label>Staple (₹)<input type="number" min="0" value={form.staple} onChange={set('staple')} /></label>
             <label>Shop Desk PIN (4 digits)
