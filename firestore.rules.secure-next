@@ -1,0 +1,91 @@
+rules_version = '2';
+
+// LAUNCH TARGET — do not publish until the app sends these fields and
+// Firebase Auth + App Check are enabled. This is the exact private model:
+//
+// - Students sign in (phone/Google). orders/{id}.studentUid = their uid.
+// - Shop owners sign in. shops/{id}.ownerUid = their uid; orders carry
+//   shopId, and the shop owner is resolved from shops/{shopId}.ownerUid.
+// - Pickup OTP is NEVER stored on the readable order document. Store only
+//   orderSecrets/{orderId}.otpHash (salted, server-created) with no client
+//   read; a Cloud Function / callable verifies OTP + marks Collected.
+//   On free Spark without Functions, keep OTP verification in rules via a
+//   hashed field on a private doc — still weaker than a server function.
+// - Files move to Cloud Storage (needs Blaze) or stay out of Firestore;
+//   storage.rules must mirror owner/shop access below.
+// - Enable App Check (reCAPTCHA/Play Integrity/App Attest), Auth rate
+//   limits, and budget/alerts. Client lockouts are only a speed bump.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isStudent(order) {
+      return signedIn() && order.studentUid == request.auth.uid;
+    }
+    function isShopOwner(shopId) {
+      return signedIn()
+        && get(/databases/$(database)/documents/shops/$(shopId)).data.ownerUid
+          == request.auth.uid;
+    }
+    function statusRank(status) {
+      return status == 'Placed' ? 0
+        : status == 'Accepted' ? 1
+        : status == 'Printing' ? 2
+        : status == 'Ready' ? 3
+        : status == 'Collected' ? 4
+        : -1;
+    }
+
+    // Public shop directory: expose only a public projection document
+    // (name, location, hours, rates) — never owner phone/PIN/hash here.
+    match /shops/{shopId} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if false;
+    }
+
+    match /orders/{orderId} {
+      allow read: if isStudent(resource.data) || isShopOwner(resource.data.shopId);
+      allow create: if signedIn()
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.status == 'Placed'
+        && !('otp' in request.resource.data)
+        && !('otpHash' in request.resource.data)
+        && !('fileDataUrl' in request.resource.data);
+      // Student may cancel only before acceptance (add 'Cancelled' rank -1
+      // handling in app code first). Shop moves one step forward, but the
+      // final Collected step must go through the OTP-verifying function.
+      allow update: if isShopOwner(resource.data.shopId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && statusRank(request.resource.data.status) == statusRank(resource.data.status) + 1
+        && request.resource.data.status != 'Collected';
+      allow delete: if false;
+    }
+
+    // Server-only secrets: OTP hashes, PIN hashes, audit/rate-limit state.
+    match /orderSecrets/{orderId} {
+      allow read, write: if false;
+    }
+    match /shopSecrets/{shopId} {
+      allow read, write: if false;
+    }
+
+    match /groups/{groupId} {
+      allow read: if signedIn()
+        && request.auth.uid in resource.data.memberUids;
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.auth.uid in request.resource.data.memberUids
+        && request.resource.data.memberUids.size() <= 50;
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.memberUids
+        && request.resource.data.memberUids.size() <= 50;
+      allow delete: if false;
+    }
+  }
+}

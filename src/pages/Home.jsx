@@ -546,7 +546,7 @@ function PriceCalculator({ setView }) {
 function ProductPanel() {
   return (
     <div className="product-panel hero-anim" style={{ animationDelay: '120ms' }} role="img"
-      aria-label="Example InstPrint order: DBMS Assignment PDF, 12 pages with 3 colour pages, A4 single side, staple and 2-hole punching free, ring file and Cello Butterflow pen added, total 118 rupees, ready to collect with OTP 4821">
+      aria-label="Example InstPrint order: DBMS Assignment PDF, 12 pages with 3 colour pages, A4 single side, staple and 2-hole punching free, ring file and Cello Butterflow pen added, total 118 rupees, ready to collect with OTP 482913">
       <div className="product-panel-head" aria-hidden="true">
         <span className="product-panel-title">InstPrint order</span>
         <span className="product-panel-example">Example order</span>
@@ -575,7 +575,7 @@ function ProductPanel() {
           <svg {...iconProps} strokeWidth="2.4"><path d="m4.5 12.5 5 5 10-11" /></svg>
           Ready to collect
         </span>
-        <span className="product-otp"><small>OTP</small><strong>4821</strong></span>
+        <span className="product-otp"><small>OTP</small><strong>{'482913'.split('').map((d, i) => <span key={i} className="product-otp-digit" style={{ animationDelay: `${i * 90}ms` }}>{d}</span>)}</strong></span>
       </div>
     </div>
   );

@@ -4,12 +4,25 @@ import { formatRupees } from '../utils/pricing.js';
 import Loading from '../components/Loading.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { showToast } from '../components/Toast.jsx';
+import {
+  DESK_SESSION_MS, attemptLock, clearAttempts, isSafeDownloadUrl, lockoutMessage,
+  maskPhone, recordFailedAttempt, sanitizeFileName, verifyShopPin,
+} from '../utils/security.js';
 
 const flow = ['Placed', 'Accepted', 'Printing', 'Ready', 'Collected'];
-// Only the unlocked shop id is remembered for this browser tab session —
-// never the PIN itself. Refreshing the page keeps the desk unlocked;
-// closing the tab locks it again.
+// Only the unlocked shop id + expiry are remembered for this browser tab
+// session — never the PIN itself. The desk auto-locks after 30 minutes;
+// closing the tab locks it immediately.
 const UNLOCK_KEY = 'instprint-desk-unlocked-shop';
+
+function readDeskSession() {
+  try {
+    const parsed = JSON.parse(sessionStorage.getItem(UNLOCK_KEY) || 'null');
+    if (parsed?.shopId && Number(parsed.expiresAt) > Date.now()) return parsed;
+    sessionStorage.removeItem(UNLOCK_KEY);
+  } catch { /* ignore */ }
+  return null;
+}
 
 export default function ShopDesk() {
   const [shops, setShops] = useState([]);
@@ -40,8 +53,7 @@ export default function ShopDesk() {
         if (cancelled) return;
         setShops(items);
         setLoadState('ready');
-        let remembered = '';
-        try { remembered = sessionStorage.getItem(UNLOCK_KEY) || ''; } catch { /* ignore */ }
+        const remembered = readDeskSession()?.shopId || '';
         const rememberedShop = items.find((s) => s.id === remembered);
         if (rememberedShop) {
           setShopId(rememberedShop.id);
@@ -69,6 +81,24 @@ export default function ShopDesk() {
     .filter((o) => o.status === 'Collected')
     .reduce((sum, o) => sum + (Number(o.total) || 0), 0);
 
+  useEffect(() => {
+    if (!unlockedShopId) return undefined;
+    const session = readDeskSession();
+    const msLeft = session ? session.expiresAt - Date.now() : 0;
+    if (msLeft <= 0) {
+      setUnlockedShopId('');
+      setOrders([]);
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      setUnlockedShopId('');
+      setOrders([]);
+      setError('Shop Desk locked after 30 minutes. Enter the PIN again.');
+      try { sessionStorage.removeItem(UNLOCK_KEY); } catch { /* ignore */ }
+    }, msLeft);
+    return () => clearTimeout(timer);
+  }, [unlockedShopId]);
+
   async function unlock(event) {
     event.preventDefault();
     if (loadState !== 'ready') return;
@@ -76,15 +106,27 @@ export default function ShopDesk() {
       setError('No shop selected. Add a shop on the Shops page first.');
       return;
     }
-    if (pin !== shop.pin) {
-      setError('Wrong PIN for this shop.');
+    const lockKey = `instprint-desk-pin-${shop.id}`;
+    const lock = attemptLock(lockKey);
+    if (lock.locked) {
+      setError(lockoutMessage(lock.retryAfterMs));
       return;
     }
+    if (!(await verifyShopPin(shop, pin))) {
+      const failed = recordFailedAttempt(lockKey);
+      setError(failed.locked ? lockoutMessage(failed.retryAfterMs) : 'Wrong PIN for this shop.');
+      return;
+    }
+    clearAttempts(lockKey);
     setError('');
     setPin('');
     setUnlockedShopId(shop.id);
-    showToast('Shop Desk unlocked');
-    try { sessionStorage.setItem(UNLOCK_KEY, shop.id); } catch { /* ignore */ }
+    showToast('Shop Desk unlocked for 30 minutes');
+    try {
+      sessionStorage.setItem(UNLOCK_KEY, JSON.stringify({
+        shopId: shop.id, expiresAt: Date.now() + DESK_SESSION_MS,
+      }));
+    } catch { /* ignore */ }
     loadOrders();
   }
 
@@ -97,9 +139,21 @@ export default function ShopDesk() {
 
   async function moveOrder(order, nextStatus) {
     if (busy) return;
-    if (nextStatus === 'Collected' && otpInputs[order.id] !== order.otp) {
-      setError(`Enter the correct pickup OTP for order ${order.code} before marking collected.`);
-      return;
+    if (nextStatus === 'Collected') {
+      const lockKey = `instprint-otp-${order.id}`;
+      const lock = attemptLock(lockKey);
+      if (lock.locked) {
+        setError(lockoutMessage(lock.retryAfterMs));
+        return;
+      }
+      if ((otpInputs[order.id] || '') !== String(order.otp || '')) {
+        const failed = recordFailedAttempt(lockKey);
+        setError(failed.locked
+          ? lockoutMessage(failed.retryAfterMs)
+          : `Enter the correct 6-digit pickup OTP for order ${order.code} before marking collected.`);
+        return;
+      }
+      clearAttempts(lockKey);
     }
     setBusy(true);
     setError('');
@@ -196,18 +250,18 @@ export default function ShopDesk() {
               <div>
                 <h3>{order.code} · {order.fileName}</h3>
                 <p>
-                  {order.customerName} ({order.phone}) · {order.pages} pages
+                  {order.customerName} ({maskPhone(order.phone)}) · {order.pages} pages
                   ({order.colourPages} colour) · {order.copies} copies · {order.paper}
                   {order.duplex ? ' · double-sided' : ''}
                 </p>
                 <p>Status: <strong>{order.status}</strong> · Total {formatRupees(order.total)}</p>
-                {(order.fileDataUrl || order.fileUrl) ? (
+                {isSafeDownloadUrl(order.fileDataUrl || order.fileUrl) ? (
                   <p>
                     <a
                       className="btn"
                       href={order.fileDataUrl || order.fileUrl}
-                      download={order.fileName || 'document'}
-                      {...(order.fileUrl ? { target: '_blank', rel: 'noreferrer' } : {})}
+                      download={sanitizeFileName(order.fileName)}
+                      {...(order.fileUrl ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                     >
                       Download file
                     </a>
@@ -224,10 +278,16 @@ export default function ShopDesk() {
                 <div className="order-actions">
                   {next === 'Collected' && (
                     <input
-                      placeholder="Customer OTP"
+                      placeholder="6-digit customer OTP"
                       inputMode="numeric"
+                      autoComplete="one-time-code"
+                      pattern="[0-9]{6}"
+                      maxLength="6"
                       value={otpInputs[order.id] || ''}
-                      onChange={(e) => setOtpInputs({ ...otpInputs, [order.id]: e.target.value })}
+                      onChange={(e) => setOtpInputs({
+                        ...otpInputs,
+                        [order.id]: e.target.value.replace(/\D/g, '').slice(0, 6),
+                      })}
                     />
                   )}
                   <button className="btn primary" disabled={busy} onClick={() => moveOrder(order, next)}>

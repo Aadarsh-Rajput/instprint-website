@@ -5,6 +5,7 @@
 //  - Not configured       -> browser localStorage ("local mode", labelled in
 //                            the UI; data stays on this device only)
 import { isFirebaseConfigured, loadFirebase } from './firebase.js';
+import { isSafeDownloadUrl, sanitizeFileName, validateUploadFile } from '../utils/security.js';
 
 export const backendMode = isFirebaseConfigured ? 'firebase' : 'local';
 
@@ -18,7 +19,9 @@ const sampleShop = {
   open: true,
   opensAt: 8,
   closesAt: 20,
-  pin: '1234',
+  // Preview-shop PIN is 1234; only its salted hash is kept in code/data.
+  pinHash: 'b94db31575fc269811b7e225c30d84f24e25b390375fe75476b9baaf7a035a8e',
+  pinSalt: '696e73747072696e742d707265766965772d73686f702d7631',
   rates: { bw: 2, colour: 10, binding: 40, lamination: 30, staple: 5 },
   createdAt: Date.now(),
 };
@@ -74,7 +77,11 @@ function writeLocal(data) {
   localStorage.setItem(LOCAL_KEY, JSON.stringify(data));
 }
 
-const newId = () => Math.random().toString(36).slice(2, 10);
+const newId = () => {
+  const bytes = new Uint8Array(12);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+};
 
 export async function listItems(kind) {
   let items;
@@ -90,6 +97,17 @@ export async function listItems(kind) {
 
 export async function addItem(kind, item) {
   const record = { ...item, createdAt: Date.now() };
+  // Defence in depth: a plain shop PIN must never be persisted, even if a
+  // future form accidentally sends one.
+  if (kind === 'shops') delete record.pin;
+  if (kind === 'orders') {
+    record.fileName = sanitizeFileName(record.fileName);
+    if (record.fileDataUrl && !isSafeDownloadUrl(record.fileDataUrl)) {
+      record.fileDataUrl = null;
+      record.fileStored = false;
+    }
+    if (record.fileUrl && !isSafeDownloadUrl(record.fileUrl)) record.fileUrl = null;
+  }
   if (backendMode === 'firebase') {
     const { db, firestore } = await loadFirebase();
     const refDoc = await firestore.addDoc(firestore.collection(db, kind), record);
@@ -137,7 +155,9 @@ const LOCAL_FILE_MAX_BYTES = 3 * 1024 * 1024;
 const FIRESTORE_FILE_MAX_BYTES = 650 * 1024;
 
 export async function uploadDocument(file) {
-  if (!file) return { fileUrl: null, fileDataUrl: null, fileStored: false };
+  if (!file || !validateUploadFile(file).ok) {
+    return { fileUrl: null, fileDataUrl: null, fileStored: false };
+  }
   const maxBytes = backendMode === 'firebase' ? FIRESTORE_FILE_MAX_BYTES : LOCAL_FILE_MAX_BYTES;
   if (file.size > maxBytes) {
     return { fileUrl: null, fileDataUrl: null, fileStored: false };

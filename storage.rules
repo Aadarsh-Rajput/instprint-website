@@ -1,15 +1,15 @@
 rules_version = '2';
 
-// STARTER RULES — review before a real public launch.
-// Students upload documents under orders/{orderCode}/...; shops download them.
-// Tighten with Firebase Authentication before handling real student files.
+// Cloud Storage is not used on the free Spark plan (small files ride inside
+// Firestore orders for now), so deny everything instead of leaving a public
+// bucket rule behind. Before enabling Storage (Blaze decision), replace
+// this with owner/shop-only rules mirroring firestore.rules.secure-next:
+// students write only under their uid/order, only that shop reads it,
+// content type PDF/DOC/DOCX/PNG/JPEG and a strict size cap.
 service firebase.storage {
   match /b/{bucket}/o {
-    match /orders/{orderCode}/{fileName} {
-      allow read: if true;
-      allow write: if request.resource.size < 25 * 1024 * 1024
-        && (request.resource.contentType.matches('application/pdf')
-            || request.resource.contentType.matches('image/.*'));
+    match /{allPaths=**} {
+      allow read, write: if false;
     }
   }
 }

@@ -2,6 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { calculatePrice, formatRupees, makeOtp, makeOrderCode, makeGroupCode } from '../src/utils/pricing.js';
 import { normalizeIndianMobile, isValidIndianMobile } from '../src/utils/validate.js';
+import {
+  attemptLock, clearAttempts, hashPin, isSafeDownloadUrl, maskPhone,
+  recordFailedAttempt, sanitizeFileName, validateUploadFile, verifyShopPin,
+} from '../src/utils/security.js';
 
 const RATES = { bw: 2, colour: 10, binding: 40, lamination: 30, staple: 5 };
 
@@ -47,9 +51,9 @@ test('formatRupees uses Indian grouping', () => {
 });
 
 test('codes and OTP have the right shape', () => {
-  assert.match(makeOtp(), /^\d{4}$/);
-  assert.match(makeOrderCode(), /^IP-[A-Z2-9]{5}$/);
-  assert.match(makeGroupCode(), /^[A-Z2-9]{6}$/);
+  assert.match(makeOtp(), /^\d{6}$/);
+  assert.match(makeOrderCode(), /^IP-[A-Z2-9]{8}$/);
+  assert.match(makeGroupCode(), /^[A-Z2-9]{8}$/);
 });
 
 test('phone: accepts 10-digit, +91, 91 and 0 prefixes', () => {
@@ -64,4 +68,46 @@ test('phone: rejects invalid numbers', () => {
   for (const bad of ['', null, undefined, '12345', '5876543210', '98765432101', 'abcdefghij', '+1 9876543210']) {
     assert.equal(normalizeIndianMobile(bad), '', String(bad));
   }
+});
+
+
+test('security: shop PIN is stored hashed and verifies', async () => {
+  const stored = await hashPin('1234');
+  assert.match(stored.pinHash, /^[0-9a-f]{64}$/);
+  assert.match(stored.pinSalt, /^[0-9a-f]{32}$/);
+  assert.equal(await verifyShopPin(stored, '1234'), true);
+  assert.equal(await verifyShopPin(stored, '9999'), false);
+  // Legacy plain-PIN shops still unlock during migration.
+  assert.equal(await verifyShopPin({ pin: '1234' }, '1234'), true);
+});
+
+test('security: five failed tries lock for five minutes', () => {
+  const data = new Map();
+  const storage = {
+    getItem: (k) => data.get(k) ?? null,
+    setItem: (k, v) => data.set(k, v),
+    removeItem: (k) => data.delete(k),
+  };
+  const now = 1_000_000;
+  for (let i = 0; i < 4; i += 1) {
+    assert.equal(recordFailedAttempt('k', storage, now).locked, false);
+  }
+  assert.equal(recordFailedAttempt('k', storage, now).locked, true);
+  assert.equal(attemptLock('k', storage, now + 1000).locked, true);
+  assert.equal(attemptLock('k', storage, now + 5 * 60 * 1000 + 1).locked, false);
+  clearAttempts('k', storage);
+  assert.equal(attemptLock('k', storage, now).attemptsLeft, 5);
+});
+
+test('security: upload types, filenames, downloads and phone masking', () => {
+  assert.equal(validateUploadFile({ name: 'a.pdf', type: 'application/pdf', size: 10 }).ok, true);
+  assert.equal(validateUploadFile({ name: 'a.docx', type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', size: 10 }).ok, true);
+  assert.equal(validateUploadFile({ name: 'a.svg', type: 'image/svg+xml', size: 10 }).ok, false);
+  assert.equal(validateUploadFile({ name: 'a.pdf', type: 'text/html', size: 10 }).ok, false);
+  assert.equal(validateUploadFile({ name: 'a.exe', type: 'application/octet-stream', size: 10 }).ok, false);
+  assert.equal(sanitizeFileName('../my file.pdf'), '.. my file.pdf');
+  assert.equal(isSafeDownloadUrl('data:application/pdf;base64,QUJD'), true);
+  assert.equal(isSafeDownloadUrl('data:text/html;base64,QUJD'), false);
+  assert.equal(isSafeDownloadUrl('javascript:alert(1)'), false);
+  assert.equal(maskPhone('9876543210'), '98••••••10');
 });

@@ -39,8 +39,10 @@ export const formatRupees = (n) => `₹${(Number(n) || 0).toLocaleString('en-IN'
 
 // Codes/OTPs use crypto randomness (Math.random is predictable).
 const randomInt = (max) => {
+  // Rejection sampling avoids modulo bias in codes/OTPs.
+  const limit = Math.floor(0x100000000 / max) * max;
   const buf = new Uint32Array(1);
-  crypto.getRandomValues(buf);
+  do { crypto.getRandomValues(buf); } while (buf[0] >= limit);
   return buf[0] % max;
 };
 const randomCode = (length) => {
@@ -48,11 +50,11 @@ const randomCode = (length) => {
   return Array.from({ length }, () => chars[randomInt(chars.length)]).join('');
 };
 
-export const makeOrderCode = () => 'IP-' + randomCode(5);
+export const makeOrderCode = () => 'IP-' + randomCode(8);
 
-export const makeOtp = () => String(1000 + randomInt(9000));
+export const makeOtp = () => String(100000 + randomInt(900000));
 
-export const makeGroupCode = () => randomCode(6);
+export const makeGroupCode = () => randomCode(8);
 
 // Is a shop open right now? Shops carry opensAt/closesAt as 24h numbers
 // (8 and 20 = 8 AM to 8 PM). Older saved shops without hours fall back to

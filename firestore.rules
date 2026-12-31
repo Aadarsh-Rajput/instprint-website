@@ -1,30 +1,151 @@
 rules_version = '2';
 
-// STARTER RULES — review and tighten before a real public launch.
-// These allow the current website flow (browse shops, place/track orders,
-// shop desk updates) without login. Before real students use it, add
-// Firebase Authentication and restrict writes to the owning user/shop.
+// Current no-login flow, hardened with strict shape validation.
+// IMPORTANT: read is still public in this phase, so order/shop/group data
+// (including pickup OTPs and small file data URLs) is NOT private yet.
+// Publish these only after the matching website build is live, then move to
+// firestore.rules.secure-next with Firebase Auth before a real launch.
+// See SECURITY.md.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isText(value, max) {
+      return value is string && value.size() > 0 && value.size() <= max;
+    }
+    function isOptionalText(value, max) {
+      return value is string && value.size() <= max;
+    }
+    function isBoundedNumber(value, min, max) {
+      return value is number && value >= min && value <= max;
+    }
+    function isWholeNumber(value, min, max) {
+      return value is number && value >= min && value <= max
+        && value == math.floor(value);
+    }
+    function validRates(rates) {
+      return rates is map
+        && rates.keys().hasOnly(['bw', 'colour', 'binding', 'lamination', 'staple'])
+        && rates.keys().hasAll(['bw', 'colour', 'binding', 'lamination', 'staple'])
+        && isBoundedNumber(rates.bw, 0, 1000)
+        && isBoundedNumber(rates.colour, 0, 1000)
+        && isBoundedNumber(rates.binding, 0, 10000)
+        && isBoundedNumber(rates.lamination, 0, 10000)
+        && isBoundedNumber(rates.staple, 0, 10000);
+    }
+    function validFileDataUrl(value) {
+      return value == null
+        || (value is string
+          && value.size() < 900000
+          && value.matches('data:(application/pdf|application/msword|application/vnd\\.openxmlformats-officedocument\\.wordprocessingml\\.document|image/png|image/jpeg);base64,[A-Za-z0-9+/=]+'));
+    }
+    function validFileUrl(value) {
+      return value == null
+        || (value is string && value.size() <= 2048 && value.matches('https://.*'));
+    }
+    function statusRank(status) {
+      return status == 'Placed' ? 0
+        : status == 'Accepted' ? 1
+        : status == 'Printing' ? 2
+        : status == 'Ready' ? 3
+        : status == 'Collected' ? 4
+        : -1;
+    }
+
     match /shops/{shopId} {
       allow read: if true;
-      allow create: if request.resource.data.name is string
-        && request.resource.data.rates is map;
+      allow create: if request.resource.data.keys().hasOnly([
+          'name', 'location', 'phone', 'pinHash', 'pinSalt', 'open',
+          'opensAt', 'closesAt', 'rates', 'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'name', 'location', 'phone', 'pinHash', 'pinSalt', 'open',
+          'opensAt', 'closesAt', 'rates', 'createdAt'
+        ])
+        && isText(request.resource.data.name, 80)
+        && isText(request.resource.data.location, 120)
+        && (request.resource.data.phone == ''
+          || request.resource.data.phone.matches('[6-9][0-9]{9}'))
+        // New shops must send a salted SHA-256 PIN hash, never a plain PIN.
+        && request.resource.data.pinHash.matches('[0-9a-f]{64}')
+        && request.resource.data.pinSalt.matches('[0-9a-f]{32}')
+        && request.resource.data.open is bool
+        && isWholeNumber(request.resource.data.opensAt, 0, 23)
+        && isWholeNumber(request.resource.data.closesAt, 1, 24)
+        && request.resource.data.closesAt > request.resource.data.opensAt
+        && validRates(request.resource.data.rates)
+        && isBoundedNumber(request.resource.data.createdAt, 1, 4102444800000);
       allow update, delete: if false;
     }
+
     match /orders/{orderId} {
       allow read: if true;
-      allow create: if request.resource.data.code is string
-        && request.resource.data.total is number;
-      // Shop Desk status updates only.
+      allow create: if request.resource.data.keys().hasOnly([
+          'code', 'otp', 'shopId', 'shopName', 'shopClosedAtOrder',
+          'shopOpensAt', 'customerName', 'phone', 'fileName', 'fileUrl',
+          'fileDataUrl', 'fileStored', 'pages', 'colourPages', 'copies',
+          'duplex', 'paper', 'options', 'total', 'status', 'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'code', 'otp', 'shopId', 'shopName', 'customerName', 'phone',
+          'fileName', 'fileUrl', 'fileDataUrl', 'fileStored', 'pages',
+          'colourPages', 'copies', 'duplex', 'paper', 'options', 'total',
+          'status', 'createdAt'
+        ])
+        && request.resource.data.code.matches('IP-[A-Z2-9]{8}')
+        && request.resource.data.otp.matches('[0-9]{6}')
+        && isText(request.resource.data.shopId, 128)
+        && isText(request.resource.data.shopName, 80)
+        && request.resource.data.get('shopClosedAtOrder', false) is bool
+        && (request.resource.data.get('shopOpensAt', null) == null
+          || isWholeNumber(request.resource.data.shopOpensAt, 0, 23))
+        && isText(request.resource.data.customerName, 80)
+        && request.resource.data.phone.matches('[6-9][0-9]{9}')
+        && isText(request.resource.data.fileName, 120)
+        && validFileUrl(request.resource.data.fileUrl)
+        && validFileDataUrl(request.resource.data.fileDataUrl)
+        && request.resource.data.fileStored is bool
+        && isWholeNumber(request.resource.data.pages, 1, 10000)
+        && isWholeNumber(request.resource.data.colourPages, 0, 10000)
+        && request.resource.data.colourPages <= request.resource.data.pages
+        && isWholeNumber(request.resource.data.copies, 1, 100)
+        && request.resource.data.duplex is bool
+        && request.resource.data.paper in ['A4', 'A3', 'Legal']
+        && request.resource.data.options is map
+        && request.resource.data.options.keys().hasOnly(['binding', 'lamination', 'staple'])
+        && request.resource.data.options.binding is bool
+        && request.resource.data.options.lamination is bool
+        && request.resource.data.options.staple is bool
+        && isBoundedNumber(request.resource.data.total, 0, 1000000)
+        && request.resource.data.status == 'Placed'
+        && isBoundedNumber(request.resource.data.createdAt, 1, 4102444800000);
+      // Shop Desk may only move an order one status step forward.
       allow update: if request.resource.data.diff(resource.data)
-        .affectedKeys().hasOnly(['status']);
+          .affectedKeys().hasOnly(['status'])
+        && statusRank(resource.data.status) >= 0
+        && statusRank(request.resource.data.status)
+          == statusRank(resource.data.status) + 1;
       allow delete: if false;
     }
+
     match /groups/{groupId} {
-      allow read, create: if true;
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly([
+          'code', 'name', 'members', 'createdAt'
+        ])
+        && request.resource.data.keys().hasAll(['code', 'name', 'members', 'createdAt'])
+        && request.resource.data.code.matches('[A-Z2-9]{8}')
+        && isText(request.resource.data.name, 80)
+        && request.resource.data.members is list
+        && request.resource.data.members.size() >= 1
+        && request.resource.data.members.size() <= 50
+        && request.resource.data.members[0] is map
+        && isBoundedNumber(request.resource.data.createdAt, 1, 4102444800000);
+      // Add at most one member at a time; never wipe/replace the list.
       allow update: if request.resource.data.diff(resource.data)
-        .affectedKeys().hasOnly(['members']);
+          .affectedKeys().hasOnly(['members'])
+        && request.resource.data.members is list
+        && request.resource.data.members.size() >= resource.data.members.size()
+        && request.resource.data.members.size() <= resource.data.members.size() + 1
+        && request.resource.data.members.size() <= 50;
       allow delete: if false;
     }
   }

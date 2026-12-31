@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { addItem, listItems } from '../services/store.js';
 import { formatHour, formatRupees, isShopOpenNow, shopHours } from '../utils/pricing.js';
 import { normalizeIndianMobile, PHONE_ERROR } from '../utils/validate.js';
+import { hashPin } from '../utils/security.js';
 import Loading from '../components/Loading.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { showToast } from '../components/Toast.jsx';
@@ -65,8 +66,8 @@ export default function Shops({ setView }) {
       binding: Number(form.binding), lamination: Number(form.lamination),
       staple: Number(form.staple),
     };
-    if (Object.values(rates).some((r) => !Number.isFinite(r) || r < 0)) {
-      setError('Rates cannot be negative. Please check the rate fields.');
+    if (Object.values(rates).some((r) => !Number.isFinite(r) || r < 0 || r > 10000)) {
+      setError('Rates must be between ₹0 and ₹10,000. Please check the rate fields.');
       return;
     }
     const opensAt = Number(form.opensAt);
@@ -79,10 +80,11 @@ export default function Shops({ setView }) {
     setBusy(true);
     setError('');
     try {
+      const { pinHash, pinSalt } = await hashPin(form.pin);
       await addItem('shops', {
-        name: form.name.trim(), location: form.location.trim(),
+        name: form.name.trim().slice(0, 80), location: form.location.trim().slice(0, 120),
         phone: form.phone ? normalizeIndianMobile(form.phone) : '',
-        pin: form.pin, open: true, opensAt, closesAt, rates,
+        pinHash, pinSalt, open: true, opensAt, closesAt, rates,
       });
       setForm(emptyForm);
       setMessage('Shop added. Use your PIN on the Shop Desk page to see incoming orders.');
@@ -156,12 +158,12 @@ export default function Shops({ setView }) {
       <section className="shops-add">
         <h2>Add your print shop</h2>
         <form onSubmit={addShop} className="form" noValidate>
-          <label>Shop name<input value={form.name} onChange={set('name')} required /></label>
-          <label>Location<input value={form.location} onChange={set('location')} placeholder="Near main gate" required /></label>
+          <label>Shop name<input value={form.name} onChange={set('name')} maxLength="80" autoComplete="organization" required /></label>
+          <label>Location<input value={form.location} onChange={set('location')} placeholder="Near main gate" maxLength="120" autoComplete="street-address" required /></label>
           <label>Phone
             <input
               type="tel"
-              value={form.phone} onChange={set('phone')} inputMode="tel"
+              value={form.phone} onChange={set('phone')} inputMode="tel" autoComplete="tel" maxLength="15"
               placeholder="98765 43210" aria-invalid={Boolean(phoneError)}
             />
             {phoneError && <span className="field-error">{phoneError}</span>}

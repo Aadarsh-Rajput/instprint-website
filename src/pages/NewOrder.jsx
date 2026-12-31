@@ -4,6 +4,7 @@ import {
   calculatePrice, formatHour, formatRupees, isShopOpenNow, makeOrderCode, makeOtp, shopHours,
 } from '../utils/pricing.js';
 import { normalizeIndianMobile, PHONE_ERROR } from '../utils/validate.js';
+import { sanitizeFileName, validateUploadFile } from '../utils/security.js';
 
 // Smoothly tweens the displayed total when print options change.
 function AnimatedTotal({ value }) {
@@ -147,22 +148,15 @@ export default function NewOrder({ routeParams }) {
     if (!selected) return;
     const token = ++scanToken.current;
     setError('');
-    const isPdf = selected.type === 'application/pdf' || /\.pdf$/i.test(selected.name);
-    const isImage = selected.type.startsWith('image/');
-    if (!isPdf && !isImage) {
+    const checked = validateUploadFile(selected, MAX_FILE_BYTES);
+    if (!checked.ok) {
       setFile(null);
       event.target.value = '';
       setScanNote('');
-      setError('Please choose a PDF or a photo (JPG/PNG). Other file types cannot be printed here yet.');
+      setError(checked.error);
       return;
     }
-    if (selected.size > MAX_FILE_BYTES) {
-      setFile(null);
-      event.target.value = '';
-      setScanNote('');
-      setError('That file is larger than 25 MB. Please compress it or split it, then try again.');
-      return;
-    }
+    const { isPdf, isImage } = checked;
     setFile(selected);
     if (isPdf) {
       setScanning(true);
@@ -195,10 +189,14 @@ export default function NewOrder({ routeParams }) {
       } finally {
         if (scanToken.current === token) setScanning(false);
       }
-    } else {
+    } else if (isImage) {
       setPages('1');
       setColourPages('1');
       setScanNote('Photo added as 1 colour page. Adjust below if needed.');
+    } else {
+      setPages('');
+      setColourPages('0');
+      setScanNote('Word file added. Please enter the total and colour page counts below.');
     }
   }
 
@@ -223,7 +221,7 @@ export default function NewOrder({ routeParams }) {
         code, otp, shopId: shop.id, shopName: shop.name,
         shopClosedAtOrder: shopClosed,
         shopOpensAt: shopHours(shop)?.opensAt ?? null,
-        customerName: name.trim(), phone: mobile, fileName: file.name,
+        customerName: name.trim().slice(0, 80), phone: mobile, fileName: sanitizeFileName(file.name),
         fileUrl: uploaded.fileUrl, fileDataUrl: uploaded.fileDataUrl,
         fileStored: uploaded.fileStored,
         pages: price.pages, colourPages: price.colourPages, copies: price.copies,
@@ -296,11 +294,11 @@ export default function NewOrder({ routeParams }) {
         {closedWarning && <p className="warning">{closedWarning}</p>}
 
         <label className={dragging ? 'upload-box dragging' : 'upload-box'} onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={() => setDragging(false)}>
-          <strong>{file ? 'Change file' : 'Tap to choose your PDF or photo'}</strong>
+          <strong>{file ? 'Change file' : 'Tap to choose your PDF, Word file or photo'}</strong>
           {file
-            ? <span className="upload-file-name">{file.name}</span>
-            : <span className="hint">Assignment, notes or project report · PDF, JPG or PNG · up to 25 MB</span>}
-          <input type="file" accept="application/pdf,image/*" onChange={handleFile} required />
+            ? <span className="upload-file-name">{sanitizeFileName(file.name)}</span>
+            : <span className="hint">Assignment, notes or project report · PDF, DOC, DOCX, JPG or PNG · up to 25 MB</span>}
+          <input type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/png,image/jpeg" onChange={handleFile} required />
         </label>
         {scanning ? (
           <div className="scan-visual" role="status" aria-live="polite">
@@ -375,13 +373,13 @@ export default function NewOrder({ routeParams }) {
 
         <div className="form-row">
           <label>Your name
-            <input value={name} onChange={(e) => setName(e.target.value)} required />
+            <input value={name} onChange={(e) => setName(e.target.value)} maxLength="80" autoComplete="name" required />
           </label>
           <label>Phone number
             <input
               type="tel"
               value={phone} onChange={(e) => setPhone(e.target.value)}
-              inputMode="tel" autoComplete="tel" placeholder="98765 43210"
+              inputMode="tel" autoComplete="tel" maxLength="15" placeholder="98765 43210"
               aria-invalid={Boolean(phoneError)} required
             />
             {phoneError && <span className="field-error">{phoneError}</span>}

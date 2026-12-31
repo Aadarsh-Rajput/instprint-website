@@ -4,6 +4,10 @@ import { formatRupees, makeGroupCode } from '../utils/pricing.js';
 import Loading from '../components/Loading.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { showToast } from '../components/Toast.jsx';
+import { attemptLock, clearAttempts, lockoutMessage, recordFailedAttempt } from '../utils/security.js';
+
+const GROUP_LOCK_KEY = 'instprint-group-join-attempts';
+const MAX_GROUP_MEMBERS = 50;
 
 export default function Groups() {
   const [groups, setGroups] = useState([]);
@@ -50,9 +54,9 @@ export default function Groups() {
     try {
       const group = await addItem('groups', {
         code: makeGroupCode(),
-        name: groupName.trim(),
+        name: groupName.trim().slice(0, 80),
         // The creator is the first member, so the split includes them.
-        members: [{ name: yourName.trim(), pages: 0, amount: 0, creator: true }],
+        members: [{ name: yourName.trim().slice(0, 80), pages: 0, amount: 0, creator: true }],
       });
       setActive(group);
       showToast('Group created — share the code with your group');
@@ -76,19 +80,28 @@ export default function Groups() {
       setJoinError('Enter the group code shared with you.');
       return;
     }
+    const lock = attemptLock(GROUP_LOCK_KEY);
+    if (lock.locked) {
+      setJoinError(lockoutMessage(lock.retryAfterMs));
+      return;
+    }
     setJoining(true);
     try {
       // Reload first so a group created moments ago (or on another tab) is found.
       const items = await load();
       const found = items.find((g) => String(g.code || '').toUpperCase() === wanted);
       if (found) {
+        clearAttempts(GROUP_LOCK_KEY);
         setActive(found);
         showToast('Group joined — bill split is ready');
         setJoinError('');
         setJoinCode('');
       } else {
         // Keep the currently open group visible; only show the error.
-        setJoinError('No group found with that code. Check the code and try again.');
+        const failed = recordFailedAttempt(GROUP_LOCK_KEY);
+        setJoinError(failed.locked
+          ? lockoutMessage(failed.retryAfterMs)
+          : 'No group found with that code. Check the code and try again.');
       }
     } finally {
       setJoining(false);
@@ -102,13 +115,14 @@ export default function Groups() {
     const amount = Number(memberAmount);
     if (!memberName.trim()) { setMemberError('Enter the member name.'); return; }
     if (!Number.isInteger(pages) || pages < 1) { setMemberError('Pages must be at least 1.'); return; }
-    if (!Number.isFinite(amount) || amount < 0) { setMemberError('Amount cannot be negative.'); return; }
+    if (!Number.isFinite(amount) || amount < 0 || amount > 100000) { setMemberError('Amount must be between ₹0 and ₹1,00,000.'); return; }
+    if ((active.members || []).length >= MAX_GROUP_MEMBERS) { setMemberError('This group is full (50 members).'); return; }
     setAddingMember(true);
     setMemberError('');
     try {
       const members = [
         ...(active.members || []),
-        { name: memberName.trim(), pages, amount },
+        { name: memberName.trim().slice(0, 80), pages, amount },
       ];
       await updateItem('groups', active.id, { members });
       setActive({ ...active, members });
@@ -140,8 +154,8 @@ export default function Groups() {
       <div className="grid two">
         <form onSubmit={createGroup} className="form card" noValidate>
           <h3>Create a group</h3>
-          <label>Group name<input value={groupName} onChange={(e) => setGroupName(e.target.value)} placeholder="CSE-A notes" required /></label>
-          <label>Your name<input value={yourName} onChange={(e) => setYourName(e.target.value)} required /></label>
+          <label>Group name<input value={groupName} onChange={(e) => setGroupName(e.target.value)} placeholder="CSE-A notes" maxLength="80" required /></label>
+          <label>Your name<input value={yourName} onChange={(e) => setYourName(e.target.value)} maxLength="80" autoComplete="name" required /></label>
           <button className="btn primary" disabled={creating}>
             {creating ? 'Creating…' : 'Create group'}
           </button>
@@ -149,7 +163,7 @@ export default function Groups() {
         </form>
         <form onSubmit={joinGroup} className="form card" noValidate>
           <h3>Join with a code</h3>
-          <label>Group code<input value={joinCode} onChange={(e) => setJoinCode(e.target.value)} placeholder="For example AB12CD" required /></label>
+          <label>Group code<input value={joinCode} onChange={(e) => setJoinCode(e.target.value)} placeholder="For example AB12CD34" maxLength="8" autoComplete="off" required /></label>
           <button className="btn" disabled={joining}>{joining ? 'Joining…' : 'Join group'}</button>
           {joinError && <p className="error">{joinError}</p>}
         </form>
@@ -174,7 +188,7 @@ export default function Groups() {
           )}
           <form onSubmit={addMember} className="form" noValidate>
             <div className="form-row cols-2">
-              <label className="span-2">Member name<input value={memberName} onChange={(e) => setMemberName(e.target.value)} required /></label>
+              <label className="span-2">Member name<input value={memberName} onChange={(e) => setMemberName(e.target.value)} maxLength="80" required /></label>
               <label>Pages<input type="number" min="1" step="1" value={memberPages} onChange={(e) => setMemberPages(e.target.value)} required /></label>
               <label>Amount (₹)<input type="number" min="0" step="1" value={memberAmount} onChange={(e) => setMemberAmount(e.target.value)} required /></label>
             </div>
