@@ -65,8 +65,8 @@ export default function Footer({ setView }) {
         aria-label="InstPrint"
         role="img"
       >
-        <svg aria-hidden="true" viewBox="0 0 940 175" preserveAspectRatio="xMidYMid meet">
-          <text x="0" y="140" textLength="940" lengthAdjust="spacingAndGlyphs">
+        <svg aria-hidden="true" viewBox="0 0 940 130" preserveAspectRatio="xMidYMid meet">
+          <text x="0" y="102" textLength="940" lengthAdjust="spacing">
             InstPrint<tspan className="footer-wordmark-dot-text">.</tspan>
           </text>
         </svg>

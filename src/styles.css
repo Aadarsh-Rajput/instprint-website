@@ -2144,10 +2144,11 @@ main{scroll-margin-top:88px}
   .hero-rates>span{min-height:24px}
 }
 
-/* Footer wordmark: fills the full container line edge-to-edge (the old
-   full-space look) on laptop and mobile. SVG textLength stretches
-   "InstPrint." to exactly the container width at any viewport, so it
-   never clips or overflows and the gold dot stays attached. */
+/* Footer wordmark: spaced thin letters (I n s t P r i n t .) filling
+   the full container line edge-to-edge on laptop and mobile. SVG
+   textLength with lengthAdjust="spacing" spreads only the gaps between
+   letters to exactly the container width — glyphs are never stretched,
+   so strokes stay thin and sharp, no blur. Gold dot stays in the run. */
 .footer-wordmark{
   width:min(var(--container),calc(100% - 2.5rem));
   margin-inline:auto;padding-block:20px 32px;
@@ -2155,13 +2156,12 @@ main{scroll-margin-top:88px}
 }
 .footer-wordmark svg{
   display:block;width:100%;height:auto;
-  opacity:.25;transform:translateY(.12em);
-  transition:opacity .5s ease,transform .5s ease;
+  opacity:1;transform:none;filter:none;
 }
 .footer-wordmark.revealed svg{opacity:1;transform:none}
 .footer-wordmark text{
   font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;
-  font-size:175px;font-weight:500;letter-spacing:-.02em;
+  font-size:118px;font-weight:400;letter-spacing:.16em;
   fill:#fafaf9;
 }
 .footer-divider{border-top:1px solid rgba(255,255,255,.10)}
