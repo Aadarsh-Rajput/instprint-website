@@ -1468,6 +1468,11 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
 }
 .footer-wordmark.revealed .footer-letter {
   color: #f7f3ec; opacity: 1; transform: none;
+  /* Remove the outline once filled: a semi-transparent text-stroke left
+     around huge letters reads as blur on phone screens. */
+  -webkit-text-stroke: 0 transparent;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 .footer-wordmark-dot {
   display: inline-block; flex: none; align-self: flex-end;
