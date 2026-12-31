@@ -1070,7 +1070,9 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
   .service-card:hover { box-shadow: var(--shadow); }
   .services-dots { display: none; }
   .calc-card { grid-template-columns: 1.15fr 1fr; padding: 1.8rem; gap: 2rem; }
-  .how-wrap { grid-template-columns: 1.2fr 1fr; gap: 2.6rem; }
+  .how-wrap { grid-template-columns: 1.2fr 1fr; gap: 2.6rem; align-items: center; }
+  .printer-anim { padding: 2.2rem 1.4rem 1.8rem; }
+  .printer-svg { width: min(340px, 88%); }
   .photo img { max-height: 360px; }
   .photo:hover img { transform: scale(1.04); }
   .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
