@@ -5,14 +5,18 @@ import ErrorBoundary from './components/ErrorBoundary.jsx';
 import Loading from './components/Loading.jsx';
 import ToastHost from './components/Toast.jsx';
 import Home from './pages/Home.jsx';
+import { importWithRetry } from './utils/chunkRecovery.js';
 
 // Inner pages load on demand: first paint (Home) no longer pays for the
-// order form, PDF scanner or Shop Desk code.
-const NewOrder = lazy(() => import('./pages/NewOrder.jsx'));
-const Shops = lazy(() => import('./pages/Shops.jsx'));
-const Track = lazy(() => import('./pages/Track.jsx'));
-const Groups = lazy(() => import('./pages/Groups.jsx'));
-const ShopDesk = lazy(() => import('./pages/ShopDesk.jsx'));
+// order form, PDF scanner or Shop Desk code. importWithRetry absorbs the
+// stale-chunk failure right after a deployment (cached index.html pointing
+// at deleted hashed chunks): retry, then one cache-busted reload, never a
+// loop and never the "Something went wrong" screen for a stale build.
+const NewOrder = lazy(() => importWithRetry(() => import('./pages/NewOrder.jsx'), 'order'));
+const Shops = lazy(() => importWithRetry(() => import('./pages/Shops.jsx'), 'shops'));
+const Track = lazy(() => importWithRetry(() => import('./pages/Track.jsx'), 'track'));
+const Groups = lazy(() => importWithRetry(() => import('./pages/Groups.jsx'), 'groups'));
+const ShopDesk = lazy(() => importWithRetry(() => import('./pages/ShopDesk.jsx'), 'desk'));
 
 const pages = {
   home: Home,

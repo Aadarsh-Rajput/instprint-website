@@ -5,6 +5,7 @@ import {
 } from '../utils/pricing.js';
 import { normalizeIndianMobile, PHONE_ERROR } from '../utils/validate.js';
 import { sanitizeFileName, validateUploadFile } from '../utils/security.js';
+import { importWithRetry } from '../utils/chunkRecovery.js';
 
 // Smoothly tweens the displayed total when print options change.
 function AnimatedTotal({ value }) {
@@ -163,8 +164,11 @@ export default function NewOrder({ routeParams }) {
       setScanning(true);
       setScanNote('Scanning colour pages…');
       try {
-        // PDF.js loads only when a PDF is actually chosen.
-        const { scanPdf } = await import('../utils/pdfScan.js');
+        // PDF.js loads only when a PDF is actually chosen. Retry a stale
+        // chunk, but never auto-reload: the chosen file would be lost.
+        const { scanPdf } = await importWithRetry(
+          () => import('../utils/pdfScan.js'), 'pdf-scan', { allowReload: false },
+        );
         const result = await scanPdf(selected);
         if (scanToken.current !== token) return; // a newer file replaced this one
         if (!result.pages || result.pages < 1) throw new Error('no pages');

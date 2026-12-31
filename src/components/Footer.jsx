@@ -65,11 +65,22 @@ export default function Footer({ setView }) {
         aria-label="InstPrint"
         role="img"
       >
-        <svg aria-hidden="true" viewBox="0 0 940 130" preserveAspectRatio="xMidYMid meet">
-          <text x="0" y="102" textLength="940" lengthAdjust="spacing">
-            InstPrint<tspan className="footer-wordmark-dot-text">.</tspan>
-          </text>
-        </svg>
+        <span className="footer-wordmark-row" aria-hidden="true">
+          {'InstPrint'.split('').map((letter, i) => (
+            <span
+              key={i}
+              className="footer-letter"
+              style={{ transitionDelay: `${i * 55}ms` }}
+            >
+              {letter}
+            </span>
+          ))}
+          <span
+            className="footer-wordmark-dot"
+            style={{ transitionDelay: `${9 * 55}ms` }}
+          />
+        </span>
+        <span className="footer-wordmark-rule" aria-hidden="true" />
       </div>
     </footer>
   );

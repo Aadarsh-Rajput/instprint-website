@@ -4,6 +4,8 @@
 // download it. If the variables are missing, `isFirebaseConfigured` is
 // false and the app runs in local mode (browser localStorage) instead of
 // pretending to have a backend.
+import { importWithRetry } from '../utils/chunkRecovery.js';
+
 const config = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -23,13 +25,21 @@ let firebasePromise = null;
 export function loadFirebase() {
   if (!firebasePromise) {
     firebasePromise = (async () => {
+      // Retry stale-chunk failures, but never auto-reload here: this can
+      // run mid-order and a reload would lose the filled form.
+      const opts = { allowReload: false };
       const [{ initializeApp }, firestore] = await Promise.all([
-        import('firebase/app'),
-        import('firebase/firestore'),
+        importWithRetry(() => import('firebase/app'), 'firebase-app', opts),
+        importWithRetry(() => import('firebase/firestore'), 'firebase-firestore', opts),
       ]);
       const app = initializeApp(config);
       return { db: firestore.getFirestore(app), firestore };
-    })();
+    })().catch((error) => {
+      // Do not cache a rejection forever: the next attempt (e.g. after
+      // the deployment finishes propagating) should try loading again.
+      firebasePromise = null;
+      throw error;
+    });
   }
   return firebasePromise;
 }

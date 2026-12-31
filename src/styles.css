@@ -2144,34 +2144,70 @@ main{scroll-margin-top:88px}
   .hero-rates>span{min-height:24px}
 }
 
-/* Footer wordmark: spaced thin letters (I n s t P r i n t .) filling
-   the full container line edge-to-edge on laptop and mobile. SVG
-   textLength with lengthAdjust="spacing" spreads only the gaps between
-   letters to exactly the container width — glyphs are never stretched,
-   so strokes stay thin and sharp, no blur. Gold dot stays in the run. */
+/* Footer wordmark: exact old version — per-letter spans spread with
+   flex space-between across the full line, small height, gold outline
+   letters that fill warm white in a 55ms stagger on reveal, round
+   gold dot, 4px gold rule under. */
 .footer-wordmark{
   width:min(var(--container),calc(100% - 2.5rem));
   margin-inline:auto;padding-block:20px 32px;
-  overflow:visible;text-align:center;
-}
-.footer-wordmark svg{
-  display:block;width:100%;height:auto;
-  opacity:1;transform:none;filter:none;
-}
-.footer-wordmark.revealed svg{opacity:1;transform:none}
-.footer-wordmark text{
+  overflow:visible;text-align:left;white-space:nowrap;
   font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;
-  font-size:118px;font-weight:400;letter-spacing:.16em;
-  fill:#fafaf9;
+  font-size:clamp(3.1rem,13.5vw,7.2rem);font-weight:800;
+  line-height:.98;letter-spacing:-.02em;color:#fafaf9;
+}
+.footer-wordmark-row{
+  display:flex;align-items:baseline;justify-content:space-between;
+  width:100%;
+}
+.footer-wordmark .footer-letter{
+  display:inline-block;color:transparent;
+  -webkit-text-stroke:1.5px var(--accent-light);
+  opacity:1;transform:translateY(.12em);
+  transition:color .5s ease,transform .5s ease;
+}
+.footer-wordmark.revealed .footer-letter{
+  color:#fafaf9;transform:none;
+}
+.footer-wordmark .footer-wordmark-dot{
+  width:.14em;height:.14em;flex:none;border-radius:50%;
+  background:var(--accent-light);margin-left:0;
+  opacity:0;transform:translateY(.12em);
+  transition:opacity .5s ease,transform .5s ease;
+}
+.footer-wordmark.revealed .footer-wordmark-dot{opacity:1;transform:none}
+.footer-wordmark-rule{
+  display:block;width:100%;height:4px;margin-top:.14em;
+  background:var(--accent-light);
 }
 .footer-divider{border-top:1px solid rgba(255,255,255,.10)}
-.footer-wordmark-dot-text{fill:var(--accent-light)}
 @media(max-width:719px){
   .footer-wordmark{
     width:calc(100% - 2rem);
-    padding-block:16px 8px;
+    padding-block:16px 20px;
   }
+  .footer-wordmark-row{justify-content:space-between}
 }
 @media(prefers-reduced-motion:reduce){
-  .footer-wordmark svg{transition:none;transform:none;opacity:1}
+  .footer-wordmark .footer-letter,
+  .footer-wordmark .footer-wordmark-dot{
+    transition:none;transform:none;color:#fafaf9;opacity:1;
+  }
+}
+@media(forced-colors:active){
+  .footer-wordmark .footer-letter{color:CanvasText;-webkit-text-stroke:0}
+  .footer-wordmark-rule{background:CanvasText}
+}
+
+/* Mobile width audit (360/390/430): keep every row inside the viewport.
+   Stationery price line ("from ₹175 · 7 options") wraps under the name
+   instead of painting over the Add button; the glass sheet footer stays
+   on one row at 360px; order-step pills shrink evenly. */
+@media(max-width:719px){
+  .shop-from{white-space:normal}
+  .sheet-foot{flex-wrap:nowrap}
+  .sheet-add{flex:1 1 auto;min-width:0}
+  .sheet-qty button{width:44px}
+  .order-steps li{min-width:0}
+  .otp-input{flex:1 1 160px;width:auto;min-width:0}
 }
