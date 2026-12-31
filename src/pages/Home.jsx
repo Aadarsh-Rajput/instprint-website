@@ -251,7 +251,7 @@ export default function Home({ setView }) {
       <section className="section">
         <div className="section-head reveal">
           <h2>What do you want to print?</h2>
-          <button className="text-link" onClick={() => setView('shops')}>All shops &amp; rates</button>
+          <button className="text-link" onClick={() => setView('shops')}>All shops &amp; rates <span aria-hidden="true">→</span></button>
         </div>
         <div className="services-grid">
           {services.map((s) => (

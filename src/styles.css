@@ -873,3 +873,11 @@ body { padding-bottom: 96px; }
     100% { opacity: 1; transform: none; }
   }
 }
+
+/* Services header link alignment */
+.section-head{align-items:center}
+.section-head .text-link{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border:1px solid rgba(161,98,7,.35);border-radius:999px;background:rgba(255,255,255,.72);backdrop-filter:blur(10px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 14px rgba(28,25,23,.06);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease}
+.section-head .text-link::before{display:none}
+.section-head .text-link span{transition:transform .18s ease}
+@media(hover:hover) and (pointer:fine){.section-head .text-link:hover{transform:translateY(-1px);border-color:rgba(161,98,7,.65);background:rgba(255,255,255,.92);box-shadow:inset 0 1px 0 #fff,0 8px 20px rgba(161,98,7,.14)}.section-head .text-link:hover span{transform:translateX(3px)}}
+@media(max-width:640px){.section-head{align-items:flex-start}.section-head .text-link{padding:8px 13px;font-size:.875rem}}
