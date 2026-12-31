@@ -2263,3 +2263,60 @@ main{scroll-margin-top:88px}
   .faq-intro p{display:none}
   .faq-intro{margin-bottom:12px}
 }
+
+/* Mobile footer redesign: compact, crisp wordmark, visible reveal.
+   Laptop footer/wordmark unchanged. Letters are solid warm white on
+   phone (no blurry text-stroke), smaller height, spaced full line,
+   rising in with the existing 55ms stagger when scrolled into view.
+   Hidden-word rules restated with higher specificity so circled
+   text (options count, feature descriptions, rates note, stationery
+   subline) stays hidden on phone regardless of earlier blocks. */
+@media(max-width:719px){
+  .footer-top{row-gap:10px;padding-block:18px 12px}
+  .footer-heading{margin-bottom:2px}
+  .footer-links{grid-auto-rows:40px}
+  .footer-links button{height:40px;min-height:40px;padding-block:2px}
+  .footer-brand{padding-top:10px;gap:8px}
+  .footer-logo{min-height:40px}
+  .footer-actions{gap:8px}
+  .footer-actions .footer-print-link,
+  .footer-actions .footer-share{min-height:44px}
+  .site-footer .footer-wordmark{
+    padding-block:10px 12px;
+    font-size:clamp(2.1rem,11.5vw,3rem);
+  }
+  .site-footer .footer-wordmark .footer-letter{
+    color:#fafaf9;-webkit-text-stroke:0;
+    opacity:0;transform:translateY(14px);
+    transition:opacity .45s ease,transform .45s ease;
+  }
+  .site-footer .footer-wordmark.revealed .footer-letter{
+    opacity:1;transform:none;
+  }
+  .site-footer .footer-wordmark .footer-wordmark-dot{
+    opacity:0;transform:translateY(14px);
+    transition:opacity .45s ease,transform .45s ease;
+  }
+  .site-footer .footer-wordmark.revealed .footer-wordmark-dot{
+    opacity:1;transform:none;
+  }
+  .site-footer .footer-wordmark>.footer-wordmark-rule{
+    height:3px;margin-top:.1em;
+  }
+  /* Circled words stay hidden on phone (verified selectors) */
+  .home .shop-card .shop-options,
+  .home .feature-grid .feature-item p,
+  .home .calc-col-price .calc-rates-note,
+  .home .stationery-section-sub,
+  .home .section-sub.mobile-sub,
+  .home .service-card .service-note,
+  .home .step-row p,
+  .home .band-inner .lead,
+  .home .faq-intro p{display:none}
+}
+@media(max-width:719px) and (prefers-reduced-motion:reduce){
+  .site-footer .footer-wordmark .footer-letter,
+  .site-footer .footer-wordmark .footer-wordmark-dot{
+    opacity:1;transform:none;transition:none;
+  }
+}
