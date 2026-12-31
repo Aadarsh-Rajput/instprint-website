@@ -149,8 +149,17 @@ const FINISHES = [
 const PRESETS = [
   ['Assignment', { pages: 12, colour: 0, sides: 'single', finish: 'staple' }],
   ['Report', { pages: 40, colour: 3, sides: 'duplex', finish: 'spiral' }],
-  ['Notes', { pages: 60, colour: 0, sides: 'duplex', finish: 'none' }],
 ];
+
+const STATIONERY = [
+  { id: 'pen', name: 'Pen', price: 10, icon: <><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></> },
+  { id: 'pencil', name: 'Pencil', price: 5, icon: <><path d="m14.5 5.5 4 4L8 20H4v-4Z" /><path d="m12.5 7.5 4 4" /></> },
+  { id: 'notebook', name: 'Notebook', price: 60, icon: <><path d="M6 3h13v18H6z" /><path d="M6 7H4M6 12H4M6 17H4M10 8h5" /></> },
+  { id: 'folder', name: 'File folder', price: 25, icon: <><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></> },
+  { id: 'scale', name: 'Scale', price: 20, icon: <><rect x="2.5" y="9" width="19" height="6" rx="1" /><path d="M7 9v3M11 9v3M15 9v3M19 9v3" /></> },
+  { id: 'highlighter', name: 'Highlighter', price: 25, icon: <><path d="m9 11 6-7 4 4-6 7H9Z" /><path d="M9 11l-4 4v4h4l4-4M5 21h14" /></> },
+];
+const NO_STATIONERY = Object.fromEntries(STATIONERY.map(({ id }) => [id, 0]));
 
 function Segmented({ label, hint, value, options, onChange }) {
   return (
@@ -175,6 +184,7 @@ function PriceCalculator({ setView }) {
   const [size, setSize] = useState('A4');
   const [finish, setFinish] = useState('spiral');
   const [punching, setPunching] = useState(false);
+  const [stationery, setStationery] = useState(NO_STATIONERY);
   const duplex = sides === 'duplex';
   const sizeMult = size === 'A3' ? 2 : 1;
   const bwRate = (duplex ? 1.5 : RATES.bw) * sizeMult;
@@ -185,16 +195,20 @@ function PriceCalculator({ setView }) {
   const punchOn = punching && finish !== 'spiral';
   const punchPrice = 0; // hole punching is free
   const perCopy = bwPages * bwRate + colour * colourRate + finishPrice + punchPrice;
-  const total = perCopy * copies;
+  const printTotal = perCopy * copies;
+  const stationeryItems = STATIONERY.filter(({ id }) => stationery[id] > 0);
+  const stationeryTotal = stationeryItems.reduce((sum, { id, price }) => sum + stationery[id] * price, 0);
+  const total = printTotal + stationeryTotal;
   const allColourTotal = (pages * colourRate + finishPrice + punchPrice) * copies;
-  const savings = allColourTotal - total;
+  const savings = allColourTotal - printTotal;
+  const setQty = (id, qty) => setStationery((q) => ({ ...q, [id]: Math.min(10, Math.max(0, qty)) }));
   const sheets = copies * Math.ceil(pages / (duplex ? 2 : 1));
   const sheetsSaved = copies * pages - sheets;
   const activePreset = PRESETS.find(([, p]) => p.pages === pages && p.colour === colour
-    && p.sides === sides && p.finish === finish && size === 'A4' && copies === 1 && !punching)?.[0];
+    && p.sides === sides && p.finish === finish && size === 'A4' && copies === 1 && !punching && stationeryTotal === 0)?.[0];
   const applyPreset = (p) => {
     setPages(p.pages); setColour(p.colour); setSides(p.sides);
-    setFinish(p.finish); setSize('A4'); setCopies(1); setPunching(false);
+    setFinish(p.finish); setSize('A4'); setCopies(1); setPunching(false); setStationery(NO_STATIONERY);
   };
   return (
     <div className="calc-card reveal">
@@ -209,12 +223,14 @@ function PriceCalculator({ setView }) {
         <Stepper label="Total pages" value={pages} min={1} onChange={(n) => { setPages(n); if (colour > n) setColour(n); }} />
         <Stepper label="Colour pages" value={colour} max={pages} onChange={setColour} />
         <Stepper label="Copies" value={copies} min={1} max={20} onChange={setCopies} />
+        <div className="calc-pair">
         <Segmented label="Sides" hint={duplex ? `B/W ${fmtMoney(bwRate)}/side` : undefined}
           value={sides} onChange={setSides}
           options={[['single', 'Single side'], ['duplex', 'Back-to-back']]} />
         <Segmented label="Paper size" hint={size === 'A3' ? 'print rates double' : undefined}
           value={size} onChange={setSize}
           options={[['A4', 'A4'], ['A3', 'A3']]} />
+        </div>
         <Segmented label="Finish" hint="per copy"
           value={finish} onChange={(v) => { setFinish(v); if (v === 'spiral') setPunching(false); }}
           options={FINISHES.map(([v, text, price]) => [v, price ? `${text} ${fmtMoney(price)}` : text])} />
@@ -235,7 +251,32 @@ function PriceCalculator({ setView }) {
             <span>{sheets} sheet{sheets === 1 ? '' : 's'} used{duplex && sheetsSaved > 0 ? ` · saves ${sheetsSaved} sheet${sheetsSaved === 1 ? '' : 's'} vs single side` : ''}</span>
             <span>{duplex ? 'Back-to-back' : 'Single side'}</span>
           </li>
+          {stationeryItems.map(({ id, name, price }) => (
+            <li key={id}><span>{name} × {stationery[id]}</span><span>{fmtMoney(stationery[id] * price)}</span></li>
+          ))}
         </ul>
+        <div className="stationery">
+          <div className="stationery-head">
+            <span className="stepper-label">Add stationery</span>
+            <small>{stationeryTotal > 0 ? fmtMoney(stationeryTotal) : 'pens, files & more'}</small>
+          </div>
+          <div className="stationery-grid">
+            {STATIONERY.map(({ id, name, price, icon }) => (
+              <div key={id} className={stationery[id] > 0 ? 'stationery-card selected' : 'stationery-card'}>
+                <span className="stationery-icon"><svg {...iconProps}>{icon}</svg></span>
+                <span className="stationery-name">{name}</span>
+                <span className="stationery-price">{fmtMoney(price)}</span>
+                <div className="qty-stepper">
+                  <button type="button" aria-label={`Decrease ${name} quantity`} disabled={stationery[id] <= 0}
+                    onClick={() => setQty(id, stationery[id] - 1)}>−</button>
+                  <span className="stepper-value" key={stationery[id]} aria-label={`${name} quantity ${stationery[id]}`}>{stationery[id]}</span>
+                  <button type="button" aria-label={`Increase ${name} quantity`} disabled={stationery[id] >= 10}
+                    onClick={() => setQty(id, stationery[id] + 1)}>+</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
         <p className="calc-total"><span>Total</span><strong><AnimatedAmount value={total} /></strong></p>
         {savings > 0 && (
           <p className="calc-savings">
