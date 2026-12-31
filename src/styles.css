@@ -1720,3 +1720,57 @@ body.modal-open .back-to-top{opacity:0!important;pointer-events:none!important}
   .track-form .track-btn { margin-top: 0; transform: none; }
   .track-form .hint { position: static; transform: none; }
 }
+
+/* ===== Calculator hierarchy + Track gap: ALL widths =====
+   Big things big (TOTAL), small things small (savings), rates readable.
+   No margin-top:auto void: price rows spread evenly to fill the equal-
+   height desktop column instead of one huge empty gap. Logo untouched. */
+.calc-col-price .calc-lines li {
+  padding-block: 8px; font-size: .95rem; line-height: 1.4;
+  align-items: baseline;
+}
+.calc-col-price .calc-lines li.calc-subtotal { font-size: 1.05rem; }
+.calc-col-price .calc-savings {
+  margin: 12px 0 0; font-size: .85rem !important;
+  line-height: 1.5; color: rgba(250,250,249,.72);
+}
+.calc-price-foot { margin-top: 18px; padding-top: 0; }
+.calc-col-price .calc-total {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 16px; padding-top: 16px; margin: 0 0 14px; line-height: 1;
+}
+.calc-col-price .calc-total span {
+  font-size: 1.25rem; font-weight: 800; letter-spacing: .08em;
+  text-transform: uppercase; color: #fff;
+}
+.calc-col-price .calc-total strong {
+  font-size: clamp(2.25rem, 4vw, 2.75rem); font-weight: 800;
+  letter-spacing: -0.02em; line-height: 1; color: #fff;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.calc-rates-note {
+  margin-top: 12px; font-size: .875rem; line-height: 1.55;
+  color: rgba(250,250,249,.8);
+}
+@media (min-width: 720px) {
+  /* Equal-height columns, compact setup, price rows fill evenly */
+  .calc-card { align-items: stretch; }
+  .calc-col-price { height: 100%; }
+  .calc-col-price .calc-lines {
+    flex: 1 0 auto; display: flex; flex-direction: column;
+    justify-content: space-evenly;
+  }
+  .calc-col-setup .stepper-row { min-height: 46px; }
+  .calc-col-setup .calc-field { padding-block: 9px; }
+  .calc-col-setup .seg-btn { min-height: 42px; }
+}
+/* Track: clear help gap at every width */
+.track-form { gap: 18px; margin-bottom: 0; }
+.track-form label { gap: 8px; }
+.track-form .hint {
+  display: block; position: static; transform: none;
+  font-size: .9rem; font-weight: 500; line-height: 1.5; margin-top: 2px;
+}
+.track-form .track-btn { margin-top: 6px; min-height: 52px; transform: none; }
+.track-form .error { margin: 0; line-height: 1.5; }
+.track-form + .muted, .track-form + .card { margin-top: 16px; }
