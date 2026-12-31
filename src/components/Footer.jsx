@@ -55,6 +55,7 @@ export default function Footer({ setView }) {
             <button className="footer-print-link" onClick={() => setView('order')}>Print now <span aria-hidden="true">→</span></button>
             <ShareButton className="btn outline-dark footer-share" />
           </div>
+          <p className="footer-tagline">From PDF to paper. Fast.</p>
         </div>
 
       </div>
