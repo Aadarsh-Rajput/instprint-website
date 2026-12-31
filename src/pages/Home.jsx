@@ -154,7 +154,7 @@ const PRESETS = [
 // Stationery variants: Indian campus brands/types. Cart keys are
 // "itemId:variantId" so multiple variants of one item stay distinct lines.
 const STATIONERY = [
-  { id: 'pen', cat: 'Writing', name: 'Pen',
+  { id: 'pen', name: 'Pen',
     icon: <><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></>,
     variants: [
       { id: 'cello-butterflow-blue', label: 'Cello Butterflow', sub: 'Ball pen · Blue', price: 10 },
@@ -163,7 +163,7 @@ const STATIONERY = [
       { id: 'cello-gel-blue', label: 'Cello Gel', sub: 'Gel pen · Blue', price: 20 },
       { id: 'classmate-gel-black', label: 'Classmate Gel', sub: 'Gel pen · Black', price: 20 },
     ] },
-  { id: 'pencil', cat: 'Writing', name: 'Pencil',
+  { id: 'pencil', name: 'Pencil',
     icon: <><path d="m14.5 5.5 4 4L8 20H4v-4Z" /><path d="m12.5 7.5 4 4" /></>,
     variants: [
       { id: 'nataraj', label: 'Nataraj', sub: 'HB pencil', price: 5 },
@@ -171,7 +171,7 @@ const STATIONERY = [
       { id: 'classmate', label: 'Classmate', sub: 'HB pencil', price: 8 },
       { id: 'faber-castell', label: 'Faber-Castell', sub: 'HB pencil', price: 10 },
     ] },
-  { id: 'notebook', cat: 'Paper', name: 'Notebook',
+  { id: 'notebook', name: 'Notebook',
     icon: <><path d="M6 3h13v18H6z" /><path d="M6 7H4M6 12H4M6 17H4M10 8h5" /></>,
     variants: [
       { id: 'classmate-40', label: 'Classmate · 40 pages', sub: 'Single line', price: 35 },
@@ -180,7 +180,7 @@ const STATIONERY = [
       { id: 'camlin-100', label: 'Camlin · 100 pages', sub: 'Single line', price: 55 },
       { id: 'classmate-200', label: 'Classmate · 200 pages', sub: 'Single line', price: 110 },
     ] },
-  { id: 'file', cat: 'Files', name: 'File',
+  { id: 'file', name: 'File',
     icon: <><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></>,
     variants: [
       { id: 'transparent-button', label: 'Transparent button file', sub: 'No punching needed', price: 25 },
@@ -188,14 +188,14 @@ const STATIONERY = [
       { id: 'ring', label: 'Ring file', sub: 'Needs punching — free', price: 60, punch: true },
       { id: 'lever-arch', label: 'Lever arch file', sub: 'Needs punching — free', price: 90, punch: true },
     ] },
-  { id: 'scale', cat: 'Desk', name: 'Scale',
+  { id: 'scale', name: 'Scale',
     icon: <><rect x="2.5" y="9" width="19" height="6" rx="1" /><path d="M7 9v3M11 9v3M15 9v3M19 9v3" /></>,
     variants: [
       { id: 'camlin-30', label: 'Camlin 30 cm', sub: 'Plastic scale', price: 20 },
       { id: 'classmate-30', label: 'Classmate 30 cm', sub: 'Plastic scale', price: 25 },
       { id: 'steel-30', label: 'Steel scale 30 cm', sub: 'Metal scale', price: 40 },
     ] },
-  { id: 'highlighter', cat: 'Writing', name: 'Highlighter',
+  { id: 'highlighter', name: 'Highlighter',
     icon: <><path d="m9 11 6-7 4 4-6 7H9Z" /><path d="M9 11l-4 4v4h4l4-4M5 21h14" /></>,
     variants: [
       { id: 'camlin-yellow', label: 'Camlin · Yellow', price: 25, dot: '#facc15' },
@@ -204,7 +204,7 @@ const STATIONERY = [
       { id: 'camlin-blue', label: 'Camlin · Blue', price: 25, dot: '#38bdf8' },
       { id: 'faber-yellow', label: 'Faber-Castell · Yellow', price: 35, dot: '#facc15' },
     ] },
-  { id: 'sticky', cat: 'Paper', name: 'Sticky notes',
+  { id: 'sticky', name: 'Sticky notes',
     icon: <><path d="M5 3h14v11l-5 5H5z" /><path d="M19 14h-5v5" /></>,
     variants: [
       { id: 'small-yellow', label: 'Small 3×3 · Yellow', sub: '100 sheets', price: 30, dot: '#fde047' },
@@ -212,50 +212,13 @@ const STATIONERY = [
       { id: 'big-yellow', label: 'Big 3×5 · Yellow', sub: '100 sheets', price: 50, dot: '#fde047' },
       { id: 'big-pink', label: 'Big 3×5 · Pink', sub: '100 sheets', price: 50, dot: '#f9a8d4' },
     ] },
-  { id: 'eraser', cat: 'Desk', name: 'Eraser',
+  { id: 'eraser', name: 'Eraser',
     icon: <><path d="m7 21-4.3-4.3a2.4 2.4 0 0 1 0-3.4l9.6-9.6a2.4 2.4 0 0 1 3.4 0l5.6 5.6a2.4 2.4 0 0 1 0 3.4L13 21" /><path d="M22 21H7" /><path d="m5 11 9 9" /></>,
     variants: [
       { id: 'nataraj', label: 'Nataraj', sub: 'Dust-free eraser', price: 5 },
       { id: 'apsara', label: 'Apsara', sub: 'Dust-free eraser', price: 6 },
     ] },
-  { id: 'sharpener', cat: 'Desk', name: 'Sharpener',
-    icon: <><path d="M4 4h16v16H4z" /><circle cx="12" cy="12" r="3.5" /><path d="M12 4v4.5M12 15.5V20" /></>,
-    variants: [
-      { id: 'nataraj', label: 'Nataraj', sub: 'Single hole', price: 8 },
-      { id: 'apsara', label: 'Apsara', sub: 'Long-point', price: 10 },
-    ] },
-  { id: 'geometry', cat: 'Desk', name: 'Geometry box',
-    icon: <><path d="M12 3 21 20H3Z" /><path d="M12 10l4.5 7h-9Z" /></>,
-    variants: [
-      { id: 'camlin', label: 'Camlin', sub: 'Full set · compass, divider, scales', price: 120 },
-      { id: 'classmate', label: 'Classmate', sub: 'Full set · compass, divider, scales', price: 150 },
-    ] },
-  { id: 'a4-sheets', cat: 'Paper', name: 'A4 sheets',
-    icon: <><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4M10 12h5M10 16h5" /></>,
-    variants: [
-      { id: 'pack-50', label: 'Pack of 50', sub: 'Plain A4 sheets', price: 120 },
-      { id: 'pack-100', label: 'Pack of 100', sub: 'Plain A4 sheets', price: 220 },
-    ] },
-  { id: 'chart', cat: 'Paper', name: 'Chart paper',
-    icon: <><rect x="3" y="4" width="18" height="16" rx="1" /><path d="M7 16v-5M12 16V8M17 16v-8" /></>,
-    variants: [
-      { id: 'white', label: 'White chart', sub: 'Full size sheet', price: 20 },
-      { id: 'coloured', label: 'Coloured chart', sub: 'Full size sheet · assorted', price: 25 },
-    ] },
-  { id: 'glue', cat: 'Desk', name: 'Glue stick',
-    icon: <><path d="M9 3h6v4H9zM8 7h8v14H8z" /><path d="M8 12h8" /></>,
-    variants: [
-      { id: 'fevicol-small', label: 'Fevicol · Small', sub: 'Glue stick', price: 15 },
-      { id: 'fevicol-big', label: 'Fevicol · Big', sub: 'Glue stick', price: 25 },
-    ] },
-  { id: 'correction', cat: 'Writing', name: 'Correction pen',
-    icon: <><path d="M5 19 15.5 8.5a2.1 2.1 0 0 1 3 3L8 22H5z" /><path d="m13.5 10.5 3 3" /></>,
-    variants: [
-      { id: 'camlin', label: 'Camlin', sub: 'Correction pen', price: 35 },
-      { id: 'flair', label: 'Flair', sub: 'Correction pen', price: 40 },
-    ] },
 ];
-const STATIONERY_CATS = ['All', 'Writing', 'Paper', 'Files', 'Desk'];
 
 function Segmented({ label, hint, value, options, onChange }) {
   return (
@@ -281,8 +244,6 @@ function PriceCalculator({ setView }) {
   const [finish, setFinish] = useState('spiral');
   const [punching, setPunching] = useState(false);
   const [cart, setCart] = useState({}); // { 'itemId:variantId': qty }
-  const [query, setQuery] = useState('');
-  const [cat, setCat] = useState('All');
   // Stationery picker modal: item being chosen, its variant + qty draft.
   const [modalItem, setModalItem] = useState(null);
   const [modalVariant, setModalVariant] = useState(null);
@@ -360,13 +321,6 @@ function PriceCalculator({ setView }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modalItem]);
-  const visibleItems = STATIONERY.filter((item) => {
-    if (cat !== 'All' && item.cat !== cat) return false;
-    const q = query.trim().toLowerCase();
-    if (!q) return true;
-    return item.name.toLowerCase().includes(q)
-      || item.variants.some((v) => v.label.toLowerCase().includes(q));
-  });
   const sheets = copies * Math.ceil(pages / (duplex ? 2 : 1));
   const sheetsSaved = copies * pages - sheets;
   const activePreset = PRESETS.find(([, p]) => p.pages === pages && p.colour === colour
@@ -463,58 +417,35 @@ function PriceCalculator({ setView }) {
 
       <section className="stationery-section" aria-label="Stationery">
         <div className="stationery-section-head">
-          <div>
-            <h2>Stationery, ready with your print</h2>
-            <p className="stationery-section-sub">Indian brands at usual campus rates. Add what you need — it joins your total above.</p>
-          </div>
-          <label className="stationery-search">
-            <span className="visually-hidden">Search stationery</span>
-            <input type="search" value={query} placeholder="Search pen, notebook, Cello…"
-              onChange={(e) => setQuery(e.target.value)} />
-          </label>
+          <h2>Add stationery</h2>
+          <p className="stationery-section-sub">Indian brands · joins your print total</p>
         </div>
-        <div className="stationery-cats" role="group" aria-label="Stationery categories">
-          {STATIONERY_CATS.map((c) => (
-            <button key={c} type="button" aria-pressed={cat === c}
-              className={cat === c ? 'stationery-cat selected' : 'stationery-cat'}
-              onClick={() => setCat(c)}>{c}</button>
-          ))}
-        </div>
-        {visibleItems.length === 0 ? (
-          <p className="stationery-empty">
-            Nothing matches “{query}”{cat !== 'All' ? ` in ${cat}` : ''}.{' '}
-            <button type="button" className="text-link" onClick={() => { setQuery(''); setCat('All'); }}>
-              Show everything
-            </button>
-          </p>
-        ) : (
-          <div className="shop-grid">
-            {visibleItems.map((item) => {
-              const qty = itemQty(item.id);
-              const from = Math.min(...item.variants.map((v) => v.price));
-              return (
-                <article key={item.id}
-                  className={`shop-card${qty > 0 ? ' selected' : ''}`}
-                  onClick={(e) => openModal(item, e)}>
-                  {qty > 0 && <span className="shop-badge" aria-hidden="true">{qty}</span>}
-                  <span className="shop-icon"><svg {...iconProps}>{item.icon}</svg></span>
+        <div className="shop-grid">
+          {STATIONERY.map((item) => {
+            const qty = itemQty(item.id);
+            const from = Math.min(...item.variants.map((v) => v.price));
+            return (
+              <article key={item.id}
+                className={`shop-card${qty > 0 ? ' selected' : ''}`}
+                onClick={(e) => openModal(item, e)}>
+                {qty > 0 && <span className="shop-badge" aria-hidden="true">{qty}</span>}
+                <span className="shop-icon"><svg {...iconProps}>{item.icon}</svg></span>
+                <span className="shop-meta">
                   <h3 className="shop-name">{item.name}</h3>
                   <p className="shop-from">from {fmtMoney(from)}</p>
-                  <button type="button" className="shop-add"
-                    aria-label={`Add ${item.name}, from ${fmtMoney(from)}${qty ? `, ${qty} added` : ''}`}
-                    onClick={(e) => { e.stopPropagation(); openModal(item, e); }}>
-                    {qty > 0 ? 'Edit' : 'Add'}
-                  </button>
-                </article>
-              );
-            })}
-          </div>
-        )}
+                </span>
+                <button type="button" className="shop-add"
+                  aria-label={`Add ${item.name}, from ${fmtMoney(from)}${qty ? `, ${qty} added` : ''}`}
+                  onClick={(e) => { e.stopPropagation(); openModal(item, e); }}>
+                  {qty > 0 ? 'Edit' : 'Add'}
+                </button>
+              </article>
+            );
+          })}
+        </div>
 
         <div className="cart-strip" aria-label="Stationery added">
-          {cartLines.length === 0 ? (
-            <p className="cart-empty">No stationery added yet — print total is <strong>{fmtMoney(printTotal)}</strong>.</p>
-          ) : (
+          {cartLines.length > 0 && (
             <ul className="cart-lines">
               {cartLines.map(({ item, variant, qty }) => (
                 <li key={`${item.id}:${variant.id}`} className="cart-line">
