@@ -2321,3 +2321,18 @@ main{scroll-margin-top:88px}
   }
 }
 
+
+/* Mobile footer: no logo/brand block — Print now + Share move up
+   directly below the links, black box shorter. Laptop unchanged. */
+@media(max-width:719px){
+  .footer-top{row-gap:8px;padding-block:14px 8px}
+  .footer-heading{margin-bottom:0}
+  .footer-links{grid-auto-rows:36px}
+  .footer-links button{height:36px;min-height:36px;padding-block:0}
+  .footer-brand{border-top:0;padding-top:2px;gap:0}
+  .footer-brand .footer-logo{display:none}
+  .footer-actions{gap:8px}
+  .footer-actions .footer-print-link,
+  .footer-actions .footer-share{min-height:42px}
+  .site-footer .footer-wordmark{padding-block:8px 10px}
+}
