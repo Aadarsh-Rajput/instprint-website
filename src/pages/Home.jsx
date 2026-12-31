@@ -627,6 +627,7 @@ export default function Home({ setView }) {
               <span>Binding <strong>₹40</strong></span>
               <span>Staple &amp; punching <strong>Free</strong></span>
               <span>Stationery from <strong>₹5</strong></span>
+              <span className="hero-rate-extra">Lamination <strong>₹30</strong></span>
             </p>
             <p className="hero-note hero-anim" style={{ animationDelay: '240ms' }}>
               <svg {...iconProps} strokeWidth="2.4" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11" /></svg>
