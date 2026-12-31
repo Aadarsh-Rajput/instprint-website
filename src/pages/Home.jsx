@@ -100,10 +100,13 @@ function useHomeMotion() {
 
 function AnimatedAmount({ value }) {
   const [shown, setShown] = useState(value);
+  const [pop, setPop] = useState(false);
   const prev = useRef(value);
   useEffect(() => {
     const from = prev.current; const to = value; prev.current = value;
     if (from === to || prefersReducedMotion()) { setShown(to); return undefined; }
+    setPop(true);
+    const popTimer = setTimeout(() => setPop(false), 400);
     let raf; const start = performance.now();
     const tick = (t) => {
       const k = Math.min(1, (t - start) / 360);
@@ -111,9 +114,9 @@ function AnimatedAmount({ value }) {
       if (k < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => { cancelAnimationFrame(raf); clearTimeout(popTimer); };
   }, [value]);
-  return <span>{formatRupees(shown)}</span>;
+  return <span className={pop ? 'amount-pop' : undefined}>{formatRupees(shown)}</span>;
 }
 
 function Stepper({ label, value, onChange, min = 0, max = 500 }) {
@@ -124,7 +127,7 @@ function Stepper({ label, value, onChange, min = 0, max = 500 }) {
       <div className="stepper">
         <button type="button" aria-label={`Decrease ${label}`} disabled={value <= min}
           onClick={() => onChange(clamp(value - 1))}>−</button>
-        <span className="stepper-value">{value}</span>
+        <span className="stepper-value" key={value}>{value}</span>
         <button type="button" aria-label={`Increase ${label}`} disabled={value >= max}
           onClick={() => onChange(clamp(value + 1))}>+</button>
       </div>
@@ -152,7 +155,7 @@ function PriceCalculator({ setView }) {
         <Stepper label="Total pages" value={pages} min={1} onChange={(n) => { setPages(n); if (colour > n) setColour(n); }} />
         <Stepper label="Colour pages" value={colour} max={pages} onChange={setColour} />
         <Stepper label="Copies" value={copies} min={1} max={20} onChange={setCopies} />
-        <div className="stepper-row">
+        <div className={binding ? 'stepper-row binding-row on' : 'stepper-row binding-row'}>
           <span className="stepper-label">Spiral binding <small>+₹40</small></span>
           <button
             type="button" role="switch" aria-checked={binding} aria-label="Spiral binding"
@@ -176,7 +179,7 @@ function PriceCalculator({ setView }) {
             all {pages} pages in colour ({formatRupees(allColourTotal)}).
           </p>
         )}
-        <button className="btn primary big block" onClick={() => setView('order')}>Order at this price</button>
+        <button className="btn primary big block" onClick={() => setView('order')}>Order at this price <span className="btn-arrow" aria-hidden="true">→</span></button>
         <p className="hint calc-hint">Usual campus rates. Your shop total is confirmed before ordering.</p>
       </div>
     </div>
@@ -232,7 +235,7 @@ export default function Home({ setView }) {
               the queue, and collect from your campus shop with an OTP.
             </p>
             <div className="hero-cta-actions hero-anim" style={{ animationDelay: '120ms' }}>
-              <button className="btn primary big" onClick={() => setView('order')}>Upload &amp; print</button>
+              <button className="btn primary big" onClick={() => setView('order')}>Upload &amp; print <span className="btn-arrow" aria-hidden="true">→</span></button>
               <button className="btn big outline-dark" onClick={() => setView('shops')}>View shops &amp; rates</button>
             </div>
             <p className="hero-rates hero-anim" style={{ animationDelay: '180ms' }}>
@@ -307,7 +310,7 @@ export default function Home({ setView }) {
             Ready, and hand over against the customer OTP.
           </p>
           <div className="hero-actions">
-            <button className="btn on-dark big" onClick={() => setView('shops')}>Add your shop</button>
+            <button className="btn on-dark big" onClick={() => setView('shops')}>Add your shop <span className="btn-arrow" aria-hidden="true">→</span></button>
             <button className="btn outline-dark big" onClick={() => setView('desk')}>Open Shop Desk</button>
           </div>
         </div>
