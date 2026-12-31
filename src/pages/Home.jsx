@@ -218,6 +218,18 @@ const STATIONERY = [
       { id: 'nataraj', label: 'Nataraj', sub: 'Dust-free eraser', price: 5 },
       { id: 'apsara', label: 'Apsara', sub: 'Dust-free eraser', price: 6 },
     ] },
+  { id: 'calculator', name: 'Calculator',
+    icon: <><rect x="5" y="2.5" width="14" height="19" rx="2" /><path d="M8.5 6.5h7M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01" /></>,
+    note: 'Casio prices are approximate online prices in India — shop price confirmed before ordering.',
+    variants: [
+      { id: 'casio-hl-815l', label: 'Casio HL-815L', sub: 'Basic · 8-digit display', price: 175 },
+      { id: 'casio-mj-120d', label: 'Casio MJ-120D', sub: 'Desktop · 12-digit, check & correct', price: 545 },
+      { id: 'casio-fx-82ms-2', label: 'Casio fx-82MS-2', sub: 'Scientific · 240 functions', price: 589 },
+      { id: 'casio-fx-82es-plus-2', label: 'Casio fx-82ES PLUS-2', sub: 'Scientific · Natural display, 252 functions', price: 745 },
+      { id: 'casio-fx-991ms-2', label: 'Casio fx-991MS-2', sub: 'Scientific · 401 functions', price: 1237 },
+      { id: 'casio-fx-991es-plus-2', label: 'Casio fx-991ES PLUS-2', sub: 'Scientific · Natural display, 417 functions', price: 1475 },
+      { id: 'casio-fx-991cw', label: 'Casio fx-991CW ClassWiz', sub: 'Scientific · High-resolution display', price: 1495 },
+    ] },
 ];
 
 function Segmented({ label, hint, value, options, onChange }) {
@@ -517,6 +529,7 @@ function PriceCalculator({ setView }) {
             {modalVariant.punch && (
               <p className="sheet-punch-hint">This file needs punched pages — 2-hole punching is free and turns on for your print.</p>
             )}
+            {modalItem.note && <p className="sheet-note">{modalItem.note}</p>}
             <div className="sheet-foot">
               <div className="qty-stepper sheet-qty">
                 <button type="button" aria-label={`Decrease ${modalItem.name} quantity`}

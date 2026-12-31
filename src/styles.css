@@ -1849,3 +1849,11 @@ body.modal-open .back-to-top{opacity:0!important;pointer-events:none!important}
   }
   .footer-wordmark > span { justify-content: center; }
 }
+
+/* Stationery: 9 items incl. Casio Calculator — balanced 3x3 desktop,
+   2-col mobile with the 9th card spanning the last row. */
+@media(min-width:1024px){.shop-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:719px){.shop-grid .shop-card:last-child{grid-column:span 2}}
+.sheet-note{margin-top:12px;font-size:.8rem;line-height:1.45;color:var(--muted)}
+.sheet-variant-label{overflow-wrap:break-word}
+.sheet-variant-price{white-space:nowrap}
