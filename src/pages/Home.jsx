@@ -298,7 +298,12 @@ function PriceCalculator({ setView }) {
   };
   return (
     <div className="calc-card reveal">
-      <div className="calc-controls">
+      <section className="calc-col calc-col-setup" aria-label="Step 1, print setup">
+        <div className="calc-col-head">
+          <span className="calc-step" aria-hidden="true">1</span>
+          <h3>Print setup</h3>
+          <small>{pages} pages · {sheets} sheet{sheets === 1 ? '' : 's'}</small>
+        </div>
         <div className="calc-presets" role="group" aria-label="Quick presets">
           {PRESETS.map(([name, p]) => (
             <button key={name} type="button" aria-pressed={activePreset === name}
@@ -327,44 +332,14 @@ function PriceCalculator({ setView }) {
           value={punchOn ? 'punch' : 'none'}
           onChange={(v) => setPunching(v === 'punch')}
           options={[['none', 'None', needsPunch], ['punch', '2-hole punching — Free', finish === 'spiral']]} />
-        <div className="calc-summary" aria-label="Print summary">
-          <span className="calc-summary-title">Your print</span>
-          <ul className="calc-summary-chips">
-            <li><strong>{pages}</strong> pages{copies > 1 ? ` × ${copies} copies` : ''}</li>
-            <li><strong>{bwPages}</strong> B/W · <strong>{colour}</strong> colour</li>
-            <li><strong>{sheets}</strong> sheet{sheets === 1 ? '' : 's'} · {size} · {duplex ? 'back-to-back' : 'single side'}</li>
-            <li>{finish === 'none' ? 'No finish' : finishLabel.replace(' — Free', '')}
-              {punchOn ? ' · 2-hole punching free' : ''}</li>
-          </ul>
-          {savings > 0
-            ? <p className="calc-summary-note">Colour scan: only {colour} of {pages} pages pay the
-                colour rate — you save <strong>{fmtMoney(savings)}</strong>.</p>
-            : <p className="calc-summary-note">Every page is colour, so every page pays the colour rate.</p>}
+        <p className="calc-free-note">Stapling and 2-hole punching are always <strong>free</strong>.</p>
+      </section>
+      <section className="calc-col calc-col-stationery stationery" aria-label="Step 2, add stationery">
+        <div className="calc-col-head">
+          <span className="calc-step" aria-hidden="true">2</span>
+          <h3>Add stationery</h3>
+          <small>{stationeryTotal > 0 ? fmtMoney(stationeryTotal) : 'Indian brands'}</small>
         </div>
-      </div>
-      <div className="calc-result">
-        <ul className="calc-lines">
-          <li><span>{bwPages} B/W {size} pages × {fmtMoney(bwRate)}{duplex ? ' (back-to-back)' : ''}</span><span>{fmtMoney(bwPages * bwRate)}</span></li>
-          <li><span>{colour} colour {size} pages × {fmtMoney(colourRate)}</span><span>{fmtMoney(colour * colourRate)}</span></li>
-          {finish !== 'none' && <li><span>{finishLabel === 'Spiral' ? 'Spiral binding' : finishLabel.replace(' — Free', '')}{copies > 1 && finishPrice > 0 ? ' (per copy)' : ''}</span><span>{finishPrice > 0 ? fmtMoney(finishPrice) : 'Free'}</span></li>}
-          {punchOn && <li><span>2-hole punching</span><span>Free</span></li>}
-          {copies > 1 && <li><span>× {copies} copies</span><span>{fmtMoney(perCopy)} each</span></li>}
-          <li className="calc-sheets">
-            <span>{sheets} sheet{sheets === 1 ? '' : 's'} used{duplex && sheetsSaved > 0 ? ` · saves ${sheetsSaved} sheet${sheetsSaved === 1 ? '' : 's'} vs single side` : ''}</span>
-            <span>{duplex ? 'Back-to-back' : 'Single side'}</span>
-          </li>
-          {cartLines.map(({ item, variant, qty }) => (
-            <li key={`${item.id}:${variant.id}`}>
-              <span>{item.name} · {variant.label} × {qty}</span>
-              <span>{fmtMoney(qty * variant.price)}</span>
-            </li>
-          ))}
-        </ul>
-        <div className="stationery">
-          <div className="stationery-head">
-            <span className="stepper-label">Add stationery</span>
-            <small>{stationeryTotal > 0 ? fmtMoney(stationeryTotal) : 'Indian brands, tap to choose'}</small>
-          </div>
           <div className="stationery-grid" role="group" aria-label="Stationery items">
             {STATIONERY.map((item) => {
               const qty = itemQty(item.id);
@@ -433,16 +408,46 @@ function PriceCalculator({ setView }) {
               </div>
             );
           })()}
+      </section>
+      <section className="calc-col calc-col-price" aria-label="Step 3, your price">
+        <div className="calc-col-head">
+          <span className="calc-step" aria-hidden="true">3</span>
+          <h3>Your price</h3>
+          <small>Exact, before you order</small>
         </div>
-      </div>
-      <div className="calc-footer">
-        <p className="calc-total"><span>Total</span><strong><AnimatedAmount value={total} /></strong></p>
+        <ul className="calc-lines">
+          <li><span>{bwPages} B/W {size} pages × {fmtMoney(bwRate)}{duplex ? ' (back-to-back)' : ''}</span><span>{fmtMoney(bwPages * bwRate)}</span></li>
+          <li><span>{colour} colour {size} pages × {fmtMoney(colourRate)}</span><span>{fmtMoney(colour * colourRate)}</span></li>
+          {finish !== 'none' && <li><span>{finishLabel === 'Spiral' ? 'Spiral binding' : finishLabel.replace(' — Free', '')}{copies > 1 && finishPrice > 0 ? ' (per copy)' : ''}</span><span>{finishPrice > 0 ? fmtMoney(finishPrice) : 'Free'}</span></li>}
+          {punchOn && <li><span>2-hole punching</span><span>Free</span></li>}
+          {copies > 1 && <li><span>× {copies} copies</span><span>{fmtMoney(perCopy)} each</span></li>}
+          <li className="calc-sheets">
+            <span>{sheets} sheet{sheets === 1 ? '' : 's'} used{duplex && sheetsSaved > 0 ? ` · saves ${sheetsSaved} sheet${sheetsSaved === 1 ? '' : 's'} vs single side` : ''}</span>
+            <span>{duplex ? 'Back-to-back' : 'Single side'}</span>
+          </li>
+          {cartLines.map(({ item, variant, qty }) => (
+            <li key={`${item.id}:${variant.id}`}>
+              <span>{item.name} · {variant.label} × {qty}</span>
+              <span>{fmtMoney(qty * variant.price)}</span>
+            </li>
+          ))}
+          {stationeryTotal > 0 && (
+            <li className="calc-subtotal"><span>Stationery subtotal</span><span>{fmtMoney(stationeryTotal)}</span></li>
+          )}
+        </ul>
         <p className="calc-savings">
           {savings > 0
-            ? <>Colour scan saves <strong>{fmtMoney(savings)}</strong> vs all-colour ({fmtMoney(allColourTotal)}). </>
-            : null}
-          Usual campus rates — shop total confirmed before ordering.
+            ? <>Colour scan: only {colour} of {pages} pages pay the colour rate — you save <strong>{fmtMoney(savings)}</strong> vs all-colour ({fmtMoney(allColourTotal)}).</>
+            : <>Every page is colour, so every page pays the colour rate.</>}
         </p>
+        <div className="calc-price-foot">
+          <p className="calc-total"><span>Total</span><strong><AnimatedAmount value={total} /></strong></p>
+          <button className="btn primary big calc-cta" onClick={() => setView('order')}>Order at this price <span className="btn-arrow" aria-hidden="true">→</span></button>
+          <p className="calc-rates-note">Usual campus rates — B/W {fmtMoney(RATES.bw)}/page, colour {fmtMoney(RATES.colour)}/page, binding {fmtMoney(RATES.binding)}. Shop total confirmed before ordering.</p>
+        </div>
+      </section>
+      <div className="calc-sticky-bar">
+        <p className="calc-total"><span>Total</span><strong><AnimatedAmount value={total} /></strong></p>
         <button className="btn primary big calc-cta" onClick={() => setView('order')}>Order at this price <span className="btn-arrow" aria-hidden="true">→</span></button>
       </div>
     </div>

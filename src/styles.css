@@ -1084,3 +1084,94 @@ button.stationery-card{display:flex;align-items:center;gap:9px;min-height:60px;p
 .product-lines>div{padding-block:6px;font-size:.9rem}
 .product-lines dt{min-width:0}
 .product-status{margin-top:12px;padding:10px 14px}
+
+/* Calculator 3-column: 1 Print setup | 2 Stationery | 3 Price (dark).
+   Mobile-first stacked steps; tablet 2 col + price band; desktop 3 col
+   equal height, vertical dividers, no filler/summary panel. */
+.calc-card{display:grid;grid-template-areas:"setup" "stationery" "price";gap:0;padding:0 0 92px;align-items:stretch;overflow:visible}
+.calc-col{display:flex;flex-direction:column;min-width:0;padding:18px}
+.calc-col-setup{grid-area:setup}
+.calc-col-stationery{grid-area:stationery;border-top:1px solid var(--line);margin-top:0;padding-top:18px}
+.calc-col-price{grid-area:price;background:var(--dark);color:#fafaf9;border-radius:0 0 15px 15px}
+.calc-col-head{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.calc-col-head h3{font-size:1rem;letter-spacing:-.01em}
+.calc-col-head small{margin-left:auto;color:var(--muted);font-size:.8rem;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.calc-step{flex:none;width:24px;height:24px;display:grid;place-items:center;border-radius:999px;background:var(--accent);color:#fff;font-size:.8rem;font-weight:750}
+.calc-col-price .calc-step{background:var(--accent-light);color:var(--dark)}
+.calc-col-price .calc-col-head small{color:#d6d3d1}
+/* Setup column */
+.calc-col-setup .calc-presets{padding-bottom:10px}
+.calc-col-setup .preset-chip{min-height:44px}
+.calc-col-setup .stepper-row{min-height:50px;padding-block:3px}
+.calc-col-setup .stepper button{width:44px;height:44px}
+.calc-col-setup .calc-pair{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;border-bottom:1px solid var(--line)}
+.calc-col-setup .calc-pair .calc-field{border-bottom:0}
+.calc-col-setup .calc-field{gap:6px;padding-block:10px}
+.calc-col-setup .seg-btn{min-height:44px;padding:7px 8px;font-size:.875rem;min-width:0;white-space:normal;text-align:center;line-height:1.2;overflow-wrap:break-word}
+.calc-col-setup .calc-field .seg{flex-wrap:wrap}
+.calc-free-note{margin-top:auto;padding-top:12px;font-size:.85rem;color:var(--muted)}
+.calc-free-note strong{color:var(--accent-hover)}
+/* Stationery column */
+.calc-col-stationery .stationery-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+.calc-col-stationery button.stationery-card{display:flex;align-items:center;gap:9px;min-height:60px;padding:8px 10px;border-radius:12px;min-width:0}
+.calc-col-stationery button.stationery-card:last-child{grid-column:span 2}
+.calc-col-stationery button.stationery-card.active{border-color:rgba(161,98,7,.85);background:rgba(255,251,235,.85);box-shadow:inset 0 0 0 1px rgba(161,98,7,.55),0 8px 20px rgba(161,98,7,.16)}
+.calc-col-stationery .stationery-name{font-size:.9rem;white-space:normal;line-height:1.15}
+.calc-col-stationery .stationery-detail{flex:1;display:flex;flex-direction:column;min-height:0;margin-top:10px;padding:12px}
+.calc-col-stationery .variant-chip{min-height:44px;max-width:100%}
+.calc-col-stationery .variant-label{min-width:0;overflow-wrap:break-word}
+.calc-col-stationery .stationery-detail-foot{margin-top:auto;padding-top:10px}
+.calc-col-stationery .qty-stepper.detail-qty button{width:46px;height:46px;font-size:1.125rem}
+/* Price column (dark) */
+.calc-col-price .calc-lines li{padding-block:6px;font-size:.9rem;gap:12px;border-bottom:1px solid rgba(250,250,249,.1)}
+.calc-col-price .calc-lines li:last-child{border-bottom:0}
+.calc-col-price .calc-lines li>span:first-child{min-width:0;overflow-wrap:break-word}
+.calc-col-price .calc-lines li>span:last-child{white-space:nowrap;color:#fff}
+.calc-col-price .calc-lines li.calc-sheets{color:#d6d3d1;border-top:1px dashed rgba(250,250,249,.25)}
+.calc-col-price .calc-lines li.calc-sheets span:last-child{color:var(--accent-light)}
+.calc-col-price .calc-lines li.calc-subtotal{font-weight:700;border-top:1px solid rgba(250,250,249,.25)}
+.calc-col-price .calc-savings{margin:12px 0 0;font-size:.85rem;line-height:1.5;color:#d6d3d1}
+.calc-col-price .calc-savings strong{color:var(--accent-light)}
+.calc-price-foot{margin-top:auto;padding-top:16px}
+.calc-col-price .calc-total{border-top:1px solid rgba(250,250,249,.25);padding-top:14px;margin:0 0 12px;align-items:center}
+.calc-col-price .calc-total span{font-size:.8rem;font-weight:650;text-transform:uppercase;letter-spacing:.06em;color:#d6d3d1}
+.calc-col-price .calc-total strong{font-size:1.75rem;color:#fff}
+.calc-col-price .calc-cta{width:100%;min-height:52px;justify-content:center}
+.calc-rates-note{margin-top:10px;font-size:.78rem;line-height:1.5;color:#a8a29e}
+/* Mobile sticky total + Order, above bottom nav */
+.calc-sticky-bar{grid-area:1/1/-1/-1;align-self:end;justify-self:stretch;position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));z-index:6;display:flex;align-items:center;gap:14px;margin:0 12px 12px;padding:10px 12px;border:1px solid rgba(161,98,7,.4);border-radius:14px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);box-shadow:0 12px 28px rgba(28,25,23,.18)}
+.calc-sticky-bar .calc-total{border-top:0;padding-top:0;margin:0;display:grid;gap:0;line-height:1.15}
+.calc-sticky-bar .calc-total span{font-size:.72rem;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.calc-sticky-bar .calc-total strong{font-size:1.3rem}
+.calc-sticky-bar .calc-cta{flex:1;min-height:48px;justify-content:center;white-space:nowrap;padding-inline:12px}
+@media(max-width:719px){
+  .calc-col-price .calc-cta{display:none}
+  .calc-col-setup .stepper-label{font-size:.9rem}
+  .calc-col-setup .stepper-value{min-width:38px}
+}
+@media(min-width:720px){
+  .calc-card{grid-template-areas:"setup stationery" "price price";grid-template-columns:1fr 1fr;padding:0}
+  .calc-col{padding:22px}
+  .calc-col-stationery{border-top:0;border-left:1px solid var(--line)}
+  .calc-col-price{display:grid;grid-template-columns:1.15fr .85fr;grid-template-areas:"head head" "lines foot" "savings foot";column-gap:32px;border-radius:0 0 15px 15px}
+  .calc-col-price .calc-col-head{grid-area:head}
+  .calc-col-price .calc-lines{grid-area:lines}
+  .calc-col-price .calc-savings{grid-area:savings}
+  .calc-price-foot{grid-area:foot;margin-top:0;padding-top:0;display:flex;flex-direction:column;justify-content:center}
+  .calc-sticky-bar{display:none}
+  .calc-col-setup .preset-chip{min-height:40px}
+  .calc-col-setup .stepper-row{min-height:46px}
+  .calc-col-setup .stepper button{width:40px;height:40px}
+  .calc-col-setup .seg-btn{min-height:40px}
+  .calc-col-stationery .variant-chip{min-height:42px}
+  .calc-col-stationery .qty-stepper.detail-qty button{width:42px;height:42px}
+}
+@media(min-width:1024px){
+  .calc-card{grid-template-areas:"setup stationery price";grid-template-columns:1fr 1fr 1fr}
+  .calc-col-price{display:flex;border-radius:0 15px 15px 0}
+  .calc-price-foot{margin-top:auto;padding-top:16px;display:block}
+}
+@media(prefers-reduced-transparency:reduce){.calc-sticky-bar{background:#fff}}
+.calc-col-setup .calc-field .seg-btn{flex:1 1 40%}
+.calc-col-setup .calc-pair .seg-btn{flex:1 1 0}
+@media(min-width:1024px){.calc-col{padding:20px}.calc-col-setup .stepper-row{min-height:44px}.calc-col-setup .calc-field{padding-block:8px}}
