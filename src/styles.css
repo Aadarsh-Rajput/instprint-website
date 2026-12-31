@@ -2321,23 +2321,3 @@ main{scroll-margin-top:88px}
   }
 }
 
-/* Mobile footer option C: links + tagline. Laptop unchanged.
-   Big wordmark hidden on phone; compact logo, clean 2-column
-   links, Print now + Share, gold tagline, minimal space,
-   bottom padding still clears the fixed bottom nav. */
-.footer-tagline{display:none}
-@media(max-width:719px){
-  .site-footer .footer-wordmark,
-  .site-footer .footer-divider{display:none}
-  .footer-top{row-gap:12px;padding-block:18px 14px}
-  .footer-brand{padding-top:12px;gap:10px}
-  .footer-logo{min-height:38px;gap:.55rem}
-  .footer-logo .logo-mark{width:38px;height:38px;border-radius:11px}
-  .footer-logo .logo-mark svg{width:27px;height:27px}
-  .footer-logo .logo-title{font-size:1.15rem}
-  .footer-logo .logo-name small{font-size:.62rem}
-  .footer-tagline{
-    display:block;margin:2px 0 0;text-align:center;
-    color:#d9a441;font-size:.9375rem;font-weight:650;line-height:1.4;
-  }
-}
