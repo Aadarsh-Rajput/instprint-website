@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 // Tiny toast system, no library: any component calls showToast('...') and
-// the single ToastHost mounted in App.jsx slides a premium midnight/gold
+// the single ToastHost mounted in App.jsx slides a premium warm-black/gold
 // pill up above the mobile bottom nav, then auto-dismisses it.
 export function showToast(message) {
   window.dispatchEvent(new CustomEvent('instprint-toast', { detail: message }));

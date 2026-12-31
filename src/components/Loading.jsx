@@ -1,5 +1,5 @@
-// Paper-stack loading indicator: ivory pages fan/stack in sequence with
-// gold print lines, matching the InstPrint midnight + champagne-gold brand.
+// Paper-stack loading indicator: warm-white pages fan/stack in sequence with
+// gold print lines, matching the InstPrint warm-black + deep-gold brand.
 // Pure CSS transform/opacity animation (see .paper-loading in styles.css);
 // no spinner, no library. Reduced-motion users get a static stack + label.
 export default function Loading({ label = 'Loading…', compact = false }) {

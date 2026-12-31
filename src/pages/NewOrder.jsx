@@ -35,18 +35,18 @@ function SuccessVisual() {
   return (
     <div className="success-visual" aria-hidden="true">
       <svg viewBox="0 0 120 104">
-        <path d="M38 34V14h44v20" fill="none" stroke="#10131a" strokeWidth="4" strokeLinejoin="round" />
-        <rect x="22" y="34" width="76" height="22" rx="7" fill="#10131a" />
-        <circle className="success-dot" cx="88" cy="42" r="3" fill="#e3c98f" />
+        <path d="M38 34V14h44v20" fill="none" stroke="#1c1917" strokeWidth="4" strokeLinejoin="round" />
+        <rect x="22" y="34" width="76" height="22" rx="7" fill="#1c1917" />
+        <circle className="success-dot" cx="88" cy="42" r="3" fill="#d9a441" />
         <g className="success-sheet">
-          <rect x="36" y="50" width="48" height="42" rx="3" fill="#fffdf8" stroke="#c6a15b" strokeWidth="2.5" />
-          <path className="success-line line-1" d="M44 62h32" stroke="#c6a15b" strokeWidth="3" strokeLinecap="round" />
-          <path className="success-line line-2" d="M44 71h24" stroke="#e3d9c8" strokeWidth="3" strokeLinecap="round" />
-          <path className="success-line line-3" d="M44 80h28" stroke="#e3d9c8" strokeWidth="3" strokeLinecap="round" />
+          <rect x="36" y="50" width="48" height="42" rx="3" fill="#ffffff" stroke="#d9a441" strokeWidth="2.5" />
+          <path className="success-line line-1" d="M44 62h32" stroke="#d9a441" strokeWidth="3" strokeLinecap="round" />
+          <path className="success-line line-2" d="M44 71h24" stroke="#d6d3d1" strokeWidth="3" strokeLinecap="round" />
+          <path className="success-line line-3" d="M44 80h28" stroke="#d6d3d1" strokeWidth="3" strokeLinecap="round" />
         </g>
         <g className="success-tick">
-          <circle className="success-tick-ring" cx="92" cy="78" r="15" fill="#10131a" stroke="#c6a15b" strokeWidth="2.5" />
-          <path className="success-tick-mark" d="m84.5 78.5 5 5L99.5 73" fill="none" stroke="#e3c98f" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+          <circle className="success-tick-ring" cx="92" cy="78" r="15" fill="#1c1917" stroke="#d9a441" strokeWidth="2.5" />
+          <path className="success-tick-mark" d="m84.5 78.5 5 5L99.5 73" fill="none" stroke="#d9a441" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
         </g>
       </svg>
     </div>
