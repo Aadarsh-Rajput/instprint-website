@@ -1665,3 +1665,58 @@ body.modal-open .back-to-top{opacity:0!important;pointer-events:none!important}
   .track-form .error { margin: 0; line-height: 1.45; }
   .track-checking { display: inline-flex; align-items: center; gap: 2px; }
 }
+
+/* ===== Unified logo + calculator hierarchy + Track gap =====
+   Logo: laptop-footer gold tile everywhere (header/footer, all widths),
+   one shared component, identical mark size/proportion per breakpoint. */
+.logo-mark, .footer-logo-mark {
+  background: var(--accent-light); color: var(--dark);
+}
+.logo, .footer-logo { gap: 10px; }
+.logo-name small { color: var(--muted); }
+.footer-logo .logo-name small { color: #a8a29e; }
+@media (max-width: 719px) {
+  .logo, .footer-logo { gap: 9px; font-size: 1.0625rem; min-height: 44px; }
+  .logo-mark, .footer-logo-mark {
+    width: 38px; height: 38px; border-radius: 10px;
+  }
+  .logo-mark svg, .footer-logo-mark svg { width: 22px; height: 22px; }
+
+  /* Calculator price card: big things big, small things small.
+     Root cause of the empty gap: .calc-price-foot margin-top:auto in a
+     stretched flex column. Pin it to the content instead. */
+  .calc-col-price .calc-lines li {
+    padding-block: 7px; font-size: .9375rem; line-height: 1.4;
+    align-items: baseline;
+  }
+  .calc-col-price .calc-lines li.calc-subtotal { font-size: 1rem; }
+  .calc-col-price .calc-savings {
+    margin: 10px 0 0; font-size: .8125rem !important;
+    line-height: 1.45; color: rgba(250,250,249,.72);
+  }
+  .calc-price-foot { margin-top: 14px; padding-top: 0; }
+  .calc-col-price .calc-total {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 16px; padding-top: 14px; margin: 0 0 14px; line-height: 1;
+  }
+  .calc-col-price .calc-total span {
+    font-size: 1.125rem; font-weight: 800; letter-spacing: .08em;
+    text-transform: uppercase; color: #fff;
+  }
+  .calc-col-price .calc-total strong {
+    font-size: 2.25rem; font-weight: 800; letter-spacing: -0.02em;
+    line-height: 1; color: #fff; font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .calc-rates-note {
+    margin-top: 12px; font-size: .875rem; line-height: 1.55;
+    color: rgba(250,250,249,.78);
+  }
+
+  /* Track: help text below the form had no margin and tucked under the
+     button (form is grid, following <p> had margin:0). Clear 12px gap. */
+  .track-form { margin-bottom: 0; }
+  .track-form + .muted, .track-form + .card { margin-top: 12px; }
+  .track-form .track-btn { margin-top: 0; transform: none; }
+  .track-form .hint { position: static; transform: none; }
+}
