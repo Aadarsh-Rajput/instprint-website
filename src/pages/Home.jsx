@@ -313,15 +313,28 @@ export default function Home({ setView }) {
         </div>
       </section>
 
-      <section className="section">
-        <div className="section-head reveal"><h2>Common questions</h2></div>
-        <div className="faq-list">
-          {faqs.map(([q, a]) => (
-            <details className="reveal" key={q}>
-              <summary>{q}</summary>
-              <p>{a}</p>
-            </details>
-          ))}
+      <section className="section faq-section">
+        <div className="faq-layout">
+          <div className="faq-intro reveal">
+            <h2>Common questions</h2>
+            <p>Price, payment, pickup and group printing — short answers before you order.</p>
+            <div className="faq-help">
+              <h3>Still stuck?</h3>
+              <p>Track your order with your order code, or check campus shops and rates first.</p>
+              <div className="faq-help-actions">
+                <button className="btn on-dark" onClick={() => setView('track')}>Track your order</button>
+                <button className="btn outline-dark" onClick={() => setView('shops')}>View shops</button>
+              </div>
+            </div>
+          </div>
+          <div className="faq-list">
+            {faqs.map(([q, a]) => (
+              <details className="reveal" key={q}>
+                <summary>{q}</summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
     </main>
