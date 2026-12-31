@@ -9,7 +9,7 @@ import { showToast } from '../components/Toast.jsx';
 
 const emptyForm = {
   name: '', location: '', phone: '', pin: '',
-  bw: 2, colour: 10, binding: 40, lamination: 30, staple: 5,
+  bw: 2, colour: 10, binding: 40, lamination: 30, staple: 0,
   opensAt: 8, closesAt: 20,
 };
 

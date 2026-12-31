@@ -22,7 +22,7 @@ const sampleShop = {
   // Preview-shop PIN is 1234; only its salted hash is kept in code/data.
   pinHash: 'b94db31575fc269811b7e225c30d84f24e25b390375fe75476b9baaf7a035a8e',
   pinSalt: '696e73747072696e742d707265766965772d73686f702d7631',
-  rates: { bw: 2, colour: 10, binding: 40, lamination: 30, staple: 5 },
+  rates: { bw: 2, colour: 10, binding: 40, lamination: 30, staple: 0 },
   createdAt: Date.now(),
 };
 

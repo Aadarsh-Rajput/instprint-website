@@ -174,7 +174,7 @@ const STATIONERY = [
   { id: 'notebook', name: 'Notebook',
     icon: <><path d="M6 3h13v18H6z" /><path d="M6 7H4M6 12H4M6 17H4M10 8h5" /></>,
     variants: [
-      { id: 'classmate-40', label: 'Classmate · 40 pages', sub: 'Single line', price: 35 },
+      { id: 'classmate-40', label: 'Classmate · 40 pages', sub: 'Single line', price: 30 },
       { id: 'classmate-60', label: 'Classmate · 60 pages', sub: 'Single line', price: 45 },
       { id: 'classmate-100', label: 'Classmate · 100 pages', sub: 'Single line', price: 60 },
       { id: 'camlin-100', label: 'Camlin · 100 pages', sub: 'Single line', price: 55 },
@@ -185,15 +185,15 @@ const STATIONERY = [
     variants: [
       { id: 'transparent-button', label: 'Transparent button file', sub: 'No punching needed', price: 25 },
       { id: 'paper', label: 'Paper file', sub: 'No punching needed', price: 20 },
-      { id: 'ring', label: 'Ring file', sub: 'Needs punching — free', price: 60, punch: true },
-      { id: 'lever-arch', label: 'Lever arch file', sub: 'Needs punching — free', price: 90, punch: true },
+      { id: 'ring', label: 'Ring file', sub: 'Needs punching — free', price: 80, punch: true },
+      { id: 'lever-arch', label: 'Lever arch file', sub: 'Needs punching — free', price: 130, punch: true },
     ] },
   { id: 'scale', name: 'Scale',
     icon: <><rect x="2.5" y="9" width="19" height="6" rx="1" /><path d="M7 9v3M11 9v3M15 9v3M19 9v3" /></>,
     variants: [
       { id: 'camlin-30', label: 'Camlin 30 cm', sub: 'Plastic scale', price: 20 },
       { id: 'classmate-30', label: 'Classmate 30 cm', sub: 'Plastic scale', price: 25 },
-      { id: 'steel-30', label: 'Steel scale 30 cm', sub: 'Metal scale', price: 40 },
+      { id: 'steel-30', label: 'Steel scale 30 cm', sub: 'Metal scale', price: 60 },
     ] },
   { id: 'highlighter', name: 'Highlighter',
     icon: <><path d="m9 11 6-7 4 4-6 7H9Z" /><path d="M9 11l-4 4v4h4l4-4M5 21h14" /></>,
@@ -546,7 +546,7 @@ function PriceCalculator({ setView }) {
 function ProductPanel() {
   return (
     <div className="product-panel hero-anim" style={{ animationDelay: '120ms' }} role="img"
-      aria-label="Example InstPrint order: DBMS Assignment PDF, 12 pages with 3 colour pages, A4 single side, staple and 2-hole punching free, ring file and Cello Butterflow pen added, total 118 rupees, ready to collect with OTP 482913">
+      aria-label="Example InstPrint order: DBMS Assignment PDF, 12 pages with 3 colour pages, A4 single side, staple and 2-hole punching free, ring file and Cello Butterflow pen added, total 138 rupees, ready to collect with OTP 482913">
       <div className="product-panel-head" aria-hidden="true">
         <span className="product-panel-title">InstPrint order</span>
         <span className="product-panel-example">Example order</span>
@@ -567,8 +567,8 @@ function ProductPanel() {
         <div><dt>B/W pages <span>9 × ₹2</span></dt><dd>₹18</dd></div>
         <div><dt>Colour pages <span>3 × ₹10</span></dt><dd>₹30</dd></div>
         <div><dt>Staple + 2-hole punching</dt><dd>Free</dd></div>
-        <div><dt>Ring file + Cello pen</dt><dd>₹70</dd></div>
-        <div className="product-total"><dt>Total</dt><dd>₹118</dd></div>
+        <div><dt>Ring file + Cello pen</dt><dd>₹90</dd></div>
+        <div className="product-total"><dt>Total</dt><dd>₹138</dd></div>
       </dl>
       <div className="product-status" aria-hidden="true">
         <span className="product-ready">

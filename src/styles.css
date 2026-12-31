@@ -1781,3 +1781,71 @@ body.modal-open .back-to-top{opacity:0!important;pointer-events:none!important}
 .track-form .track-btn { margin-top: 6px; min-height: 52px; transform: none; }
 .track-form .error { margin: 0; line-height: 1.5; }
 .track-form + .muted, .track-form + .card { margin-top: 16px; }
+
+/* ===== Footer mobile alignment (final override) =====
+   Screenshot fix: equal columns, identical 48px link rows on one
+   baseline each, short one-line labels, no underline/arrow/clipping,
+   stacked brand logo, wordmark clear of the fixed bottom nav.
+   Logo stack verified in code: shared Logo.jsx renders
+   .logo-name > .logo-title + small, flex-column — the inline
+   "InstPrintCampus printing" in the screenshot was stale cache. */
+@media (max-width: 719px) {
+  .site-footer { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .footer-top {
+    width: calc(100% - 2rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 20px; row-gap: 22px;
+    padding-block: 30px 24px;
+    align-items: start;
+  }
+  .footer-col { min-width: 0; }
+  .footer-heading {
+    height: 18px; margin: 0 0 10px; line-height: 18px;
+    font-size: .75rem; letter-spacing: .12em; white-space: nowrap;
+  }
+  .footer-links {
+    display: grid; grid-auto-rows: 48px; width: 100%;
+  }
+  .footer-links button {
+    display: flex; align-items: center;
+    width: 100%; height: 48px; min-height: 48px;
+    padding: 0; margin: 0;
+    font-size: .9375rem; font-weight: 550; line-height: 1.25;
+    text-align: left; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+    text-decoration: none; transform: none;
+  }
+  .footer-links button:hover,
+  .footer-links button:focus-visible,
+  .footer-links button:active {
+    text-decoration: none; transform: none; color: #fff;
+  }
+  .footer-links button::before,
+  .footer-links button::after { display: none; content: none; }
+  .footer-col-text { display: none; }
+  .footer-brand {
+    order: 0; grid-column: 1 / -1;
+    border-top: 1px solid rgba(255,255,255,.14);
+    padding-top: 20px; gap: 14px; justify-items: stretch;
+  }
+  .footer-brand p { display: none; }
+  .footer-logo { justify-self: start; min-height: 44px; }
+  .footer-logo .logo-name {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  }
+  .footer-actions { display: flex; gap: 10px; width: 100%; }
+  .footer-actions .footer-print-link,
+  .footer-actions .footer-share {
+    flex: 1 1 0; min-width: 0; min-height: 48px;
+    justify-content: center; margin: 0; white-space: nowrap;
+  }
+  .footer-divider { width: calc(100% - 2rem); }
+  .footer-wordmark {
+    width: calc(100% - 2rem);
+    padding-block: 16px 8px;
+    font-size: clamp(2.6rem, 13vw, 3.75rem);
+    letter-spacing: -0.02em; line-height: 1.05;
+    text-align: center; overflow: visible;
+  }
+  .footer-wordmark > span { justify-content: center; }
+}

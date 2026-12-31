@@ -34,9 +34,9 @@ export default function Footer({ setView }) {
         <nav className="footer-col" aria-label="Explore">
           <h3 className="footer-heading">Explore</h3>
           <div className="footer-links">
-            <button onClick={() => setView('order')}>New print order</button>
-            <button onClick={() => setView('shops')}>Print shops and rates</button>
-            <button onClick={() => setView('track')}>Track your order</button>
+            <button onClick={() => setView('order')}>New order</button>
+            <button onClick={() => setView('shops')}>Shops & rates</button>
+            <button onClick={() => setView('track')}>Track order</button>
             <button onClick={() => setView('groups')}>Group printing</button>
           </div>
         </nav>
@@ -45,7 +45,7 @@ export default function Footer({ setView }) {
           <h3 className="footer-heading">For shops</h3>
           <p className="footer-col-text">Orders arrive with the file, page count and total already calculated.</p>
           <div className="footer-links">
-            <button onClick={() => setView('desk')}>Shop Desk for owners</button>
+            <button onClick={() => setView('desk')}>Shop Desk</button>
             <button onClick={() => setView('shops')}>Add your shop</button>
           </div>
         </div>
