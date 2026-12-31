@@ -566,10 +566,8 @@ function ProductPanel() {
       <dl className="product-lines" aria-hidden="true">
         <div><dt>B/W pages <span>9 × ₹2</span></dt><dd>₹18</dd></div>
         <div><dt>Colour pages <span>3 × ₹10</span></dt><dd>₹30</dd></div>
-        <div><dt>Staple</dt><dd>Free</dd></div>
-        <div><dt>2-hole punching</dt><dd>Free</dd></div>
-        <div><dt>Ring file</dt><dd>₹60</dd></div>
-        <div><dt>Cello Butterflow pen</dt><dd>₹10</dd></div>
+        <div><dt>Staple + 2-hole punching</dt><dd>Free</dd></div>
+        <div><dt>Ring file + Cello pen</dt><dd>₹70</dd></div>
         <div className="product-total"><dt>Total</dt><dd>₹118</dd></div>
       </dl>
       <div className="product-status" aria-hidden="true">
@@ -592,8 +590,8 @@ export default function Home({ setView }) {
           <div className="hero-copy">
             <h1 className="hero-anim">From PDF to paper. Fast.</h1>
             <p className="hero-sub hero-anim" style={{ animationDelay: '60ms' }}>
-              Upload your assignment from your phone, see the exact price, skip
-              the queue, and collect from your campus shop with an OTP.
+              Upload from your phone, see the exact price, and collect from
+              your campus shop with an OTP. No queue, no surprises.
             </p>
             <div className="hero-cta-actions hero-anim" style={{ animationDelay: '120ms' }}>
               <button className="btn primary big" onClick={() => setView('order')}>Upload &amp; print <span className="btn-arrow" aria-hidden="true">→</span></button>

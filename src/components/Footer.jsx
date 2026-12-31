@@ -47,7 +47,6 @@ export default function Footer({ setView }) {
             <button onClick={() => setView('desk')}>Shop Desk for owners</button>
             <button onClick={() => setView('shops')}>Add your shop</button>
           </div>
-          <button className="footer-print-link" onClick={() => setView('order')}>Print now <span aria-hidden="true">→</span></button>
         </div>
 
         <div className="footer-brand">
@@ -66,7 +65,10 @@ export default function Footer({ setView }) {
             <span className="footer-logo-name">InstPrint<small>Campus printing</small></span>
           </button>
           <p>From PDF to paper. Fast. Upload from your phone, collect from your campus shop with an OTP.</p>
-          <ShareButton className="btn outline-dark footer-share" />
+          <div className="footer-actions">
+            <button className="footer-print-link" onClick={() => setView('order')}>Print now <span aria-hidden="true">→</span></button>
+            <ShareButton className="btn outline-dark footer-share" />
+          </div>
         </div>
 
       </div>
