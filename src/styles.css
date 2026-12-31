@@ -512,23 +512,7 @@ body { padding-bottom: 96px; }
 .footer-logo-mark { background: var(--accent-light); color: var(--dark); }
 .footer-logo .logo-name small { color: #a8a29e; }
 .footer-share { min-height: 44px; }
-.footer-divider { width: min(var(--container), 100% - 2.5rem); margin-inline: auto; border-top: 1px solid rgba(255,255,255,.14); }
-.footer-wordmark {
-  width: min(var(--container), 100% - 2.5rem); margin-inline: auto;
-  padding-block: 20px 32px; overflow: hidden; white-space: nowrap;
-  font-size: clamp(2.75rem, 11vw, 8.5rem); font-weight: 800;
-  letter-spacing: -0.03em; line-height: 1; color: #fafaf9;
-  -webkit-font-smoothing: antialiased;
-}
-.footer-wordmark > span { display: flex; align-items: baseline; justify-content: space-between; }
-.footer-letter { display: inline-block; opacity: .25; transform: translateY(.12em); transition: opacity .5s ease, transform .5s ease; }
-.footer-wordmark.revealed .footer-letter { opacity: 1; transform: none; }
-.footer-wordmark-dot {
-  width: .14em; height: .14em; flex: none; border-radius: 50%;
-  background: var(--accent-light); margin-left: .04em;
-}
-
-/* Toast + back to top */
+.footer-divider { width: min(var(--container), 100% - 2.5rem); margin-inline: auto; border-top: 1px solid rgba(255,255,255,.14); }/* Toast + back to top */
 .toast {
   position: fixed; z-index: 70; left: 50%; transform: translateX(-50%);
   bottom: calc(104px + env(safe-area-inset-bottom));
@@ -1329,15 +1313,7 @@ body.modal-open .back-to-top{opacity:0!important;pointer-events:none!important}
     justify-items: start;
   }
   .footer-brand p { max-width: 44ch; }
-  .footer-share { min-width: 160px; justify-content: center; }
-  /* Wordmark: one centered word, no stretched letter gaps, no clipping */
-  .footer-wordmark {
-    font-size: clamp(2.9rem, 15vw, 4.5rem);
-    padding-block: 18px 24px;
-    text-align: center;
-  }
-  .footer-wordmark > span { justify-content: center; }
-  /* Shop band phone: centered heading/copy, full-width stacked CTAs */
+  .footer-share { min-width: 160px; justify-content: center; }  /* Shop band phone: centered heading/copy, full-width stacked CTAs */
   .band-inner { padding-block: 40px; }
   .band-inner .hero-actions .btn { flex: 1 1 100%; justify-content: center; }
   /* Shops page phone: cards in one centered column */
@@ -1503,15 +1479,6 @@ body.modal-open .back-to-top{opacity:0!important;pointer-events:none!important}
     flex: 1 1 0; min-height: 48px; justify-content: center; margin: 0;
   }
   .footer-divider { width: calc(100% - 2rem); }
-  .footer-wordmark {
-    width: calc(100% - 2rem);
-    padding-block: 16px 20px;
-    font-size: clamp(2.75rem, 14.5vw, 4rem);
-    letter-spacing: -0.02em;
-    text-align: center;
-  }
-  .footer-wordmark > span { justify-content: center; }
-
   /* Smoothness: less blur/shadow work while scrolling on phones */
   .btn.primary, .btn.on-dark, .btn.outline-dark {
     -webkit-backdrop-filter: none; backdrop-filter: none;
@@ -1550,10 +1517,7 @@ body.modal-open .back-to-top{opacity:0!important;pointer-events:none!important}
   .footer-actions .footer-print-link,
   .footer-actions .footer-share {
     flex: 1 1 0; min-height: 48px; justify-content: center; margin: 0;
-  }
-  .footer-wordmark { padding-block: 14px 18px; }
-  .footer-wordmark > span { justify-content: center; }
-}
+  }}
 
 /* ===== Light animations (CSS only, transform/opacity) ===== */
 .product-otp-digit { display: inline-block; animation: otp-digit-in .45s ease both; }
@@ -1839,16 +1803,7 @@ body.modal-open .back-to-top{opacity:0!important;pointer-events:none!important}
     flex: 1 1 0; min-width: 0; min-height: 48px;
     justify-content: center; margin: 0; white-space: nowrap;
   }
-  .footer-divider { width: calc(100% - 2rem); }
-  .footer-wordmark {
-    width: calc(100% - 2rem);
-    padding-block: 16px 8px;
-    font-size: clamp(2.6rem, 13vw, 3.75rem);
-    letter-spacing: -0.02em; line-height: 1.05;
-    text-align: center; overflow: visible;
-  }
-  .footer-wordmark > span { justify-content: center; }
-}
+  .footer-divider { width: calc(100% - 2rem); }}
 
 /* Stationery: 9 items incl. Casio Calculator — balanced 3x3 desktop,
    2-col mobile with the 9th card spanning the last row. */
@@ -1959,9 +1914,7 @@ main{scroll-margin-top:88px}
   .footer-actions{display:flex;gap:12px;align-items:stretch}
   .footer-print-link,.footer-share{min-height:48px;margin-top:0}
   .footer-share{min-width:170px;justify-content:center}
-  .footer-links button{width:auto;justify-self:start;min-height:48px}
-  .footer-wordmark>span{justify-content:center;gap:.02em}
-  .back-to-top{right:max(24px,calc((100% - var(--container))/2 - 76px))}
+  .footer-links button{width:auto;justify-self:start;min-height:48px}  .back-to-top{right:max(24px,calc((100% - var(--container))/2 - 76px))}
 }
 @media(prefers-reduced-motion:reduce){
   .footer-letter{transition-delay:0ms!important}
@@ -2143,12 +2096,11 @@ main{scroll-margin-top:88px}
   }
   .hero-rates>span{min-height:24px}
 }
-
 /* Footer wordmark: exact old version — per-letter spans spread with
    flex space-between across the full line, small height, gold outline
    letters that fill warm white in a 55ms stagger on reveal, round
    gold dot, 4px gold rule under. */
-.footer-wordmark{
+.site-footer .footer-wordmark{
   width:min(var(--container),calc(100% - 2.5rem));
   margin-inline:auto;padding-block:20px 32px;
   overflow:visible;text-align:left;white-space:nowrap;
@@ -2156,7 +2108,7 @@ main{scroll-margin-top:88px}
   font-size:clamp(3.1rem,13.5vw,7.2rem);font-weight:800;
   line-height:.98;letter-spacing:-.02em;color:#fafaf9;
 }
-.footer-wordmark>.footer-wordmark-row{
+.site-footer .footer-wordmark>.footer-wordmark-row{
   display:flex;align-items:baseline;justify-content:space-between;
   width:100%;gap:0;
 }
@@ -2176,17 +2128,18 @@ main{scroll-margin-top:88px}
   transition:opacity .5s ease,transform .5s ease;
 }
 .footer-wordmark.revealed .footer-wordmark-dot{opacity:1;transform:none}
-.footer-wordmark-rule{
+.site-footer .footer-wordmark>.footer-wordmark-rule{
   display:block;width:100%;height:4px;margin-top:.14em;
   background:var(--accent-light);
 }
 .footer-divider{border-top:1px solid rgba(255,255,255,.10)}
 @media(max-width:719px){
-  .footer-wordmark{
+  .site-footer .footer-wordmark{
     width:calc(100% - 2rem);
     padding-block:16px 20px;
+    font-size:clamp(2.75rem,13.5vw,4rem);
   }
-  .footer-wordmark>.footer-wordmark-row{justify-content:space-between;gap:0}
+  .site-footer .footer-wordmark>.footer-wordmark-row{justify-content:space-between;gap:0}
 }
 @media(prefers-reduced-motion:reduce){
   .footer-wordmark .footer-letter,
