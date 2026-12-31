@@ -2212,3 +2212,19 @@ main{scroll-margin-top:88px}
   .sheet-qty .stepper-value{min-width:36px}
   .sheet-add{padding-inline:12px}
 }
+
+/* Six hero rates on mobile too, same order as laptop:
+   B/W | Colour, Binding | Lamination, Stationery | Staple & punching.
+   Mobile footer tightened — less empty space, still clear of bottom nav. */
+.hero-rate-extra{display:block;order:4}
+.hero-rates>span:nth-child(5){order:5}
+.hero-rates>span:nth-child(4){order:6}
+@media(max-width:719px){
+  .site-footer{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  .footer-top{row-gap:14px;padding-block:22px 16px}
+  .footer-heading{margin-bottom:4px}
+  .footer-links{grid-auto-rows:44px}
+  .footer-links button{height:44px;min-height:44px}
+  .footer-brand{padding-top:14px;gap:10px}
+  .site-footer .footer-wordmark{padding-block:12px 14px}
+}
