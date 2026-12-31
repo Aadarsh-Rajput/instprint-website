@@ -368,7 +368,7 @@ function PriceCalculator({ setView }) {
           <div className="calc-col-head">
             <span className="calc-step" aria-hidden="true">1</span>
             <h3>Print setup</h3>
-            <small>{pages} pages · {sheets} sheet{sheets === 1 ? '' : 's'}</small>
+            <small className="calc-setup-summary">{pages} pages · {sheets} sheet{sheets === 1 ? '' : 's'}</small>
           </div>
           <div className="calc-presets" role="group" aria-label="Quick presets">
             {PRESETS.map(([name, p]) => (
@@ -405,7 +405,7 @@ function PriceCalculator({ setView }) {
           <div className="calc-col-head">
             <span className="calc-step" aria-hidden="true">2</span>
             <h3>Your price</h3>
-            <small>Exact, before you order</small>
+            <small className="calc-price-tagline">Exact, before you order</small>
           </div>
           <ul className="calc-lines">
             <li><span>{bwPages} B/W {size} pages × {fmtMoney(bwRate)}{duplex ? ' (back-to-back)' : ''}</span><span>{fmtMoney(bwPages * bwRate)}</span></li>
@@ -424,8 +424,8 @@ function PriceCalculator({ setView }) {
           </ul>
           <p className="calc-savings">
             {savings > 0
-              ? <>Colour scan: only {colour} of {pages} pages pay the colour rate — you save <strong>{fmtMoney(savings)}</strong> vs all-colour ({fmtMoney(allColourTotal)}).</>
-              : <>Every page is colour, so every page pays the colour rate.</>}
+              ? <><span className="calc-savings-long">Colour scan: only {colour} of {pages} pages pay the colour rate — you save <strong>{fmtMoney(savings)}</strong> vs all-colour ({fmtMoney(allColourTotal)}).</span><span className="calc-savings-short">You save <strong>{fmtMoney(savings)}</strong></span></>
+              : <><span className="calc-savings-long">Every page is colour, so every page pays the colour rate.</span><span className="calc-savings-short">All pages colour.</span></>}
           </p>
           <div className="calc-price-foot">
             <p className="calc-total"><span>Total</span><strong><AnimatedAmount value={total} /></strong></p>
@@ -452,7 +452,7 @@ function PriceCalculator({ setView }) {
                 <span className="shop-icon"><svg {...iconProps}>{item.icon}</svg></span>
                 <span className="shop-meta">
                   <h3 className="shop-name">{item.name}</h3>
-                  <p className="shop-from">from {fmtMoney(from)} · {item.variants.length} options</p>
+                  <p className="shop-from">from {fmtMoney(from)}<span className="shop-options"> · {item.variants.length} options</span></p>
                 </span>
                 <button type="button" className="shop-add"
                   aria-label={`Add ${item.name}, from ${fmtMoney(from)}${qty ? `, ${qty} added` : ''}`}

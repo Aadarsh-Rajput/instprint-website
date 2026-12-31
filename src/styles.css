@@ -2228,3 +2228,38 @@ main{scroll-margin-top:88px}
   .footer-brand{padding-top:14px;gap:10px}
   .site-footer .footer-wordmark{padding-block:12px 14px}
 }
+
+/* Mobile only: fewer words, cleaner home. Laptop text unchanged.
+   Secondary subtitles/descriptions hide under 720px; headings,
+   prices and buttons stay. Calculator keeps breakdown, subtotal,
+   TOTAL and CTA; savings shrink to one short line. */
+.calc-savings-short{display:none}
+@media(max-width:719px){
+  /* Calculator */
+  .calc-price-tagline,
+  .calc-setup-summary,
+  .calc-preset-note,
+  .calc-free-note,
+  .calc-field .stepper-label small,
+  .calc-col-price .calc-lines li.calc-sheets,
+  .calc-rates-note{display:none}
+  .calc-savings-long{display:none}
+  .calc-savings-short{display:inline}
+  .calc-col-price .calc-savings{margin-top:10px}
+  /* Stationery */
+  .stationery-section-sub{display:none}
+  .shop-options{display:none}
+  .shop-from{white-space:nowrap}
+  /* Home sections */
+  .home .section-sub{display:none}
+  .service-note{display:none}
+  .feature-item p{display:none}
+  .feature-item h3{margin-bottom:0}
+  .step-row{align-items:center;padding-block:12px}
+  .step-row h3{margin-bottom:0}
+  .step-row p{display:none}
+  .band-inner .lead{display:none}
+  .band-inner .hero-actions{margin-top:18px}
+  .faq-intro p{display:none}
+  .faq-intro{margin-bottom:12px}
+}
