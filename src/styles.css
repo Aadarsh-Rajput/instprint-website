@@ -960,3 +960,43 @@ body { padding-bottom: 96px; }
 }
 @media(prefers-reduced-motion:reduce){.stationery-card,.qty-stepper button{transition:none}}
 @media(prefers-reduced-transparency:reduce){.stationery-card,.stationery-card.selected{background:#fff}}
+
+/* Stationery variant picker: item grid + detail panel */
+.stationery-grid{grid-template-columns:repeat(4,1fr);gap:8px}
+button.stationery-card{position:relative;font:inherit;text-align:left;cursor:pointer;color:var(--ink);-webkit-tap-highlight-color:transparent}
+button.stationery-card:active{transform:scale(.97)}
+button.stationery-card.active{border-color:rgba(161,98,7,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 8px 20px rgba(161,98,7,.16)}
+button.stationery-card:focus-visible,.variant-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stationery-badge{position:absolute;top:7px;right:7px;min-width:20px;height:20px;padding-inline:5px;display:grid;place-items:center;border-radius:999px;background:rgba(161,98,7,.92);color:#fff;font-size:.75rem;font-weight:750;font-variant-numeric:tabular-nums;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 10px rgba(161,98,7,.3)}
+.stationery-detail{margin-top:10px;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.75);background:linear-gradient(135deg,rgba(255,255,255,.58),rgba(255,255,255,.26));-webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 10px 24px rgba(28,25,23,.07);animation:stationery-detail-in .22s ease}
+@keyframes stationery-detail-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.stationery-detail-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:9px}
+.stationery-detail-title{font-weight:700}
+.stationery-detail-head small{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.variant-chips{display:flex;flex-wrap:wrap;gap:7px}
+.variant-chip{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:7px 11px;border-radius:12px;cursor:pointer;font:inherit;font-size:.875rem;font-weight:600;color:var(--ink);background:rgba(255,255,255,.78);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.9);transition:transform .15s cubic-bezier(.34,1.4,.64,1),background .16s ease,border-color .16s ease,box-shadow .16s ease,color .16s ease;-webkit-tap-highlight-color:transparent}
+.variant-chip:active{transform:scale(.96)}
+.variant-chip.selected{color:#fff;background:rgba(161,98,7,.88);border-color:rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 7px 16px rgba(161,98,7,.24)}
+.variant-label{display:grid;text-align:left;line-height:1.2}
+.variant-label small{font-size:.72rem;font-weight:550;opacity:.75}
+.variant-price{font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.variant-price em{font-style:normal;opacity:.85}
+.variant-dot{flex:none;width:13px;height:13px;border-radius:999px;border:1px solid rgba(28,25,23,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.stationery-detail-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px}
+.stationery-line-price{font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.stationery-line-price strong{color:var(--accent-hover)}
+.qty-stepper.detail-qty{width:auto;margin-top:0;flex:none}
+.qty-stepper.detail-qty button{width:40px;height:40px}
+.stationery-punch-hint{margin-top:9px;font-size:.85rem;font-weight:600;color:var(--accent-hover)}
+@media(max-width:719px){
+  .stationery-grid{grid-template-columns:repeat(2,1fr)}
+  .variant-chip{min-height:44px}
+  .qty-stepper.detail-qty button{width:44px;height:44px}
+  .stationery-detail-foot{align-items:flex-end}
+}
+@media(hover:hover) and (pointer:fine){
+  .variant-chip:hover{transform:translateY(-1px);border-color:rgba(161,98,7,.5)}
+  .variant-chip.selected:hover{border-color:rgba(255,255,255,.7)}
+}
+@media(prefers-reduced-motion:reduce){.stationery-detail{animation:none}.variant-chip{transition:none}}
+@media(prefers-reduced-transparency:reduce){.stationery-detail{background:#fff}.variant-chip.selected{background:var(--accent)}}
