@@ -2156,9 +2156,9 @@ main{scroll-margin-top:88px}
   font-size:clamp(3.1rem,13.5vw,7.2rem);font-weight:800;
   line-height:.98;letter-spacing:-.02em;color:#fafaf9;
 }
-.footer-wordmark-row{
+.footer-wordmark>.footer-wordmark-row{
   display:flex;align-items:baseline;justify-content:space-between;
-  width:100%;
+  width:100%;gap:0;
 }
 .footer-wordmark .footer-letter{
   display:inline-block;color:transparent;
@@ -2186,7 +2186,7 @@ main{scroll-margin-top:88px}
     width:calc(100% - 2rem);
     padding-block:16px 20px;
   }
-  .footer-wordmark-row{justify-content:space-between}
+  .footer-wordmark>.footer-wordmark-row{justify-content:space-between;gap:0}
 }
 @media(prefers-reduced-motion:reduce){
   .footer-wordmark .footer-letter,
