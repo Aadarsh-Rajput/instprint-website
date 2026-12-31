@@ -65,7 +65,7 @@ export default function Footer({ setView }) {
             </span>
             <span className="footer-logo-name">InstPrint<small>Campus printing</small></span>
           </button>
-          <p>Upload your PDF from your phone, collect the printout from your campus shop with an OTP.</p>
+          <p>From PDF to paper. Fast. Upload from your phone, collect from your campus shop with an OTP.</p>
           <ShareButton className="btn outline-dark footer-share" />
         </div>
 
