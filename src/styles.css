@@ -1972,15 +1972,23 @@ main{scroll-margin-top:88px}
   :focus-visible{outline:3px solid Highlight}
 }
 
-/* Restored larger shared logo: bigger gold tile/icon and title, with
-   wide-tracked CAMPUS PRINTING spanning roughly the title width.
+/* Shared logo: current larger gold tile/icon with the exact older
+   wordmark text from commit b05e253, identical in header and footer.
    Header height is preserved by trimming desktop header padding. */
-.logo,.footer-logo{gap:12px;align-items:center;flex:none}
+.logo,.footer-logo{gap:.65rem;align-items:center;flex:none}
 .logo-mark,.footer-logo-mark{width:48px;height:48px;border-radius:13px}
 .logo-mark svg,.footer-logo-mark svg{width:34px;height:34px}
 .logo-name{gap:3px;justify-content:center;line-height:1}
-.logo-title{font-size:1.375rem;font-weight:800;letter-spacing:-.02em;line-height:1;white-space:nowrap}
-.logo-name small{font-size:.625rem;font-weight:650;letter-spacing:.14em;line-height:1.1;white-space:nowrap}
+.logo-title{
+  font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;
+  font-size:1.3rem;font-weight:800;letter-spacing:normal;line-height:1.1;
+  white-space:nowrap;
+}
+.logo-name small{
+  font-family:Inter,system-ui,sans-serif;
+  font-size:.7rem;font-weight:600;letter-spacing:.04em;line-height:1.1;
+  text-transform:uppercase;white-space:nowrap;
+}
 @media(min-width:720px){
   .site-header{padding-block:9px}
 }
@@ -1990,11 +1998,9 @@ main{scroll-margin-top:88px}
   .btn.primary.nav-cta{margin-left:4px;padding-inline:14px}
 }
 @media(max-width:719px){
-  .logo,.footer-logo{gap:10px}
   .logo-mark,.footer-logo-mark{width:44px;height:44px;border-radius:12px}
   .logo-mark svg,.footer-logo-mark svg{width:31px;height:31px}
-  .logo-title{font-size:1.25rem}
-  .logo-name small{font-size:.59375rem;letter-spacing:.1em}
+  .site-header{gap:8px}
   .desk-link{flex:none}
   .order-submit{position:static;width:100%;box-shadow:none}
 }
