@@ -65,7 +65,7 @@ export default function Track() {
   return (
     <main className="section narrow">
       <h1>Track your order</h1>
-      <form onSubmit={track} className="form" noValidate>
+      <form onSubmit={track} className="form track-form" noValidate>
         <label>
           Order code
           <input
@@ -94,7 +94,7 @@ export default function Track() {
           <span className="hint">Use the same mobile number you gave while ordering.</span>
           {phoneError && <span className="field-error">{phoneError}</span>}
         </label>
-        <button className="btn primary" disabled={busy}>{busy ? 'Checking…' : 'Track'}</button>
+        <button className="btn primary track-btn" disabled={busy} aria-busy={busy}>{busy ? <span className="track-checking">Checking<span aria-hidden="true">…</span></span> : 'Track'}</button>
         {error && <p className="error">{error}</p>}
       </form>
 

@@ -1655,3 +1655,13 @@ body.modal-open .back-to-top{opacity:0!important;pointer-events:none!important}
   .site-header { background: #fafaf9; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .bottom-nav { background: #1c1917; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* Track mobile: help text clear of button, loading state visible */
+@media (max-width: 719px) {
+  .track-form { gap: 16px; }
+  .track-form label { gap: 7px; }
+  .track-form .hint { display: block; line-height: 1.45; margin-top: 1px; }
+  .track-form .track-btn { position: relative; z-index: 1; margin-top: 4px; }
+  .track-form .error { margin: 0; line-height: 1.45; }
+  .track-checking { display: inline-flex; align-items: center; gap: 2px; }
+}
