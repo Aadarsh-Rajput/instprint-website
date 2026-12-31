@@ -21,18 +21,18 @@
   --shadow-sm: 0 3px 12px rgba(28, 25, 23, 0.07);
   /* Dot patterns as tiny cached SVG tiles, not gradient tiles:
      gradients repaint every scroll frame on mobile. */
-  --dots-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='1.2' fill='%23a16207' fill-opacity='.16'/%3E%3C/svg%3E");
-  --dots-cream: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='1.2' fill='%23a16207' fill-opacity='.18'/%3E%3C/svg%3E");
+  --dots-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='1.5' fill='%23a16207' fill-opacity='.30'/%3E%3C/svg%3E");
+  --dots-cream: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='1.5' fill='%23a16207' fill-opacity='.32'/%3E%3C/svg%3E");
   --dots-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Ccircle cx='13' cy='13' r='1.3' fill='%23d9a441' fill-opacity='.30'/%3E%3C/svg%3E");
   --dots-footer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Ccircle cx='13' cy='13' r='1.3' fill='%23d9a441' fill-opacity='.26'/%3E%3C/svg%3E");
   --dots-hero: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Ccircle cx='13' cy='13' r='1.3' fill='%23d9a441' fill-opacity='.36'/%3E%3C/svg%3E");
   /* Designer background system tiles: all tiny cached SVGs, static.
      Paper grain for warm-white areas, blueprint grid for bento,
      graph paper for the calculator, contour rings for the shop band. */
-  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
-  --grid-blueprint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M28 0H0V28' fill='none' stroke='%23a16207' stroke-opacity='0.09'/%3E%3C/svg%3E");
-  --graph-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M24 0H0V24' fill='none' stroke='%23a16207' stroke-opacity='0.11'/%3E%3C/svg%3E");
-  --graph-paper-major: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M120 0H0V120' fill='none' stroke='%23a16207' stroke-opacity='0.10'/%3E%3C/svg%3E");
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+  --grid-blueprint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M28 0H0V28' fill='none' stroke='%23a16207' stroke-opacity='0.17'/%3E%3C/svg%3E");
+  --graph-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M24 0H0V24' fill='none' stroke='%23a16207' stroke-opacity='0.16'/%3E%3C/svg%3E");
+  --graph-paper-major: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M120 0H0V120' fill='none' stroke='%23a16207' stroke-opacity='0.20'/%3E%3C/svg%3E");
   --contour-rings: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='760' viewBox='0 0 760 760'%3E%3Cg fill='none' stroke='%23d9a441' stroke-opacity='0.16'%3E%3Ccircle cx='560' cy='180' r='90'/%3E%3Ccircle cx='560' cy='180' r='170'/%3E%3Ccircle cx='560' cy='180' r='250'/%3E%3Ccircle cx='560' cy='180' r='330'/%3E%3Ccircle cx='560' cy='180' r='410'/%3E%3C/g%3E%3C/svg%3E");
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --bounce: cubic-bezier(0.34, 1.45, 0.64, 1);
@@ -43,12 +43,15 @@
    jumps stay instant. Back-to-top opts into smooth scroll itself. */
 body {
   margin: 0; color: var(--ink);
-  /* Warm white with a whisper of paper grain (static cached tile, no
-     overlay layer). Cards stay solid white, so text never sits on grain
-     at reading size; section patterns layer on top per section. */
+  /* Designer background on EVERY light surface: warm white + visible
+     gold graph paper (minor + major) + paper grain, all static cached
+     SVG tiles (no overlay layer, no animation). Inner pages
+     (Order/Shops/Track/Groups/Shop Desk) and plain homepage sections
+     inherit this; patterned sections layer their own tile on top.
+     Cards/forms stay solid white, so reading text never sits on pattern. */
   background-color: var(--bg);
-  background-image: var(--paper-grain);
-  background-size: 180px 180px;
+  background-image: var(--graph-paper), var(--graph-paper-major), var(--paper-grain);
+  background-size: 24px 24px, 120px 120px, 180px 180px;
   font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
   font-size: 16.5px; line-height: 1.6; overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
@@ -279,10 +282,14 @@ main { flex: 1 0 auto; width: 100%; padding-bottom: 118px; }
 .card p:last-child { margin-bottom: 0; }
 .band-cream {
   max-width: none; background-color: var(--cream);
-  background-image: var(--dots-cream);
-  background-size: 32px 32px;
+  background-image: var(--dots-cream), var(--paper-grain);
+  background-size: 32px 32px, 180px 180px;
 }
-.band-soft { max-width: none; background: var(--brand-soft); }
+.band-soft {
+  max-width: none; background-color: var(--brand-soft);
+  background-image: var(--grid-blueprint), var(--paper-grain);
+  background-size: 28px 28px, 180px 180px;
+}
 .band-solid {
   max-width: none; color: #fff; background-color: var(--brand);
   background-image: var(--dots-dark);
@@ -300,9 +307,9 @@ main { flex: 1 0 auto; width: 100%; padding-bottom: 118px; }
   transition: transform 0.6s var(--ease);
 }
 
-/* Home background rhythm (designer system, end of file): services and
-   FAQ stay plain paper grain; bento, calculator, how-it-works and the
-   shop band each carry one pattern with a reason. No blanket dot field. */
+/* Home background rhythm (designer system, end of file): body graph
+   paper + grain shows on every light section/page; bento, calculator,
+   how-it-works and the shop band layer one stronger pattern each. */
 
 /* Hero — premium warm black with a lightweight gold dot layer: a
    cached SVG tile on an oversized pseudo-element, drifting slowly via
@@ -1578,16 +1585,16 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
   background: radial-gradient(circle, rgba(217, 164, 65, 0.30) 0, rgba(217, 164, 65, 0.12) 42%, rgba(217, 164, 65, 0) 68%);
 }
 
-/* Services + FAQ: plain paper grain only (body), nothing competing
-   with the cards. */
+/* Services + FAQ: transparent, so the body graph-paper + grain
+   background shows through like every other light page. */
 .services-section, .faq-section { background: transparent; }
 
 /* Bento: faint blueprint grid, full-bleed, content column kept. */
 .features-section {
   max-width: none;
   background-color: rgba(245, 245, 244, 0.72);
-  background-image: var(--grid-blueprint);
-  background-size: 28px 28px;
+  background-image: var(--grid-blueprint), var(--paper-grain);
+  background-size: 28px 28px, 180px 180px;
 }
 .features-section > * { max-width: 1120px; margin-left: auto; margin-right: auto; }
 
@@ -1613,8 +1620,8 @@ label.check:has(input:checked) { border-color: var(--brand); background: var(--b
    the gold progress line is dotted, like a path to follow. */
 .how-section {
   max-width: none;
-  background-image: var(--dots-light);
-  background-size: 32px 32px;
+  background-image: var(--dots-light), var(--paper-grain);
+  background-size: 32px 32px, 180px 180px;
 }
 .how-section > * { max-width: 1120px; margin-left: auto; margin-right: auto; }
 .steps-wrap::before {
