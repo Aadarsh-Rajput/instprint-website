@@ -47,7 +47,7 @@ export default function Footer({ setView }) {
             <button onClick={() => setView('desk')}>Shop Desk for owners</button>
             <button onClick={() => setView('shops')}>Add your shop</button>
           </div>
-          <button className="btn primary footer-print-btn" onClick={() => setView('order')}>Print now</button>
+          <button className="footer-print-link" onClick={() => setView('order')}>Print now <span aria-hidden="true">→</span></button>
         </div>
 
         <div className="footer-brand">
