@@ -162,6 +162,21 @@ function BentoVisual({ kind }) {
         ))}
         <span className="bento-beam" />
       </span>
+      {/* Desktop only (hidden on mobile, where the card is already
+          compact): fills the tall 2-row card with an honest example. */}
+      <span className="bento-example">
+        <span className="bento-example-head">
+          <em>Example scan</em><strong>Saves ₹296</strong>
+        </span>
+        <span className="bento-example-rows">
+          <span><b>40</b>pages scanned</span>
+          <span className="is-colour"><b>3</b>colour pages</span>
+          <span><b>37</b>B/W pages</span>
+        </span>
+        <span className="bento-example-note">
+          Colour rate applies to 3 pages only — not all 40.
+        </span>
+      </span>
       <span className="bento-chip">Colour page found</span>
     </span>
   );
