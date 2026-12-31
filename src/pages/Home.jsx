@@ -18,6 +18,8 @@ const services = [
     icon: <><path d="M8 4h11v16H8z" /><path d="M8 7H5.5M8 11H5.5M8 15H5.5M8 19H5.5" /></> },
   { title: 'Lamination', note: 'Certificates & ID copies', price: '₹30', view: 'order',
     icon: <><rect x="4" y="4" width="16" height="16" rx="2" /><rect x="8" y="8" width="8" height="8" rx="1" /></> },
+  { title: 'Stapling', note: 'Assignments & records', price: '₹5', view: 'order',
+    icon: <><path d="M5 19V8a3 3 0 0 1 3-3h11M5 19h14M8 19v-6" /></> },
   { title: 'Group printing', note: 'One code, clear bill split', price: 'From ₹2 / page', view: 'groups',
     icon: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 15.4c1.6.7 2.7 2.2 3.1 4.6" /></> },
 ];
@@ -31,6 +33,8 @@ const features = [
     icon: <><circle cx="8" cy="15.5" r="4.5" /><path d="m11.2 12.3 8.3-8.3M17 6.5l2.5 2.5M14 9.5l2 2" /></> },
   { title: 'Group bill split', text: 'Print together with one group code. Everyone sees their own share before ordering.',
     icon: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 15.4c1.6.7 2.7 2.2 3.1 4.6" /></> },
+  { title: 'Track from anywhere', text: 'Check your order status with your order code and phone number, no account needed.',
+    icon: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></> },
   { title: 'Shop Desk queue', text: 'Owners see every order in one queue and move it from Placed to Ready.',
     icon: <><path d="M4 10V4h16v6M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" /><path d="M6 14h12v7H6zM9 17.5h6" /></> },
 ];
@@ -309,7 +313,7 @@ export default function Home({ setView }) {
         </div>
       </section>
 
-      <section className="section narrow">
+      <section className="section">
         <div className="section-head reveal"><h2>Common questions</h2></div>
         <div className="faq-list">
           {faqs.map(([q, a]) => (
