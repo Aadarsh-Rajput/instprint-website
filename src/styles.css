@@ -1281,3 +1281,58 @@ body.modal-open .back-to-top{opacity:0!important;pointer-events:none!important}
   .sheet{max-width:480px;border-radius:20px;padding:22px}
 }
 @media(prefers-reduced-motion:reduce){.sheet{animation:none}}
+
+/* Footer + shop alignment pass (desktop + mobile) */
+/* Footer columns: heading -> links -> text -> action, so Explore and
+   For shops links start on the same line in both columns. */
+.footer-col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.footer-col .footer-heading { order: 1; }
+.footer-col .footer-links { order: 2; width: 100%; }
+.footer-col .footer-col-text { order: 3; margin: 10px 0 0; }
+.footer-col .footer-print-link { order: 4; }
+.footer-top { align-items: start; }
+.footer-links button { width: 100%; }
+.footer-brand { min-width: 0; }
+.footer-brand p { max-width: 40ch; }
+.footer-share, .footer-print-link { min-height: 44px; }
+
+/* Shop band: centered content block on laptop and phone */
+.band-inner { text-align: center; }
+.band-inner h2 { text-wrap: balance; max-width: 22ch; margin-inline: auto; }
+.band-inner .lead { margin-inline: auto; text-wrap: balance; }
+.band-inner .hero-actions { justify-content: center; }
+
+/* Shops page: "Campus print shops" heading centered */
+.shops-page > h1 { text-align: center; text-wrap: balance; }
+.shops-page .empty-state { margin-inline: auto; }
+
+@media (max-width: 719px) {
+  /* Footer: Explore | For shops equal columns, brand full width below */
+  .footer-top {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 20px;
+    padding-block: 36px 28px;
+  }
+  .footer-links button { min-height: 44px; padding: 6px 0; }
+  .footer-brand {
+    grid-column: 1 / -1;
+    border-top: 1px solid rgba(255,255,255,.14);
+    padding-top: 24px;
+    gap: 10px;
+    justify-items: start;
+  }
+  .footer-brand p { max-width: 44ch; }
+  .footer-share { min-width: 160px; justify-content: center; }
+  /* Wordmark: one centered word, no stretched letter gaps, no clipping */
+  .footer-wordmark {
+    font-size: clamp(2.9rem, 15vw, 4.5rem);
+    padding-block: 18px 24px;
+    text-align: center;
+  }
+  .footer-wordmark > span { justify-content: center; }
+  /* Shop band phone: centered heading/copy, full-width stacked CTAs */
+  .band-inner { padding-block: 40px; }
+  .band-inner .hero-actions .btn { flex: 1 1 100%; justify-content: center; }
+  /* Shops page phone: cards in one centered column */
+  .shops-page .grid.three { max-width: 520px; margin-inline: auto; }
+}
