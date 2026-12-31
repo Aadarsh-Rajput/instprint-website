@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import ShareButton from './ShareButton.jsx';
 import Logo from './Logo.jsx';
 
-const WORD = 'InstPrint';
-
 export default function Footer({ setView }) {
   const wordRef = useRef(null);
   const [revealed, setRevealed] = useState(false);
@@ -67,14 +65,11 @@ export default function Footer({ setView }) {
         aria-label="InstPrint"
         role="img"
       >
-        <span aria-hidden="true">
-          {WORD.split('').map((letter, i) => (
-            <span key={i} className="footer-letter" style={{ transitionDelay: `${i * 55}ms` }}>
-              {letter}
-            </span>
-          ))}
-          <span className="footer-wordmark-dot" />
-        </span>
+        <svg aria-hidden="true" viewBox="0 0 940 175" preserveAspectRatio="xMidYMid meet">
+          <text x="0" y="140" textLength="940" lengthAdjust="spacingAndGlyphs">
+            InstPrint<tspan className="footer-wordmark-dot-text">.</tspan>
+          </text>
+        </svg>
       </div>
     </footer>
   );

@@ -2143,3 +2143,35 @@ main{scroll-margin-top:88px}
   }
   .hero-rates>span{min-height:24px}
 }
+
+/* Footer wordmark: fills the full container line edge-to-edge (the old
+   full-space look) on laptop and mobile. SVG textLength stretches
+   "InstPrint." to exactly the container width at any viewport, so it
+   never clips or overflows and the gold dot stays attached. */
+.footer-wordmark{
+  width:min(var(--container),calc(100% - 2.5rem));
+  margin-inline:auto;padding-block:20px 32px;
+  overflow:visible;text-align:center;
+}
+.footer-wordmark svg{
+  display:block;width:100%;height:auto;
+  opacity:.25;transform:translateY(.12em);
+  transition:opacity .5s ease,transform .5s ease;
+}
+.footer-wordmark.revealed svg{opacity:1;transform:none}
+.footer-wordmark text{
+  font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;
+  font-size:175px;font-weight:500;letter-spacing:-.02em;
+  fill:#fafaf9;
+}
+.footer-divider{border-top:1px solid rgba(255,255,255,.10)}
+.footer-wordmark-dot-text{fill:var(--accent-light)}
+@media(max-width:719px){
+  .footer-wordmark{
+    width:calc(100% - 2rem);
+    padding-block:16px 8px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .footer-wordmark svg{transition:none;transform:none;opacity:1}
+}
