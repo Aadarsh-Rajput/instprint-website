@@ -1000,3 +1000,87 @@ button.stationery-card:focus-visible,.variant-chip:focus-visible{outline:2px sol
 }
 @media(prefers-reduced-motion:reduce){.stationery-detail{animation:none}.variant-chip{transition:none}}
 @media(prefers-reduced-transparency:reduce){.stationery-detail{background:#fff}.variant-chip.selected{background:var(--accent)}}
+
+/* Calculator rebalance: equal-height zones, compact tiles, footer bar.
+   Left print setup + summary fills its column; right breakdown +
+   stationery; total/savings/CTA span the full width underneath. */
+.calc-card{grid-template-areas:"controls result" "footer footer";gap:14px;padding:16px;align-items:stretch}
+.calc-controls{grid-area:controls;display:flex;flex-direction:column;min-width:0}
+.calc-result{grid-area:result;display:flex;flex-direction:column;min-width:0}
+.calc-footer{grid-area:footer}
+.calc-presets{padding-bottom:10px}
+.preset-chip{min-height:44px;padding:8px 16px}
+.stepper-row{min-height:48px;padding-block:2px}
+.stepper button{width:44px;height:44px}
+.stepper-value{min-width:42px}
+.calc-field{gap:6px;padding-block:10px}
+.seg-btn{min-height:44px;padding:8px 10px;font-size:.9rem}
+.calc-lines li{padding-block:5px;font-size:.9rem;gap:12px}
+.calc-lines li>span:first-child{min-width:0}
+.calc-lines li>span:last-child{white-space:nowrap}
+.calc-summary{margin-top:12px;padding:12px 14px;border:1px solid rgba(161,98,7,.28);border-radius:14px;background:linear-gradient(135deg,rgba(255,251,235,.9),rgba(255,255,255,.6))}
+.calc-summary-title{display:block;font-weight:700;font-size:.9rem;margin-bottom:8px}
+.calc-summary-chips{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.calc-summary-chips li{font-size:.82rem;color:var(--muted);background:rgba(255,255,255,.75);border:1px solid var(--line);border-radius:999px;padding:5px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calc-summary-chips strong{color:var(--ink);font-variant-numeric:tabular-nums}
+.calc-summary-note{margin:10px 0 0;font-size:.85rem;color:var(--muted);line-height:1.45}
+.calc-summary-note strong{color:var(--accent-hover)}
+.stationery{margin-top:auto;padding-top:12px}
+.stationery-head{margin-bottom:8px}
+.stationery-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+button.stationery-card{display:flex;align-items:center;gap:9px;min-height:60px;padding:8px 10px;border-radius:12px}
+.stationery-icon{width:30px;height:30px;flex:none;border-radius:9px}
+.stationery-icon svg{width:18px;height:18px}
+.stationery-meta{display:grid;gap:1px;min-width:0;line-height:1.2}
+.stationery-name{margin-top:0;font-size:.9rem;white-space:nowrap}
+.stationery-price{font-size:.8rem;white-space:nowrap}
+.stationery-badge{top:-7px;right:-4px;z-index:1}
+.stationery-detail{display:flex;flex-direction:column;margin-top:10px;padding:12px}
+.stationery-detail-head{margin-bottom:8px}
+.variant-chips{gap:6px}
+.variant-chip{min-height:44px;padding:6px 10px;border-radius:11px;font-size:.85rem}
+.stationery-detail-foot{margin-top:auto;padding-top:10px;flex-wrap:wrap;gap:8px 12px}
+.stationery-line-price{flex:1 1 150px;min-width:0}
+.qty-stepper.detail-qty button{width:44px;height:44px}
+.stationery-punch-hint{margin-top:8px}
+.calc-footer{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));z-index:6;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 14px;padding:10px 12px;border:1px solid rgba(161,98,7,.35);border-radius:14px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);box-shadow:0 12px 28px rgba(28,25,23,.14)}
+.calc-footer .calc-total{border-top:0;padding-top:0;margin-top:0;display:grid;gap:0;line-height:1.15}
+.calc-footer .calc-total span{font-size:.78rem;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.calc-footer .calc-total strong{font-size:1.35rem}
+.calc-footer .calc-savings{display:none;margin:0;font-size:.85rem;line-height:1.4}
+.calc-cta{justify-self:end;min-height:48px;padding:10px 16px;font-size:.95rem;white-space:nowrap}
+@media(min-width:720px){
+  .calc-card{grid-template-columns:.92fr 1.08fr;gap:16px 28px;padding:20px}
+  .preset-chip{min-height:38px;padding:6px 16px;font-size:.9rem}
+  .stepper-row{min-height:43px}
+  .stepper button{width:38px;height:38px}
+  .calc-field{padding-block:8px}
+  .seg-btn{min-height:38px;padding:6px 8px}
+  .calc-summary{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:96px}
+  .stationery-grid{grid-template-columns:repeat(4,1fr)}
+  button.stationery-card{min-height:58px;padding:8px 9px;gap:8px}
+  .stationery-name{font-size:.85rem;letter-spacing:-.01em}
+  .stationery-price{font-size:.76rem}
+  .stationery-detail{min-height:226px}
+  .variant-chip{min-height:40px}
+  .qty-stepper.detail-qty button{width:40px;height:40px}
+  .calc-footer{position:static;display:flex;gap:20px;padding:14px 2px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+  .calc-footer .calc-savings{display:block;flex:1;min-width:0}
+  .calc-cta{min-width:220px;padding-inline:22px}
+}
+@media(max-width:719px){
+  .calc-presets{flex-wrap:nowrap;overflow:visible}
+  .preset-chip{flex:1 1 0}
+  .seg-btn{white-space:normal;text-align:center;line-height:1.2}
+  .calc-summary-chips li{white-space:normal}
+  .stationery-detail-foot{align-items:center}
+}
+@media(prefers-reduced-transparency:reduce){.calc-footer{background:#fff}.calc-summary{background:#fff}}
+
+/* Hero example card: chips row + compact lines for the extra options */
+.product-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
+.product-chips span{font-size:.75rem;font-weight:650;color:var(--accent-hover);background:rgba(161,98,7,.08);border:1px solid rgba(161,98,7,.25);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.product-file{padding-block:12px}
+.product-lines>div{padding-block:6px;font-size:.9rem}
+.product-lines dt{min-width:0}
+.product-status{margin-top:12px;padding:10px 14px}

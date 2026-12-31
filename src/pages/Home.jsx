@@ -132,7 +132,7 @@ function Stepper({ label, value, onChange, min = 0, max = 500 }) {
       <div className="stepper">
         <button type="button" aria-label={`Decrease ${label}`} disabled={value <= min}
           onClick={() => onChange(clamp(value - 1))}>−</button>
-        <span className="stepper-value" key={value}>{value}</span>
+        <span className="stepper-value" key={value} aria-live="polite">{value}</span>
         <button type="button" aria-label={`Increase ${label}`} disabled={value >= max}
           onClick={() => onChange(clamp(value + 1))}>+</button>
       </div>
@@ -241,6 +241,9 @@ function PriceCalculator({ setView }) {
   const [selItem, setSelItem] = useState('pen');
   const [selVariant, setSelVariant] = useState(
     () => Object.fromEntries(STATIONERY.map(({ id, variants }) => [id, variants[0].id])));
+  // Finish auto-switched by a ring/lever file, restored when the last
+  // punch-needing file leaves the cart (unless the user changed it since).
+  const punchAutoFinish = useRef(null);
   const duplex = sides === 'duplex';
   const sizeMult = size === 'A3' ? 2 : 1;
   const bwRate = (duplex ? 1.5 : RATES.bw) * sizeMult;
@@ -265,12 +268,20 @@ function PriceCalculator({ setView }) {
   const savings = allColourTotal - printTotal;
   const setQty = (item, variant, qty) => {
     const next = Math.min(10, Math.max(0, qty));
-    setCart((c) => ({ ...c, [`${item.id}:${variant.id}`]: next }));
-    // Ring / lever arch files need punched pages: turn free punching on,
-    // and drop spiral binding (the file holds the pages instead).
-    if (variant.punch && next > 0) {
-      setPunching(true);
-      if (finish === 'spiral') setFinish('staple');
+    const nextCart = { ...cart, [`${item.id}:${variant.id}`]: next };
+    setCart(nextCart);
+    const stillNeedsPunch = STATIONERY.some(({ id, variants }) =>
+      variants.some((v) => v.punch && (nextCart[`${id}:${v.id}`] || 0) > 0));
+    // Ring / lever arch files need punched pages: free punching turns on
+    // via needsPunch (not the manual toggle, so removing the file turns it
+    // back off), and spiral binding drops to staple — the file holds the
+    // pages instead. Removing the last such file restores the old finish.
+    if (variant.punch && next > 0 && finish === 'spiral') {
+      punchAutoFinish.current = 'spiral';
+      setFinish('staple');
+    } else if (!stillNeedsPunch && punchAutoFinish.current) {
+      if (finish === 'staple') setFinish(punchAutoFinish.current);
+      punchAutoFinish.current = null;
     }
   };
   const sheets = copies * Math.ceil(pages / (duplex ? 2 : 1));
@@ -280,6 +291,10 @@ function PriceCalculator({ setView }) {
   const applyPreset = (p) => {
     setPages(p.pages); setColour(p.colour); setSides(p.sides);
     setFinish(p.finish); setSize('A4'); setCopies(1); setPunching(false); setCart({});
+    // Reset the stationery picker too, so no variant stays selected at qty 0.
+    setSelItem('pen');
+    setSelVariant(Object.fromEntries(STATIONERY.map(({ id, variants }) => [id, variants[0].id])));
+    punchAutoFinish.current = null;
   };
   return (
     <div className="calc-card reveal">
@@ -302,15 +317,30 @@ function PriceCalculator({ setView }) {
           value={size} onChange={setSize}
           options={[['A4', 'A4'], ['A3', 'A3']]} />
         </div>
-        <Segmented label="Finish" hint="per copy"
+        <Segmented label="Finish" hint={needsPunch ? 'per copy · spiral off while a ring / lever file is added' : 'per copy'}
           value={finish} onChange={(v) => { setFinish(v); if (v === 'spiral') setPunching(false); }}
-          options={FINISHES.map(([v, text, price]) => [v, price ? `${text} ${fmtMoney(price)}` : text])} />
+          options={FINISHES.map(([v, text, price]) => [v, price ? `${text} ${fmtMoney(price)}` : text,
+            v === 'spiral' && needsPunch])} />
         <Segmented label="Hole punching"
           hint={finish === 'spiral' ? 'not needed with spiral binding'
             : needsPunch ? 'free with your ring / lever file' : 'for file, per copy'}
           value={punchOn ? 'punch' : 'none'}
           onChange={(v) => setPunching(v === 'punch')}
-          options={[['none', 'None'], ['punch', '2-hole punching — Free', finish === 'spiral']]} />
+          options={[['none', 'None', needsPunch], ['punch', '2-hole punching — Free', finish === 'spiral']]} />
+        <div className="calc-summary" aria-label="Print summary">
+          <span className="calc-summary-title">Your print</span>
+          <ul className="calc-summary-chips">
+            <li><strong>{pages}</strong> pages{copies > 1 ? ` × ${copies} copies` : ''}</li>
+            <li><strong>{bwPages}</strong> B/W · <strong>{colour}</strong> colour</li>
+            <li><strong>{sheets}</strong> sheet{sheets === 1 ? '' : 's'} · {size} · {duplex ? 'back-to-back' : 'single side'}</li>
+            <li>{finish === 'none' ? 'No finish' : finishLabel.replace(' — Free', '')}
+              {punchOn ? ' · 2-hole punching free' : ''}</li>
+          </ul>
+          {savings > 0
+            ? <p className="calc-summary-note">Colour scan: only {colour} of {pages} pages pay the
+                colour rate — you save <strong>{fmtMoney(savings)}</strong>.</p>
+            : <p className="calc-summary-note">Every page is colour, so every page pays the colour rate.</p>}
+        </div>
       </div>
       <div className="calc-result">
         <ul className="calc-lines">
@@ -346,8 +376,10 @@ function PriceCalculator({ setView }) {
                   onClick={() => setSelItem(item.id)}>
                   {qty > 0 && <span className="stationery-badge" aria-hidden="true">{qty}</span>}
                   <span className="stationery-icon"><svg {...iconProps}>{item.icon}</svg></span>
-                  <span className="stationery-name">{item.name}</span>
-                  <span className="stationery-price">from {fmtMoney(from)}</span>
+                  <span className="stationery-meta">
+                    <span className="stationery-name">{item.name}</span>
+                    <span className="stationery-price">from {fmtMoney(from)}</span>
+                  </span>
                 </button>
               );
             })}
@@ -360,7 +392,7 @@ function PriceCalculator({ setView }) {
               <div className="stationery-detail" key={item.id}>
                 <div className="stationery-detail-head">
                   <span className="stationery-detail-title">{item.name}</span>
-                  <small>{qty > 0 ? `Added · ${fmtMoney(qty * variant.price)}` : 'Pick a type, then add'}</small>
+                  <small>{qty > 0 ? `Added · ${fmtMoney(qty * variant.price)}` : 'Not added yet — pick a type, tap +'}</small>
                 </div>
                 <div className="variant-chips" role="group" aria-label={`${item.name} options`}>
                   {item.variants.map((v) => {
@@ -380,7 +412,7 @@ function PriceCalculator({ setView }) {
                   <span className="stationery-line-price">
                     {qty > 0
                       ? <>{variant.label} × {qty} · <strong>{fmtMoney(qty * variant.price)}</strong></>
-                      : <>{variant.label} · {fmtMoney(variant.price)} each</>}
+                      : <>Selected: {variant.label} · {fmtMoney(variant.price)} each</>}
                   </span>
                   <div className="qty-stepper detail-qty">
                     <button type="button" aria-label={`Decrease ${item.name} ${variant.label} quantity`}
@@ -402,15 +434,16 @@ function PriceCalculator({ setView }) {
             );
           })()}
         </div>
+      </div>
+      <div className="calc-footer">
         <p className="calc-total"><span>Total</span><strong><AnimatedAmount value={total} /></strong></p>
-        {savings > 0 && (
-          <p className="calc-savings">
-            Colour scan saves you <strong>{fmtMoney(savings)}</strong> vs printing
-            all {pages} pages in colour ({fmtMoney(allColourTotal)}).
-          </p>
-        )}
-        <button className="btn primary big block" onClick={() => setView('order')}>Order at this price <span className="btn-arrow" aria-hidden="true">→</span></button>
-        <p className="hint calc-hint">Usual campus rates. Your shop total is confirmed before ordering.</p>
+        <p className="calc-savings">
+          {savings > 0
+            ? <>Colour scan saves <strong>{fmtMoney(savings)}</strong> vs all-colour ({fmtMoney(allColourTotal)}). </>
+            : null}
+          Usual campus rates — shop total confirmed before ordering.
+        </p>
+        <button className="btn primary big calc-cta" onClick={() => setView('order')}>Order at this price <span className="btn-arrow" aria-hidden="true">→</span></button>
       </div>
     </div>
   );
@@ -421,7 +454,7 @@ function PriceCalculator({ setView }) {
 function ProductPanel() {
   return (
     <div className="product-panel hero-anim" style={{ animationDelay: '120ms' }} role="img"
-      aria-label="Example InstPrint order: DBMS Assignment PDF, 12 pages with 3 colour pages, total 88 rupees, ready to collect with OTP 4821">
+      aria-label="Example InstPrint order: DBMS Assignment PDF, 12 pages with 3 colour pages, A4 single side, staple and 2-hole punching free, ring file and Cello Butterflow pen added, total 118 rupees, ready to collect with OTP 4821">
       <div className="product-panel-head" aria-hidden="true">
         <span className="product-panel-title">InstPrint order</span>
         <span className="product-panel-example">Example order</span>
@@ -435,11 +468,17 @@ function ProductPanel() {
           <span>12 pages · 3 colour pages</span>
         </span>
       </div>
+      <p className="product-chips" aria-hidden="true">
+        <span>A4</span><span>Single side</span><span>Stationery added</span>
+      </p>
       <dl className="product-lines" aria-hidden="true">
         <div><dt>B/W pages <span>9 × ₹2</span></dt><dd>₹18</dd></div>
         <div><dt>Colour pages <span>3 × ₹10</span></dt><dd>₹30</dd></div>
-        <div><dt>Spiral binding</dt><dd>₹40</dd></div>
-        <div className="product-total"><dt>Total</dt><dd>₹88</dd></div>
+        <div><dt>Staple</dt><dd>Free</dd></div>
+        <div><dt>2-hole punching</dt><dd>Free</dd></div>
+        <div><dt>Ring file</dt><dd>₹60</dd></div>
+        <div><dt>Cello Butterflow pen</dt><dd>₹10</dd></div>
+        <div className="product-total"><dt>Total</dt><dd>₹118</dd></div>
       </dl>
       <div className="product-status" aria-hidden="true">
         <span className="product-ready">
@@ -472,6 +511,8 @@ export default function Home({ setView }) {
               <span>B/W <strong>₹2</strong>/page</span>
               <span>Colour <strong>₹10</strong>/page</span>
               <span>Binding <strong>₹40</strong></span>
+              <span>Staple &amp; punching <strong>Free</strong></span>
+              <span>Stationery from <strong>₹5</strong></span>
             </p>
           </div>
           <ProductPanel />
