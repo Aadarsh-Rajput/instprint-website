@@ -588,6 +588,7 @@ export default function Home({ setView }) {
       <section className="hero">
         <div className="hero-inner">
           <div className="hero-copy">
+            <p className="hero-eyebrow hero-anim">Campus printing, without the queue</p>
             <h1 className="hero-anim">From PDF to paper. Fast.</h1>
             <p className="hero-sub hero-anim" style={{ animationDelay: '60ms' }}>
               Upload from your phone, see the exact price, and collect from
@@ -630,6 +631,7 @@ export default function Home({ setView }) {
 
       <section className="section">
         <div className="section-head reveal"><h2>Built for campus printing</h2></div>
+        <p className="section-sub mobile-sub reveal">Students skip the queue. Shops get orders ready to print.</p>
         <div className="feature-grid">
           {features.map((f) => (
             <article className="feature-item reveal" key={f.title}>
@@ -652,6 +654,7 @@ export default function Home({ setView }) {
 
       <section className="section">
         <div className="section-head reveal"><h2>How it works</h2></div>
+        <p className="section-sub mobile-sub reveal">Four steps, from your phone to the shop counter.</p>
         <ol className="steps-list">
           {steps.map(([title, text], i) => (
             <li className="step-row reveal" key={title}>

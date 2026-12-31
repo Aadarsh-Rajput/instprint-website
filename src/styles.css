@@ -1585,3 +1585,73 @@ body.modal-open .back-to-top{opacity:0!important;pointer-events:none!important}
   .btn:active:not(:disabled) { transform: none; }
   .reveal.will-reveal { opacity: 1; transform: none; }
 }
+
+/* ===== Curated mobile professional polish (<720 only) =====
+   Taste/Unslop: hierarchy + rhythm, no new decoration.
+   Vercel: 44px targets, focus, contrast, no layout shift. */
+.hero-eyebrow, .mobile-sub { display: none; }
+@media (max-width: 719px) {
+  .hero-eyebrow {
+    display: block; margin: 0 0 12px;
+    font-size: .75rem; font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase; color: #d9a441;
+  }
+  .mobile-sub { display: block; }
+  /* Typography hierarchy */
+  .hero h1 { letter-spacing: -0.025em; text-wrap: balance; }
+  .hero-sub { color: rgba(250,250,249,.82); text-wrap: pretty; }
+  h2 { letter-spacing: -0.02em; line-height: 1.15; text-wrap: balance; }
+  h3 { letter-spacing: -0.01em; }
+  .section-sub { line-height: 1.55; text-wrap: pretty; }
+  .section-head { align-items: center; }
+  .section-head .text-link { min-height: 44px; flex: none; }
+  /* First screen premium spacing + rates strip */
+  .hero-inner { padding-block: 30px 34px; gap: 24px; }
+  .hero-rates {
+    border-top: 1px solid rgba(250,250,249,.16);
+    color: rgba(250,250,249,.78); row-gap: 8px;
+  }
+  .hero-rates strong { color: #fff; font-variant-numeric: tabular-nums; }
+  .product-panel { border: 1px solid rgba(255,255,255,.14); }
+  .product-lines dd, .product-total dd { font-variant-numeric: tabular-nums; }
+  .product-status { border-radius: 12px; }
+  /* Section rhythm + card system */
+  .home .section { padding-block: 20px; }
+  .service-card, .feature-item, .faq-list details, .card, .shop-card {
+    border-radius: 16px; border: 1px solid rgba(28,25,23,.09);
+  }
+  .service-card { min-height: 92px; align-content: start; }
+  .service-price { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .feature-item p, .step-row p { text-wrap: pretty; }
+  .step-num { flex: none; font-variant-numeric: tabular-nums; }
+  .step-row:last-child { border-bottom: 0; }
+  .faq-list summary { line-height: 1.4; }
+  /* Calculator / stationery alignment */
+  .calc-col { border-radius: 16px; }
+  .calc-lines li, .cart-strip, .shop-from { font-variant-numeric: tabular-nums; }
+  .shop-card { align-content: start; }
+  .shop-add { min-height: 44px; }
+  /* Header / bottom nav professional glass */
+  .site-header { border-bottom: 1px solid rgba(28,25,23,.07); }
+  .bottom-nav {
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    border: 1px solid rgba(217,164,65,.28);
+  }
+  .bottom-link { font-weight: 600; color: rgba(250,250,249,.72); }
+  .bottom-link.active { color: #f3c96b; box-shadow: inset 0 0 0 1px rgba(217,164,65,.35); }
+  /* Footer compact aligned */
+  .footer-heading { letter-spacing: .12em; }
+  .footer-links button { font-weight: 550; }
+  /* Focus visibility */
+  button:focus-visible, a:focus-visible, summary:focus-visible,
+  input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid #a16207; outline-offset: 2px;
+  }
+  .bottom-link:focus-visible, .footer-links button:focus-visible {
+    outline-color: #d9a441;
+  }
+}
+@media (prefers-reduced-transparency: reduce) and (max-width: 719px) {
+  .site-header { background: #fafaf9; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .bottom-nav { background: #1c1917; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
