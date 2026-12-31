@@ -154,7 +154,7 @@ const PRESETS = [
 // Stationery variants: Indian campus brands/types. Cart keys are
 // "itemId:variantId" so multiple variants of one item stay distinct lines.
 const STATIONERY = [
-  { id: 'pen', name: 'Pen',
+  { id: 'pen', cat: 'Writing', name: 'Pen',
     icon: <><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></>,
     variants: [
       { id: 'cello-butterflow-blue', label: 'Cello Butterflow', sub: 'Ball pen · Blue', price: 10 },
@@ -163,7 +163,7 @@ const STATIONERY = [
       { id: 'cello-gel-blue', label: 'Cello Gel', sub: 'Gel pen · Blue', price: 20 },
       { id: 'classmate-gel-black', label: 'Classmate Gel', sub: 'Gel pen · Black', price: 20 },
     ] },
-  { id: 'pencil', name: 'Pencil',
+  { id: 'pencil', cat: 'Writing', name: 'Pencil',
     icon: <><path d="m14.5 5.5 4 4L8 20H4v-4Z" /><path d="m12.5 7.5 4 4" /></>,
     variants: [
       { id: 'nataraj', label: 'Nataraj', sub: 'HB pencil', price: 5 },
@@ -171,7 +171,7 @@ const STATIONERY = [
       { id: 'classmate', label: 'Classmate', sub: 'HB pencil', price: 8 },
       { id: 'faber-castell', label: 'Faber-Castell', sub: 'HB pencil', price: 10 },
     ] },
-  { id: 'notebook', name: 'Notebook',
+  { id: 'notebook', cat: 'Paper', name: 'Notebook',
     icon: <><path d="M6 3h13v18H6z" /><path d="M6 7H4M6 12H4M6 17H4M10 8h5" /></>,
     variants: [
       { id: 'classmate-40', label: 'Classmate · 40 pages', sub: 'Single line', price: 35 },
@@ -180,7 +180,7 @@ const STATIONERY = [
       { id: 'camlin-100', label: 'Camlin · 100 pages', sub: 'Single line', price: 55 },
       { id: 'classmate-200', label: 'Classmate · 200 pages', sub: 'Single line', price: 110 },
     ] },
-  { id: 'file', name: 'File',
+  { id: 'file', cat: 'Files', name: 'File',
     icon: <><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></>,
     variants: [
       { id: 'transparent-button', label: 'Transparent button file', sub: 'No punching needed', price: 25 },
@@ -188,14 +188,14 @@ const STATIONERY = [
       { id: 'ring', label: 'Ring file', sub: 'Needs punching — free', price: 60, punch: true },
       { id: 'lever-arch', label: 'Lever arch file', sub: 'Needs punching — free', price: 90, punch: true },
     ] },
-  { id: 'scale', name: 'Scale',
+  { id: 'scale', cat: 'Desk', name: 'Scale',
     icon: <><rect x="2.5" y="9" width="19" height="6" rx="1" /><path d="M7 9v3M11 9v3M15 9v3M19 9v3" /></>,
     variants: [
       { id: 'camlin-30', label: 'Camlin 30 cm', sub: 'Plastic scale', price: 20 },
       { id: 'classmate-30', label: 'Classmate 30 cm', sub: 'Plastic scale', price: 25 },
       { id: 'steel-30', label: 'Steel scale 30 cm', sub: 'Metal scale', price: 40 },
     ] },
-  { id: 'highlighter', name: 'Highlighter',
+  { id: 'highlighter', cat: 'Writing', name: 'Highlighter',
     icon: <><path d="m9 11 6-7 4 4-6 7H9Z" /><path d="M9 11l-4 4v4h4l4-4M5 21h14" /></>,
     variants: [
       { id: 'camlin-yellow', label: 'Camlin · Yellow', price: 25, dot: '#facc15' },
@@ -204,7 +204,7 @@ const STATIONERY = [
       { id: 'camlin-blue', label: 'Camlin · Blue', price: 25, dot: '#38bdf8' },
       { id: 'faber-yellow', label: 'Faber-Castell · Yellow', price: 35, dot: '#facc15' },
     ] },
-  { id: 'sticky', name: 'Sticky notes',
+  { id: 'sticky', cat: 'Paper', name: 'Sticky notes',
     icon: <><path d="M5 3h14v11l-5 5H5z" /><path d="M19 14h-5v5" /></>,
     variants: [
       { id: 'small-yellow', label: 'Small 3×3 · Yellow', sub: '100 sheets', price: 30, dot: '#fde047' },
@@ -212,7 +212,50 @@ const STATIONERY = [
       { id: 'big-yellow', label: 'Big 3×5 · Yellow', sub: '100 sheets', price: 50, dot: '#fde047' },
       { id: 'big-pink', label: 'Big 3×5 · Pink', sub: '100 sheets', price: 50, dot: '#f9a8d4' },
     ] },
+  { id: 'eraser', cat: 'Desk', name: 'Eraser',
+    icon: <><path d="m7 21-4.3-4.3a2.4 2.4 0 0 1 0-3.4l9.6-9.6a2.4 2.4 0 0 1 3.4 0l5.6 5.6a2.4 2.4 0 0 1 0 3.4L13 21" /><path d="M22 21H7" /><path d="m5 11 9 9" /></>,
+    variants: [
+      { id: 'nataraj', label: 'Nataraj', sub: 'Dust-free eraser', price: 5 },
+      { id: 'apsara', label: 'Apsara', sub: 'Dust-free eraser', price: 6 },
+    ] },
+  { id: 'sharpener', cat: 'Desk', name: 'Sharpener',
+    icon: <><path d="M4 4h16v16H4z" /><circle cx="12" cy="12" r="3.5" /><path d="M12 4v4.5M12 15.5V20" /></>,
+    variants: [
+      { id: 'nataraj', label: 'Nataraj', sub: 'Single hole', price: 8 },
+      { id: 'apsara', label: 'Apsara', sub: 'Long-point', price: 10 },
+    ] },
+  { id: 'geometry', cat: 'Desk', name: 'Geometry box',
+    icon: <><path d="M12 3 21 20H3Z" /><path d="M12 10l4.5 7h-9Z" /></>,
+    variants: [
+      { id: 'camlin', label: 'Camlin', sub: 'Full set · compass, divider, scales', price: 120 },
+      { id: 'classmate', label: 'Classmate', sub: 'Full set · compass, divider, scales', price: 150 },
+    ] },
+  { id: 'a4-sheets', cat: 'Paper', name: 'A4 sheets',
+    icon: <><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4M10 12h5M10 16h5" /></>,
+    variants: [
+      { id: 'pack-50', label: 'Pack of 50', sub: 'Plain A4 sheets', price: 120 },
+      { id: 'pack-100', label: 'Pack of 100', sub: 'Plain A4 sheets', price: 220 },
+    ] },
+  { id: 'chart', cat: 'Paper', name: 'Chart paper',
+    icon: <><rect x="3" y="4" width="18" height="16" rx="1" /><path d="M7 16v-5M12 16V8M17 16v-8" /></>,
+    variants: [
+      { id: 'white', label: 'White chart', sub: 'Full size sheet', price: 20 },
+      { id: 'coloured', label: 'Coloured chart', sub: 'Full size sheet · assorted', price: 25 },
+    ] },
+  { id: 'glue', cat: 'Desk', name: 'Glue stick',
+    icon: <><path d="M9 3h6v4H9zM8 7h8v14H8z" /><path d="M8 12h8" /></>,
+    variants: [
+      { id: 'fevicol-small', label: 'Fevicol · Small', sub: 'Glue stick', price: 15 },
+      { id: 'fevicol-big', label: 'Fevicol · Big', sub: 'Glue stick', price: 25 },
+    ] },
+  { id: 'correction', cat: 'Writing', name: 'Correction pen',
+    icon: <><path d="M5 19 15.5 8.5a2.1 2.1 0 0 1 3 3L8 22H5z" /><path d="m13.5 10.5 3 3" /></>,
+    variants: [
+      { id: 'camlin', label: 'Camlin', sub: 'Correction pen', price: 35 },
+      { id: 'flair', label: 'Flair', sub: 'Correction pen', price: 40 },
+    ] },
 ];
+const STATIONERY_CATS = ['All', 'Writing', 'Paper', 'Files', 'Desk'];
 
 function Segmented({ label, hint, value, options, onChange }) {
   return (
@@ -238,9 +281,14 @@ function PriceCalculator({ setView }) {
   const [finish, setFinish] = useState('spiral');
   const [punching, setPunching] = useState(false);
   const [cart, setCart] = useState({}); // { 'itemId:variantId': qty }
-  const [selItem, setSelItem] = useState('pen');
-  const [selVariant, setSelVariant] = useState(
-    () => Object.fromEntries(STATIONERY.map(({ id, variants }) => [id, variants[0].id])));
+  const [query, setQuery] = useState('');
+  const [cat, setCat] = useState('All');
+  // Stationery picker modal: item being chosen, its variant + qty draft.
+  const [modalItem, setModalItem] = useState(null);
+  const [modalVariant, setModalVariant] = useState(null);
+  const [modalQty, setModalQty] = useState(1);
+  const modalCloseRef = useRef(null);
+  const lastTriggerRef = useRef(null);
   // Finish auto-switched by a ring/lever file, restored when the last
   // punch-needing file leaves the cart (unless the user changed it since).
   const punchAutoFinish = useRef(null);
@@ -284,173 +332,281 @@ function PriceCalculator({ setView }) {
       punchAutoFinish.current = null;
     }
   };
+  const openModal = (item, event) => {
+    lastTriggerRef.current = event?.currentTarget || null;
+    // Reopen on an already-added variant so qty edits in place.
+    const added = item.variants.find((v) => (cart[`${item.id}:${v.id}`] || 0) > 0);
+    const variant = added || item.variants[0];
+    setModalItem(item);
+    setModalVariant(variant);
+    setModalQty(added ? cart[`${item.id}:${variant.id}`] : 1);
+  };
+  const closeModal = () => {
+    setModalItem(null);
+    lastTriggerRef.current?.focus?.();
+  };
+  useEffect(() => {
+    if (!modalItem) return undefined;
+    modalCloseRef.current?.focus();
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.body.classList.add('modal-open');
+    const onKey = (e) => { if (e.key === 'Escape') closeModal(); };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.body.classList.remove('modal-open');
+      document.removeEventListener('keydown', onKey);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modalItem]);
+  const visibleItems = STATIONERY.filter((item) => {
+    if (cat !== 'All' && item.cat !== cat) return false;
+    const q = query.trim().toLowerCase();
+    if (!q) return true;
+    return item.name.toLowerCase().includes(q)
+      || item.variants.some((v) => v.label.toLowerCase().includes(q));
+  });
   const sheets = copies * Math.ceil(pages / (duplex ? 2 : 1));
   const sheetsSaved = copies * pages - sheets;
   const activePreset = PRESETS.find(([, p]) => p.pages === pages && p.colour === colour
-    && p.sides === sides && p.finish === finish && size === 'A4' && copies === 1 && !punching && stationeryTotal === 0)?.[0];
+    && p.sides === sides && (p.finish === finish
+      || (needsPunch && p.finish === 'spiral' && finish === 'staple'))
+    && size === 'A4' && copies === 1 && !punching)?.[0];
   const applyPreset = (p) => {
+    // Presets change print only — the stationery cart stays as added.
     setPages(p.pages); setColour(p.colour); setSides(p.sides);
-    setFinish(p.finish); setSize('A4'); setCopies(1); setPunching(false); setCart({});
-    // Reset the stationery picker too, so no variant stays selected at qty 0.
-    setSelItem('pen');
-    setSelVariant(Object.fromEntries(STATIONERY.map(({ id, variants }) => [id, variants[0].id])));
-    punchAutoFinish.current = null;
+    setSize('A4'); setCopies(1); setPunching(false);
+    if (needsPunch && p.finish === 'spiral') {
+      // Ring/lever file in cart: staple holds pages in the file, free
+      // punching stays on; removing the file restores spiral.
+      punchAutoFinish.current = 'spiral';
+      setFinish('staple');
+    } else {
+      punchAutoFinish.current = null;
+      setFinish(p.finish);
+    }
   };
   return (
-    <div className="calc-card reveal">
-      <section className="calc-col calc-col-setup" aria-label="Step 1, print setup">
-        <div className="calc-col-head">
-          <span className="calc-step" aria-hidden="true">1</span>
-          <h3>Print setup</h3>
-          <small>{pages} pages · {sheets} sheet{sheets === 1 ? '' : 's'}</small>
+    <>
+      <div className="calc-card reveal">
+        <section className="calc-col calc-col-setup" aria-label="Print setup">
+          <div className="calc-col-head">
+            <span className="calc-step" aria-hidden="true">1</span>
+            <h3>Print setup</h3>
+            <small>{pages} pages · {sheets} sheet{sheets === 1 ? '' : 's'}</small>
+          </div>
+          <div className="calc-presets" role="group" aria-label="Quick presets">
+            {PRESETS.map(([name, p]) => (
+              <button key={name} type="button" aria-pressed={activePreset === name}
+                className={activePreset === name ? 'preset-chip selected' : 'preset-chip'}
+                onClick={() => applyPreset(p)}>{name}</button>
+            ))}
+          </div>
+          <p className="calc-preset-note">Presets change print only — stationery below stays.</p>
+          <Stepper label="Total pages" value={pages} min={1} onChange={(n) => { setPages(n); if (colour > n) setColour(n); }} />
+          <Stepper label="Colour pages" value={colour} max={pages} onChange={setColour} />
+          <Stepper label="Copies" value={copies} min={1} max={20} onChange={setCopies} />
+          <div className="calc-pair">
+            <Segmented label="Sides" hint={duplex ? `B/W ${fmtMoney(bwRate)}/side` : undefined}
+              value={sides} onChange={setSides}
+              options={[['single', 'Single side'], ['duplex', 'Back-to-back']]} />
+            <Segmented label="Paper size" hint={size === 'A3' ? 'print rates double' : undefined}
+              value={size} onChange={setSize}
+              options={[['A4', 'A4'], ['A3', 'A3']]} />
+          </div>
+          <Segmented label="Finish" hint={needsPunch ? 'per copy · spiral off while a ring / lever file is added' : 'per copy'}
+            value={finish} onChange={(v) => { setFinish(v); if (v === 'spiral') setPunching(false); }}
+            options={FINISHES.map(([v, text, price]) => [v, price ? `${text} ${fmtMoney(price)}` : text,
+              v === 'spiral' && needsPunch])} />
+          <Segmented label="Hole punching"
+            hint={finish === 'spiral' ? 'not needed with spiral binding'
+              : needsPunch ? 'free with your ring / lever file' : 'for file, per copy'}
+            value={punchOn ? 'punch' : 'none'}
+            onChange={(v) => setPunching(v === 'punch')}
+            options={[['none', 'None', needsPunch], ['punch', '2-hole punching — Free', finish === 'spiral']]} />
+          <p className="calc-free-note">Stapling and 2-hole punching are always <strong>free</strong>.</p>
+        </section>
+        <section className="calc-col calc-col-price" aria-label="Your price">
+          <div className="calc-col-head">
+            <span className="calc-step" aria-hidden="true">2</span>
+            <h3>Your price</h3>
+            <small>Exact, before you order</small>
+          </div>
+          <ul className="calc-lines">
+            <li><span>{bwPages} B/W {size} pages × {fmtMoney(bwRate)}{duplex ? ' (back-to-back)' : ''}</span><span>{fmtMoney(bwPages * bwRate)}</span></li>
+            <li><span>{colour} colour {size} pages × {fmtMoney(colourRate)}</span><span>{fmtMoney(colour * colourRate)}</span></li>
+            {finish !== 'none' && <li><span>{finishLabel === 'Spiral' ? 'Spiral binding' : finishLabel.replace(' — Free', '')}{copies > 1 && finishPrice > 0 ? ' (per copy)' : ''}</span><span>{finishPrice > 0 ? fmtMoney(finishPrice) : 'Free'}</span></li>}
+            {punchOn && <li><span>2-hole punching</span><span>Free</span></li>}
+            {copies > 1 && <li><span>× {copies} copies</span><span>{fmtMoney(perCopy)} each</span></li>}
+            <li className="calc-sheets">
+              <span>{sheets} sheet{sheets === 1 ? '' : 's'} used{duplex && sheetsSaved > 0 ? ` · saves ${sheetsSaved} sheet${sheetsSaved === 1 ? '' : 's'} vs single side` : ''}</span>
+              <span>{duplex ? 'Back-to-back' : 'Single side'}</span>
+            </li>
+            <li className="calc-subtotal"><span>Print subtotal</span><span>{fmtMoney(printTotal)}</span></li>
+            {stationeryTotal > 0 && (
+              <li className="calc-subtotal"><span>Stationery subtotal</span><span>{fmtMoney(stationeryTotal)}</span></li>
+            )}
+          </ul>
+          <p className="calc-savings">
+            {savings > 0
+              ? <>Colour scan: only {colour} of {pages} pages pay the colour rate — you save <strong>{fmtMoney(savings)}</strong> vs all-colour ({fmtMoney(allColourTotal)}).</>
+              : <>Every page is colour, so every page pays the colour rate.</>}
+          </p>
+          <div className="calc-price-foot">
+            <p className="calc-total"><span>Total</span><strong><AnimatedAmount value={total} /></strong></p>
+            <button className="btn primary big calc-cta" onClick={() => setView('order')}>Order at this price <span className="btn-arrow" aria-hidden="true">→</span></button>
+            <p className="calc-rates-note">Usual campus rates — B/W {fmtMoney(RATES.bw)}/page, colour {fmtMoney(RATES.colour)}/page, binding {fmtMoney(RATES.binding)}. Shop total confirmed before ordering.</p>
+          </div>
+        </section>
+      </div>
+
+      <section className="stationery-section" aria-label="Stationery">
+        <div className="stationery-section-head">
+          <div>
+            <h2>Stationery, ready with your print</h2>
+            <p className="stationery-section-sub">Indian brands at usual campus rates. Add what you need — it joins your total above.</p>
+          </div>
+          <label className="stationery-search">
+            <span className="visually-hidden">Search stationery</span>
+            <input type="search" value={query} placeholder="Search pen, notebook, Cello…"
+              onChange={(e) => setQuery(e.target.value)} />
+          </label>
         </div>
-        <div className="calc-presets" role="group" aria-label="Quick presets">
-          {PRESETS.map(([name, p]) => (
-            <button key={name} type="button" aria-pressed={activePreset === name}
-              className={activePreset === name ? 'preset-chip selected' : 'preset-chip'}
-              onClick={() => applyPreset(p)}>{name}</button>
+        <div className="stationery-cats" role="group" aria-label="Stationery categories">
+          {STATIONERY_CATS.map((c) => (
+            <button key={c} type="button" aria-pressed={cat === c}
+              className={cat === c ? 'stationery-cat selected' : 'stationery-cat'}
+              onClick={() => setCat(c)}>{c}</button>
           ))}
         </div>
-        <Stepper label="Total pages" value={pages} min={1} onChange={(n) => { setPages(n); if (colour > n) setColour(n); }} />
-        <Stepper label="Colour pages" value={colour} max={pages} onChange={setColour} />
-        <Stepper label="Copies" value={copies} min={1} max={20} onChange={setCopies} />
-        <div className="calc-pair">
-        <Segmented label="Sides" hint={duplex ? `B/W ${fmtMoney(bwRate)}/side` : undefined}
-          value={sides} onChange={setSides}
-          options={[['single', 'Single side'], ['duplex', 'Back-to-back']]} />
-        <Segmented label="Paper size" hint={size === 'A3' ? 'print rates double' : undefined}
-          value={size} onChange={setSize}
-          options={[['A4', 'A4'], ['A3', 'A3']]} />
-        </div>
-        <Segmented label="Finish" hint={needsPunch ? 'per copy · spiral off while a ring / lever file is added' : 'per copy'}
-          value={finish} onChange={(v) => { setFinish(v); if (v === 'spiral') setPunching(false); }}
-          options={FINISHES.map(([v, text, price]) => [v, price ? `${text} ${fmtMoney(price)}` : text,
-            v === 'spiral' && needsPunch])} />
-        <Segmented label="Hole punching"
-          hint={finish === 'spiral' ? 'not needed with spiral binding'
-            : needsPunch ? 'free with your ring / lever file' : 'for file, per copy'}
-          value={punchOn ? 'punch' : 'none'}
-          onChange={(v) => setPunching(v === 'punch')}
-          options={[['none', 'None', needsPunch], ['punch', '2-hole punching — Free', finish === 'spiral']]} />
-        <p className="calc-free-note">Stapling and 2-hole punching are always <strong>free</strong>.</p>
-      </section>
-      <section className="calc-col calc-col-stationery stationery" aria-label="Step 2, add stationery">
-        <div className="calc-col-head">
-          <span className="calc-step" aria-hidden="true">2</span>
-          <h3>Add stationery</h3>
-          <small>{stationeryTotal > 0 ? fmtMoney(stationeryTotal) : 'Indian brands'}</small>
-        </div>
-          <div className="stationery-grid" role="group" aria-label="Stationery items">
-            {STATIONERY.map((item) => {
+        {visibleItems.length === 0 ? (
+          <p className="stationery-empty">
+            Nothing matches “{query}”{cat !== 'All' ? ` in ${cat}` : ''}.{' '}
+            <button type="button" className="text-link" onClick={() => { setQuery(''); setCat('All'); }}>
+              Show everything
+            </button>
+          </p>
+        ) : (
+          <div className="shop-grid">
+            {visibleItems.map((item) => {
               const qty = itemQty(item.id);
               const from = Math.min(...item.variants.map((v) => v.price));
               return (
-                <button key={item.id} type="button" aria-pressed={selItem === item.id}
-                  aria-label={`${item.name}, from ${fmtMoney(from)}${qty ? `, ${qty} added` : ''}`}
-                  className={`stationery-card${selItem === item.id ? ' active' : ''}${qty > 0 ? ' selected' : ''}`}
-                  onClick={() => setSelItem(item.id)}>
-                  {qty > 0 && <span className="stationery-badge" aria-hidden="true">{qty}</span>}
-                  <span className="stationery-icon"><svg {...iconProps}>{item.icon}</svg></span>
-                  <span className="stationery-meta">
-                    <span className="stationery-name">{item.name}</span>
-                    <span className="stationery-price">from {fmtMoney(from)}</span>
-                  </span>
-                </button>
+                <article key={item.id}
+                  className={`shop-card${qty > 0 ? ' selected' : ''}`}
+                  onClick={(e) => openModal(item, e)}>
+                  {qty > 0 && <span className="shop-badge" aria-hidden="true">{qty}</span>}
+                  <span className="shop-icon"><svg {...iconProps}>{item.icon}</svg></span>
+                  <h3 className="shop-name">{item.name}</h3>
+                  <p className="shop-from">from {fmtMoney(from)}</p>
+                  <button type="button" className="shop-add"
+                    aria-label={`Add ${item.name}, from ${fmtMoney(from)}${qty ? `, ${qty} added` : ''}`}
+                    onClick={(e) => { e.stopPropagation(); openModal(item, e); }}>
+                    {qty > 0 ? 'Edit' : 'Add'}
+                  </button>
+                </article>
               );
             })}
           </div>
-          {(() => {
-            const item = STATIONERY.find((i) => i.id === selItem);
-            const variant = item.variants.find((v) => v.id === selVariant[item.id]) || item.variants[0];
-            const qty = cart[`${item.id}:${variant.id}`] || 0;
-            return (
-              <div className="stationery-detail" key={item.id}>
-                <div className="stationery-detail-head">
-                  <span className="stationery-detail-title">{item.name}</span>
-                  <small>{qty > 0 ? `Added · ${fmtMoney(qty * variant.price)}` : 'Not added yet — pick a type, tap +'}</small>
-                </div>
-                <div className="variant-chips" role="group" aria-label={`${item.name} options`}>
-                  {item.variants.map((v) => {
-                    const vQty = cart[`${item.id}:${v.id}`] || 0;
-                    return (
-                      <button key={v.id} type="button" aria-pressed={variant.id === v.id}
-                        className={variant.id === v.id ? 'variant-chip selected' : 'variant-chip'}
-                        onClick={() => setSelVariant((m) => ({ ...m, [item.id]: v.id }))}>
-                        {v.dot && <span className="variant-dot" style={{ background: v.dot }} aria-hidden="true" />}
-                        <span className="variant-label">{v.label}{v.sub && <small>{v.sub}</small>}</span>
-                        <span className="variant-price">{fmtMoney(v.price)}{vQty > 0 && <em> ×{vQty}</em>}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="stationery-detail-foot">
-                  <span className="stationery-line-price">
-                    {qty > 0
-                      ? <>{variant.label} × {qty} · <strong>{fmtMoney(qty * variant.price)}</strong></>
-                      : <>Selected: {variant.label} · {fmtMoney(variant.price)} each</>}
+        )}
+
+        <div className="cart-strip" aria-label="Stationery added">
+          {cartLines.length === 0 ? (
+            <p className="cart-empty">No stationery added yet — print total is <strong>{fmtMoney(printTotal)}</strong>.</p>
+          ) : (
+            <ul className="cart-lines">
+              {cartLines.map(({ item, variant, qty }) => (
+                <li key={`${item.id}:${variant.id}`} className="cart-line">
+                  <span className="cart-line-name">
+                    {item.name} · {variant.label}
+                    <small>{fmtMoney(variant.price)} each</small>
                   </span>
-                  <div className="qty-stepper detail-qty">
-                    <button type="button" aria-label={`Decrease ${item.name} ${variant.label} quantity`}
-                      disabled={qty <= 0} onClick={() => setQty(item, variant, qty - 1)}>−</button>
-                    <span className="stepper-value" key={qty}
-                      aria-label={`${item.name} ${variant.label} quantity ${qty}`}>{qty}</span>
-                    <button type="button" aria-label={`Increase ${item.name} ${variant.label} quantity`}
-                      disabled={qty >= 10} onClick={() => setQty(item, variant, qty + 1)}>+</button>
-                  </div>
-                </div>
-                {variant.punch && (
-                  <p className="stationery-punch-hint">
-                    {qty > 0
-                      ? 'Free 2-hole punching is on for your pages.'
-                      : 'This file needs punched pages — punching is free.'}
-                  </p>
-                )}
-              </div>
-            );
-          })()}
-      </section>
-      <section className="calc-col calc-col-price" aria-label="Step 3, your price">
-        <div className="calc-col-head">
-          <span className="calc-step" aria-hidden="true">3</span>
-          <h3>Your price</h3>
-          <small>Exact, before you order</small>
-        </div>
-        <ul className="calc-lines">
-          <li><span>{bwPages} B/W {size} pages × {fmtMoney(bwRate)}{duplex ? ' (back-to-back)' : ''}</span><span>{fmtMoney(bwPages * bwRate)}</span></li>
-          <li><span>{colour} colour {size} pages × {fmtMoney(colourRate)}</span><span>{fmtMoney(colour * colourRate)}</span></li>
-          {finish !== 'none' && <li><span>{finishLabel === 'Spiral' ? 'Spiral binding' : finishLabel.replace(' — Free', '')}{copies > 1 && finishPrice > 0 ? ' (per copy)' : ''}</span><span>{finishPrice > 0 ? fmtMoney(finishPrice) : 'Free'}</span></li>}
-          {punchOn && <li><span>2-hole punching</span><span>Free</span></li>}
-          {copies > 1 && <li><span>× {copies} copies</span><span>{fmtMoney(perCopy)} each</span></li>}
-          <li className="calc-sheets">
-            <span>{sheets} sheet{sheets === 1 ? '' : 's'} used{duplex && sheetsSaved > 0 ? ` · saves ${sheetsSaved} sheet${sheetsSaved === 1 ? '' : 's'} vs single side` : ''}</span>
-            <span>{duplex ? 'Back-to-back' : 'Single side'}</span>
-          </li>
-          {cartLines.map(({ item, variant, qty }) => (
-            <li key={`${item.id}:${variant.id}`}>
-              <span>{item.name} · {variant.label} × {qty}</span>
-              <span>{fmtMoney(qty * variant.price)}</span>
-            </li>
-          ))}
-          {stationeryTotal > 0 && (
-            <li className="calc-subtotal"><span>Stationery subtotal</span><span>{fmtMoney(stationeryTotal)}</span></li>
+                  <span className="cart-line-qty">
+                    <button type="button" aria-label={`Decrease ${item.name} ${variant.label}`}
+                      onClick={() => setQty(item, variant, qty - 1)}>−</button>
+                    <span aria-label={`Quantity ${qty}`}>{qty}</span>
+                    <button type="button" aria-label={`Increase ${item.name} ${variant.label}`}
+                      disabled={qty >= 10}
+                      onClick={() => setQty(item, variant, qty + 1)}>+</button>
+                  </span>
+                  <span className="cart-line-total">{fmtMoney(qty * variant.price)}</span>
+                  <button type="button" className="cart-remove"
+                    aria-label={`Remove ${item.name} ${variant.label}`}
+                    onClick={() => setQty(item, variant, 0)}>×</button>
+                </li>
+              ))}
+            </ul>
           )}
-        </ul>
-        <p className="calc-savings">
-          {savings > 0
-            ? <>Colour scan: only {colour} of {pages} pages pay the colour rate — you save <strong>{fmtMoney(savings)}</strong> vs all-colour ({fmtMoney(allColourTotal)}).</>
-            : <>Every page is colour, so every page pays the colour rate.</>}
-        </p>
-        <div className="calc-price-foot">
-          <p className="calc-total"><span>Total</span><strong><AnimatedAmount value={total} /></strong></p>
-          <button className="btn primary big calc-cta" onClick={() => setView('order')}>Order at this price <span className="btn-arrow" aria-hidden="true">→</span></button>
-          <p className="calc-rates-note">Usual campus rates — B/W {fmtMoney(RATES.bw)}/page, colour {fmtMoney(RATES.colour)}/page, binding {fmtMoney(RATES.binding)}. Shop total confirmed before ordering.</p>
+          <div className="cart-strip-foot">
+            <p className="cart-totals">
+              <span>Stationery <strong>{fmtMoney(stationeryTotal)}</strong></span>
+              <span>Grand total <strong>{fmtMoney(total)}</strong></span>
+            </p>
+            <button className="btn primary big cart-cta" onClick={() => setView('order')}>
+              Order at this price <span className="btn-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
         </div>
       </section>
-      <div className="calc-sticky-bar">
-        <p className="calc-total"><span>Total</span><strong><AnimatedAmount value={total} /></strong></p>
-        <button className="btn primary big calc-cta" onClick={() => setView('order')}>Order at this price <span className="btn-arrow" aria-hidden="true">→</span></button>
-      </div>
-    </div>
+
+      {modalItem && modalVariant && (
+        <div className="sheet-backdrop" onClick={closeModal}>
+          <div className="sheet" role="dialog" aria-modal="true"
+            aria-label={`Choose ${modalItem.name}`}
+            onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-head">
+              <h3>{modalItem.name}</h3>
+              <button type="button" ref={modalCloseRef} className="sheet-close"
+                aria-label={`Close ${modalItem.name} options`} onClick={closeModal}>×</button>
+            </div>
+            <div className="sheet-variants" role="radiogroup" aria-label={`${modalItem.name} options`}>
+              {modalItem.variants.map((v) => {
+                const inCart = cart[`${modalItem.id}:${v.id}`] || 0;
+                const selected = modalVariant.id === v.id;
+                return (
+                  <button key={v.id} type="button" role="radio" aria-checked={selected}
+                    className={`sheet-variant${selected ? ' selected' : ''}`}
+                    onClick={() => {
+                      setModalVariant(v);
+                      setModalQty(inCart > 0 ? inCart : 1);
+                    }}>
+                    <span className="sheet-radio" aria-hidden="true" />
+                    {v.dot && <span className="variant-dot" style={{ background: v.dot }} aria-hidden="true" />}
+                    <span className="sheet-variant-label">
+                      {v.label}
+                      {v.sub && <small>{v.sub}</small>}
+                      {inCart > 0 && <small className="sheet-incart">{inCart} in your total</small>}
+                    </span>
+                    <span className="sheet-variant-price">{fmtMoney(v.price)}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {modalVariant.punch && (
+              <p className="sheet-punch-hint">This file needs punched pages — 2-hole punching is free and turns on for your print.</p>
+            )}
+            <div className="sheet-foot">
+              <div className="qty-stepper sheet-qty">
+                <button type="button" aria-label={`Decrease ${modalItem.name} quantity`}
+                  disabled={modalQty <= 0}
+                  onClick={() => setModalQty(Math.max(0, modalQty - 1))}>−</button>
+                <span className="stepper-value" aria-label={`Quantity ${modalQty}`}>{modalQty}</span>
+                <button type="button" aria-label={`Increase ${modalItem.name} quantity`}
+                  disabled={modalQty >= 10}
+                  onClick={() => setModalQty(Math.min(10, modalQty + 1))}>+</button>
+              </div>
+              <button type="button" className="btn primary big sheet-add"
+                onClick={() => { setQty(modalItem, modalVariant, modalQty); closeModal(); }}>
+                {modalQty === 0
+                  ? 'Remove from total'
+                  : <>Add to total · {fmtMoney(modalQty * modalVariant.price)}</>}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
