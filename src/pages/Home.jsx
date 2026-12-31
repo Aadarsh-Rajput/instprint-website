@@ -307,12 +307,10 @@ function PriceCalculator({ setView }) {
   };
   const openModal = (item, event) => {
     lastTriggerRef.current = event?.currentTarget || null;
-    // Reopen on an already-added variant so qty edits in place.
-    const added = item.variants.find((v) => (cart[`${item.id}:${v.id}`] || 0) > 0);
-    const variant = added || item.variants[0];
+    // Never preselect: the user chooses a variant first, every time.
     setModalItem(item);
-    setModalVariant(variant);
-    setModalQty(added ? cart[`${item.id}:${variant.id}`] : 1);
+    setModalVariant(null);
+    setModalQty(1);
   };
   const closeModal = () => {
     setModalItem(null);
@@ -503,7 +501,7 @@ function PriceCalculator({ setView }) {
         </div>
       </section>
 
-      {modalItem && modalVariant && (
+      {modalItem && (
         <div className="sheet-backdrop" onClick={closeModal}>
           <div className="sheet" role="dialog" aria-modal="true"
             aria-label={`Choose ${modalItem.name}`}
@@ -516,7 +514,7 @@ function PriceCalculator({ setView }) {
             <div className="sheet-variants" role="radiogroup" aria-label={`${modalItem.name} options`}>
               {modalItem.variants.map((v) => {
                 const inCart = cart[`${modalItem.id}:${v.id}`] || 0;
-                const selected = modalVariant.id === v.id;
+                const selected = modalVariant?.id === v.id;
                 return (
                   <button key={v.id} type="button" role="radio" aria-checked={selected}
                     className={`sheet-variant${selected ? ' selected' : ''}`}
@@ -536,25 +534,27 @@ function PriceCalculator({ setView }) {
                 );
               })}
             </div>
-            {modalVariant.punch && (
+            {modalVariant?.punch && (
               <p className="sheet-punch-hint">This file needs punched pages — 2-hole punching is free and turns on for your print.</p>
             )}
             {modalItem.note && <p className="sheet-note">{modalItem.note}</p>}
             <div className="sheet-foot">
               <div className="qty-stepper sheet-qty">
                 <button type="button" aria-label={`Decrease ${modalItem.name} quantity`}
-                  disabled={modalQty <= 0}
+                  disabled={!modalVariant || modalQty <= 0}
                   onClick={() => setModalQty(Math.max(0, modalQty - 1))}>−</button>
                 <span className="stepper-value" aria-label={`Quantity ${modalQty}`}>{modalQty}</span>
                 <button type="button" aria-label={`Increase ${modalItem.name} quantity`}
-                  disabled={modalQty >= 10}
+                  disabled={!modalVariant || modalQty >= 10}
                   onClick={() => setModalQty(Math.min(10, modalQty + 1))}>+</button>
               </div>
-              <button type="button" className="btn primary big sheet-add"
-                onClick={() => { setQty(modalItem, modalVariant, modalQty); closeModal(); }}>
-                {modalQty === 0
-                  ? 'Remove from total'
-                  : <>Add to total · {fmtMoney(modalQty * modalVariant.price)}</>}
+              <button type="button" className="btn primary big sheet-add" disabled={!modalVariant}
+                onClick={() => { if (!modalVariant) return; setQty(modalItem, modalVariant, modalQty); closeModal(); }}>
+                {!modalVariant
+                  ? 'Choose an option'
+                  : modalQty === 0
+                    ? 'Remove from total'
+                    : <>Add to total · {fmtMoney(modalQty * modalVariant.price)}</>}
               </button>
             </div>
           </div>

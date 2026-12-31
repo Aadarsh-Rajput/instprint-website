@@ -108,7 +108,7 @@ service cloud.firestore {
         && request.resource.data.colourPages <= request.resource.data.pages
         && isWholeNumber(request.resource.data.copies, 1, 100)
         && request.resource.data.duplex is bool
-        && request.resource.data.paper in ['A4', 'A3', 'Legal']
+        && request.resource.data.paper in ['A4', 'A3']
         && request.resource.data.options is map
         && request.resource.data.options.keys().hasOnly(['binding', 'lamination', 'staple'])
         && request.resource.data.options.binding is bool

@@ -68,7 +68,7 @@ export default function NewOrder({ routeParams }) {
   const [scanNote, setScanNote] = useState('');
   const [scanning, setScanning] = useState(false);
   const [duplex, setDuplex] = useState(false);
-  const [paper, setPaper] = useState('A4');
+  const [paper, setPaper] = useState('');
   const [options, setOptions] = useState({ binding: false, lamination: false, staple: false });
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -127,6 +127,7 @@ export default function NewOrder({ routeParams }) {
     copies === '' || !Number.isInteger(copiesNum) || copiesNum < 1
       ? 'Copies must be at least 1.'
       : '';
+  const paperError = submitted && !paper ? 'Select a paper size.' : '';
   const phoneError =
     (phone !== '' || submitted) && !normalizeIndianMobile(phone) ? PHONE_ERROR : '';
 
@@ -209,6 +210,7 @@ export default function NewOrder({ routeParams }) {
     if (pagesError || pages === '') { setError('Please fix the total page count.'); return; }
     if (colourError) { setError('Please fix the colour page count.'); return; }
     if (copiesError) { setError('Please fix the number of copies.'); return; }
+    if (!paper) { setError('Select a paper size.'); return; }
     if (!mobile) { setError(PHONE_ERROR); return; }
     if (busy || scanning) return;
     setBusy(true);
@@ -350,9 +352,12 @@ export default function NewOrder({ routeParams }) {
 
         <div className="form-row cols-2">
           <label>Paper size
-            <select value={paper} onChange={(e) => setPaper(e.target.value)}>
-              <option>A4</option><option>A3</option><option>Legal</option>
+            <select value={paper} onChange={(e) => setPaper(e.target.value)} required aria-invalid={Boolean(paperError)}>
+              <option value="" disabled>Select paper size</option>
+              <option value="A4">A4 (210×297mm)</option>
+              <option value="A3">A3 (297×420mm)</option>
             </select>
+            {paperError && <span className="field-error" role="alert">{paperError}</span>}
           </label>
           <label className="check">
             <input type="checkbox" checked={duplex} onChange={(e) => setDuplex(e.target.checked)} />

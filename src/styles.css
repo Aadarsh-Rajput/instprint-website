@@ -1969,3 +1969,20 @@ main{scroll-margin-top:88px}
   .btn,.card,.form input,.form select,.form textarea,.check{border:1px solid CanvasText}
   :focus-visible{outline:3px solid Highlight}
 }
+
+/* Urgent screenshot fixes: refined shared logo proportions and a
+   non-overlapping in-flow Place order button on mobile. */
+.logo,.footer-logo{gap:10px;align-items:center}
+.logo-mark,.footer-logo-mark{width:42px;height:42px;border-radius:11px}
+.logo-mark svg,.footer-logo-mark svg{width:31px;height:31px}
+.logo-name{gap:1px;justify-content:center;line-height:1.05}
+.logo-title{font-size:1.125rem;font-weight:800;letter-spacing:-.025em;line-height:1.05}
+.logo-name small{font-size:.5625rem;font-weight:650;letter-spacing:.13em;line-height:1.2;white-space:nowrap}
+@media(max-width:719px){
+  .logo,.footer-logo{gap:9px}
+  .logo-mark,.footer-logo-mark{width:40px;height:40px;border-radius:10px}
+  .logo-mark svg,.footer-logo-mark svg{width:29px;height:29px}
+  .logo-title{font-size:1.0625rem}
+  .logo-name small{font-size:.53125rem;letter-spacing:.12em}
+  .order-submit{position:static;width:100%;box-shadow:none}
+}
