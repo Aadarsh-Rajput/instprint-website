@@ -101,8 +101,15 @@ button { font: inherit; }
   cursor: pointer; color: inherit; padding: 0; text-align: left;
   font-weight: 750; font-size: 1.125rem; letter-spacing: -0.02em; line-height: 1.15;
 }
-.logo small, .footer-logo-name small {
-  display: block; font-size: .6875rem; font-weight: 600;
+/* Stacked wordmark, identical in header (.logo) and footer (.footer-logo)
+   at every width: title line, fixed 2px gap, uppercase sub-line. */
+.logo-name {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  line-height: 1.15;
+}
+.logo-title { display: block; }
+.logo-name small {
+  display: block; font-size: .6875rem; font-weight: 600; line-height: 1.15;
   letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
 }
 .logo-mark {
@@ -503,7 +510,7 @@ body { padding-bottom: 96px; }
 .footer-print-link:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
 .footer-brand { display: grid; gap: 12px; justify-items: start; align-content: start; }
 .footer-logo-mark { background: var(--accent-light); color: var(--dark); }
-.footer-logo-name small { color: #a8a29e; }
+.footer-logo .logo-name small { color: #a8a29e; }
 .footer-share { min-height: 44px; }
 .footer-divider { width: min(var(--container), 100% - 2.5rem); margin-inline: auto; border-top: 1px solid rgba(255,255,255,.14); }
 .footer-wordmark {

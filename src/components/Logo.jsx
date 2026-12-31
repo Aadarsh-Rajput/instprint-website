@@ -15,7 +15,10 @@ export default function Logo({ className = 'logo', onClick }) {
           </g>
         </svg>
       </span>
-      <span className="logo-name">InstPrint<small>Campus printing</small></span>
+      <span className="logo-name">
+        <span className="logo-title">InstPrint</span>
+        <small>Campus printing</small>
+      </span>
     </button>
   );
 }
