@@ -1916,7 +1916,9 @@ main{scroll-margin-top:88px}
   .form-row.cols-3{grid-template-columns:repeat(3,1fr)}
 }
 @media(min-width:1024px){
-  .site-header{padding-inline:max(20px,calc((100% - var(--container))/2));background:rgba(250,250,249,.9)}
+  /* Header spans full width: logo in the left corner, nav + Print now
+     in the right corner (24px), not centred on the 1120px content line. */
+  .site-header{padding-inline:24px;background:rgba(250,250,249,.9)}
   .site-header.scrolled{background:rgba(250,250,249,.96)}
   .nav-link{color:#44403c}
   .nav-link:hover{background:rgba(255,255,255,.75)}
