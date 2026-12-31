@@ -604,46 +604,6 @@ function ProductPanel() {
   );
 }
 
-// Animated order journey under the hero rates: five glass steps joined by
-// a gold line that draws itself on load. CSS only, staggered icon pops.
-const journey = [
-  { title: 'Upload', note: 'PDF from your phone', badge: 'Any file',
-    icon: <><path d="M12 16V4m0 0 4 4m-4-4L8 8" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></> },
-  { title: 'Colour scan', note: 'Only colour pages counted', badge: 'Page by page',
-    icon: <><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3M8.5 11h5M11 8.5v5" /></> },
-  { title: 'Exact price', note: 'Total before you print', badge: 'No surprises',
-    icon: <><path d="M6 3h12M6 8h12M9 13c6 0 6-5 0-5H6l6.5 13" /></> },
-  { title: 'Printing', note: 'Shop gets it ready', badge: 'Skip the queue',
-    icon: <><path d="M6 9V3h12v6" /><rect x="3" y="9" width="18" height="8" rx="2" /><path d="M6 14h12v7H6z" /></> },
-  { title: 'OTP pickup', note: 'Collect with your code', badge: '6-digit OTP',
-    icon: <><circle cx="8" cy="15.5" r="4.5" /><path d="m11.2 12.3 8.3-8.3M17 6.5l2.5 2.5M14 9.5l2 2" /></> },
-];
-
-function OrderJourney() {
-  return (
-    <div className="journey hero-anim" style={{ animationDelay: '260ms' }}>
-      <div className="journey-head">
-        <span className="journey-label">Your order journey</span>
-        <span className="journey-badges" aria-hidden="true">
-          <span>Price first</span><span>Pay at pickup</span><span>No queue</span>
-        </span>
-      </div>
-      <ol className="journey-steps">
-        {journey.map((s, i) => (
-          <li className="journey-step" key={s.title} style={{ animationDelay: `${350 + i * 140}ms` }}>
-            <span className="journey-icon" aria-hidden="true" style={{ animationDelay: `${350 + i * 140}ms` }}>
-              <svg {...iconProps}>{s.icon}</svg>
-            </span>
-            <strong>{s.title}</strong>
-            <span className="journey-note">{s.note}</span>
-            <span className="journey-badge">{s.badge}</span>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
 export default function Home({ setView }) {
   const rootRef = useHomeMotion();
   return (
@@ -668,10 +628,13 @@ export default function Home({ setView }) {
               <span>Staple &amp; punching <strong>Free</strong></span>
               <span>Stationery from <strong>₹5</strong></span>
             </p>
+            <p className="hero-note hero-anim" style={{ animationDelay: '240ms' }}>
+              <svg {...iconProps} strokeWidth="2.4" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11" /></svg>
+              <span>Staple &amp; punching are free — upload once, see the total, and pay only when you collect.</span>
+            </p>
           </div>
           <ProductPanel />
         </div>
-        <OrderJourney />
       </section>
 
       <section className="section">

@@ -2212,91 +2212,17 @@ main{scroll-margin-top:88px}
   .otp-input{flex:1 1 160px;width:auto;min-width:0}
 }
 
-/* Hero order journey: glass strip under the rates, gold line draws on load,
-   step icons pop in stagger, one shine sweep. CSS only, no dependencies. */
-.journey{
-  position:relative;overflow:hidden;
-  width:min(var(--container),100% - 2.5rem);margin:0 auto 44px;
-  padding:20px 22px 22px;border-radius:20px;
-  background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
-  border:1px solid rgba(217,164,65,.28);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 18px 40px rgba(0,0,0,.28);
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+/* One plain sentence under the hero rates — no box, just a gold check. */
+.hero-note{
+  display:flex;align-items:flex-start;gap:9px;
+  max-width:540px;margin:18px 0 0;
+  color:rgba(250,250,249,.82);font-size:.9375rem;line-height:1.55;
+  text-align:left;
 }
-.journey::after{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.14) 50%,transparent 60%);
-  transform:translateX(-120%);animation:journey-shine 1.4s ease .7s both;
-}
-@keyframes journey-shine{to{transform:translateX(120%)}}
-.journey-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.journey-label{font-size:.75rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent-light)}
-.journey-badges{display:flex;gap:8px;flex-wrap:wrap}
-.journey-badges span{
-  font-size:.75rem;font-weight:600;color:#fafaf9;padding:5px 10px;border-radius:999px;
-  background:rgba(217,164,65,.16);border:1px solid rgba(217,164,65,.35);
-}
-.journey-steps{
-  position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
-  gap:14px;margin:0;padding:0;list-style:none;
-}
-.journey-steps::before,.journey-steps::after{
-  content:"";position:absolute;top:26px;left:10%;right:10%;height:2px;border-radius:2px;
-}
-.journey-steps::before{background:rgba(255,255,255,.14)}
-.journey-steps::after{
-  background:linear-gradient(90deg,var(--accent-light),#f0c96a);
-  transform-origin:left;animation:journey-draw 1.6s ease .45s both;
-}
-@keyframes journey-draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.journey-step{
-  position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;
-  text-align:center;gap:5px;padding:4px 6px 0;min-width:0;
-  animation:journey-rise .55s ease both;
-}
-@keyframes journey-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.journey-icon{
-  width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none;
-  color:#1c1917;background:linear-gradient(145deg,#f0c96a,var(--accent-light));
-  box-shadow:0 10px 22px rgba(217,164,65,.35),inset 0 1px 0 rgba(255,255,255,.55);
-  animation:journey-pop .5s cubic-bezier(.34,1.56,.64,1) both;
-}
-.journey-icon svg{width:26px;height:26px}
-@keyframes journey-pop{from{opacity:0;transform:scale(.5) translateY(8px)}to{opacity:1;transform:none}}
-.journey-step strong{font-size:.9375rem;color:#fafaf9;margin-top:4px}
-.journey-note{font-size:.8125rem;line-height:1.4;color:rgba(250,250,249,.72)}
-.journey-badge{
-  margin-top:3px;font-size:.6875rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
-  color:var(--accent-light);padding:3px 8px;border-radius:999px;
-  background:rgba(217,164,65,.14);border:1px solid rgba(217,164,65,.3);white-space:nowrap;
+.hero-note svg{
+  width:18px;height:18px;flex:none;margin-top:3px;
+  color:var(--accent-light);
 }
 @media(max-width:719px){
-  .journey{width:calc(100% - 2rem);margin-bottom:28px;padding:16px 16px 10px;border-radius:18px}
-  .journey-head{margin-bottom:8px}
-  .journey-badges{display:none}
-  /* Compact vertical timeline: all five steps visible, no sideways scroll */
-  .journey-steps{display:flex;flex-direction:column;gap:0}
-  .journey-steps::before,.journey-steps::after{
-    top:22px;bottom:30px;left:21px;right:auto;width:2px;height:auto;
-  }
-  .journey-steps::after{transform-origin:top;animation-name:journey-draw-y}
-  .journey-step{
-    display:grid;grid-template-columns:44px minmax(0,1fr) auto;
-    grid-template-rows:auto auto;column-gap:12px;row-gap:1px;
-    align-items:center;text-align:left;padding:7px 0;
-  }
-  .journey-icon{grid-row:1/3;width:44px;height:44px;border-radius:13px}
-  .journey-icon svg{width:22px;height:22px}
-  .journey-step strong{grid-column:2;margin-top:0;font-size:.9375rem}
-  .journey-note{grid-column:2;font-size:.8125rem}
-  .journey-badge{grid-column:3;grid-row:1/3;margin-top:0}
-}
-@keyframes journey-draw-y{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-@media(prefers-reduced-motion:reduce){
-  .journey::after{display:none}
-  .journey-step,.journey-icon{animation:none;opacity:1;transform:none}
-  .journey-steps::after{animation:none;transform:none}
-}
-@media(prefers-reduced-transparency:reduce){
-  .journey{background:#292524;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .hero-note{margin-top:14px;font-size:.875rem;max-width:none}
 }
