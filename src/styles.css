@@ -3424,3 +3424,23 @@ body:not(:has(.bottom-nav)) .toast{bottom:24px}
 .shop-quick small{color:var(--muted);font-size:.875rem;line-height:1.35}
 .shop-quick button:active{transform:scale(.99)}
 @media(min-width:720px){.shop-quick{grid-template-columns:repeat(3,1fr)}}
+
+/* ===== Scroll-up stability (bug: flicker/jump scrolling back up) =====
+   Root causes, all fixed here + PublicHome reveal-once:
+   1. Reveal toggled both ways -> sections re-hid above the viewport
+      and flickered back in from the top. Now reveal once, stay visible.
+   2. content-visibility:auto on .order-card (contain-intrinsic-size
+      320px guess): off-screen cards collapsed to the guess and
+      re-expanded at real height when scrolled back up, shifting the
+      page. Removed everywhere; heights are always real.
+   3. Sticky header + fixed bottom nav with backdrop blur repaint on
+      every scroll frame on iOS. Mobile bars are solid (same colours,
+      no blur); laptop keeps the glass.
+   4. Scroll anchoring keeps the reading position stable if content
+      above the viewport changes height (polling orders, FAQ). */
+.home .section,.order-card{content-visibility:visible;contain-intrinsic-size:none}
+body{overflow-anchor:auto}
+@media(max-width:899px){
+  .site-header,.appbar{background:#fafaf9;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .bottom-nav{background:#1c1917;-webkit-backdrop-filter:none;backdrop-filter:none}
+}

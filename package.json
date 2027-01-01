@@ -16,7 +16,7 @@
     "build": "vite build",
     "dev": "vite",
     "preview": "vite preview",
-    "test": "node --test tests/pricing.test.mjs tests/chunk-recovery.test.mjs tests/auth.test.mjs tests/orders.test.mjs tests/catalogue.test.mjs"
+    "test": "node --test tests/pricing.test.mjs tests/chunk-recovery.test.mjs tests/auth.test.mjs tests/orders.test.mjs tests/catalogue.test.mjs tests/update-check.test.mjs"
   },
   "type": "module",
   "version": "1.0.0"

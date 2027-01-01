@@ -87,14 +87,16 @@ export function clearChunkReloadMarker(key = 'app', deps = {}) {
   reloadForFreshBuild.attempted?.delete(key);
 }
 
-// Remove the cache-busting query after a recovery reload so shared or
-// bookmarked URLs stay clean. Hash route is preserved.
+// Remove the cache-busting query after a recovery/update reload so
+// shared or bookmarked URLs stay clean — including the old ?v= links
+// that used to be handed out per deploy. Hash route is preserved.
 export function cleanFreshParam(deps = {}) {
   const location = deps.location || window.location;
   const history = deps.history || window.history;
   const url = new URL(location.href);
-  if (!url.searchParams.has(FRESH_PARAM)) return false;
+  if (!url.searchParams.has(FRESH_PARAM) && !url.searchParams.has('v')) return false;
   url.searchParams.delete(FRESH_PARAM);
+  url.searchParams.delete('v');
   history.replaceState(null, '', url.toString());
   return true;
 }

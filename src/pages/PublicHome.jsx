@@ -55,9 +55,24 @@ export default function PublicHome({ go }) {
       || !('IntersectionObserver' in window)) return undefined;
     const targets = [...root.querySelectorAll('.reveal')];
     targets.forEach((el) => el.classList.add('will-reveal'));
+    // Reveal ONCE, then never hide again. The previous version toggled
+    // .in both ways, so scrolling back up re-hid sections above the
+    // viewport (opacity 0, shifted down, stagger delays) and they
+    // flickered/jumped as they re-entered from the top — the
+    // scroll-up bug. Sections already above the viewport (restored
+    // scroll, fast flick) become visible instantly, no animation.
     const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => e.target.classList.toggle('in', e.isIntersecting));
-    }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        } else if (e.boundingClientRect.bottom < 0) {
+          e.target.classList.remove('will-reveal');
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0, rootMargin: '0px 0px -4% 0px' });
     targets.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
