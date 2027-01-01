@@ -2,7 +2,7 @@
 // website's language: straight white panels, hairline rows, plain lists.
 // No decorative cards, no emojis. Content mirrors the old public home.
 import { Icon } from './app-ui.jsx';
-import { STATIONERY } from '../data/catalogue.js';
+import { mergeCatalogue } from '../data/catalogue.js';
 import { formatRupees } from '../utils/pricing.js';
 
 const SERVICES = [
@@ -119,10 +119,10 @@ export function RatesList({ rates, title = 'Shop rates' }) {
   );
 }
 
-export function StationeryTeaser({ overrides = {}, onPick }) {
+export function StationeryTeaser({ overrides = {}, customItems = [], onPick }) {
   const from = (item) => {
     const prices = item.variants
-      .filter((v) => overrides[`${item.id}:${v.id}`]?.inStock !== false)
+      .filter((v) => (overrides[`${item.id}:${v.id}`]?.inStock ?? v.inStock) !== false)
       .map((v) => overrides[`${item.id}:${v.id}`]?.price ?? v.price);
     return prices.length ? Math.min(...prices) : null;
   };
@@ -131,7 +131,7 @@ export function StationeryTeaser({ overrides = {}, onPick }) {
       <h2>Add stationery</h2>
       <p className="note fill-lead">Indian brands · joins your print total</p>
       <ul className="fill-rows fill-list">
-        {STATIONERY.map((item) => (
+        {mergeCatalogue(customItems).map((item) => (
           <li key={item.id}><span>{item.name}</span><strong>{from(item) === null ? 'Out of stock' : `from ${formatRupees(from(item))}`}</strong></li>
         ))}
       </ul>

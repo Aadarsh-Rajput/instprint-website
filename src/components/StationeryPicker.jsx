@@ -23,16 +23,16 @@ const ICONS = {
   calculator: <><rect x="5" y="2.5" width="14" height="19" rx="2" /><path d="M8.5 6.5h7M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01" /></>,
 };
 
-export default function StationeryPicker({ cart, onSetQty, priceOf, inStockOf, stationeryTotal, grandTotal }) {
+export default function StationeryPicker({ cart, onSetQty, priceOf, inStockOf, stationeryTotal, grandTotal, items = STATIONERY }) {
   const [modalItem, setModalItem] = useState(null);
   const [modalVariant, setModalVariant] = useState(null);
   const [modalQty, setModalQty] = useState(1);
   const modalCloseRef = useRef(null);
   const lastTriggerRef = useRef(null);
 
-  const itemQty = (id) => STATIONERY.find((i) => i.id === id).variants
+  const itemQty = (id) => items.find((i) => i.id === id).variants
     .reduce((sum, v) => sum + (cart[`${id}:${v.id}`] || 0), 0);
-  const cartLines = STATIONERY.flatMap((item) => item.variants
+  const cartLines = items.flatMap((item) => item.variants
     .filter((v) => (cart[`${item.id}:${v.id}`] || 0) > 0)
     .map((v) => ({ item, variant: v, qty: cart[`${item.id}:${v.id}`] })));
 
@@ -81,7 +81,7 @@ export default function StationeryPicker({ cart, onSetQty, priceOf, inStockOf, s
         <p className="stationery-section-sub">Indian brands · joins your print total</p>
       </div>
       <div className="shop-grid">
-        {STATIONERY.map((item) => {
+        {items.map((item) => {
           const qty = itemQty(item.id);
           const available = item.variants.filter((v) => inStockOf(item, v));
           const from = available.length ? Math.min(...available.map((v) => priceOf(item, v))) : null;
@@ -90,7 +90,7 @@ export default function StationeryPicker({ cart, onSetQty, priceOf, inStockOf, s
               className={`shop-card${qty > 0 ? ' selected' : ''}`}
               onClick={(e) => openModal(item, e)}>
               {qty > 0 && <span className="shop-badge" aria-hidden="true">{qty}</span>}
-              <span className="shop-icon"><svg {...iconProps}>{ICONS[item.id]}</svg></span>
+              <span className="shop-icon"><svg {...iconProps}>{ICONS[item.id] || <><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></>}</svg></span>
               <span className="shop-meta">
                 <h3 className="shop-name">{item.name}</h3>
                 <p className="shop-from">

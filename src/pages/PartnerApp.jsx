@@ -5,7 +5,7 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { AppBar, BottomNav, DesktopNav, LoginScreen, EmptyNote, Icon, StatusPill, Switch } from '../components/app-ui.jsx';
 import { showToast } from '../components/Toast.jsx';
 import { ExamplePanel, FaqList, FeaturesGrid, HowSteps, RatesList, SummaryRows } from '../components/app-content.jsx';
-import { STATIONERY } from '../data/catalogue.js';
+import { mergeCatalogue } from '../data/catalogue.js';
 import {
   CAMPUS_SHOP, clearSession, getOrderExtras, getSession, getShopState,
   listShopOrders, onSessionChange, saveShopState, setSession, updateShopOrder,
@@ -156,14 +156,16 @@ const PriceInput = memo(function PriceInput({ value, label, onCommit }) {
   );
 });
 
-const VariantRow = memo(function VariantRow({ variant, override, onPatch }) {
+const VariantRow = memo(function VariantRow({ variant, override, onPatch, onEdit, onDelete }) {
+  const [confirming, setConfirming] = useState(false);
   const price = override.price ?? variant.price;
-  const inStock = override.inStock !== false;
+  const inStock = (override.inStock ?? variant.inStock) !== false;
   return (
     <li className={inStock ? 'variant-row' : 'variant-row out'}>
       <span className="variant-name">
         <strong>{variant.label}</strong>
         {variant.sub && <small>{variant.sub}</small>}
+        {variant.customEntryId && <small className="variant-added">Added by you</small>}
       </span>
       <span className="variant-controls">
         <PriceInput value={price} label={`Price for ${variant.label}`}
@@ -172,6 +174,23 @@ const VariantRow = memo(function VariantRow({ variant, override, onPatch }) {
           ariaLabel={`${variant.label} in stock`}
           onChange={(next) => onPatch({ inStock: next })} />
       </span>
+      {variant.customEntryId && !confirming && (
+        <span className="variant-actions">
+          <button type="button" className="text-action" onClick={onEdit}>
+            <Icon name="edit" size={16} /> Edit
+          </button>
+          <button type="button" className="text-action danger" onClick={() => setConfirming(true)}>
+            <Icon name="trash" size={16} /> Delete
+          </button>
+        </span>
+      )}
+      {variant.customEntryId && confirming && (
+        <span className="variant-actions" role="group" aria-label={`Delete ${variant.label}?`}>
+          <span className="variant-confirm-text">Delete this item?</span>
+          <button type="button" className="text-action danger" onClick={onDelete}>Yes, delete</button>
+          <button type="button" className="text-action" onClick={() => setConfirming(false)}>Keep</button>
+        </span>
+      )}
     </li>
   );
 });
@@ -212,13 +231,99 @@ function Items({ shopState, onUpdate }) {
     onUpdate({ overrides });
   }, [shopState.overrides, onUpdate]);
 
-  const totalVariants = STATIONERY.reduce((n, i) => n + i.variants.length, 0);
-  const outCount = STATIONERY.reduce((n, i) => n + i.variants.filter((v) => shopState.overrides[`${i.id}:${v.id}`]?.inStock === false).length, 0);
+  const catalogue = mergeCatalogue(shopState.customItems);
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingId, setEditingId] = useState('');
+  const [form, setForm] = useState({ name: '', label: '', price: '', inStock: true });
+  const [formError, setFormError] = useState('');
+  const formRef = useRef(null);
+  const openAddForm = () => {
+    setEditingId(''); setForm({ name: '', label: '', price: '', inStock: true });
+    setFormError(''); setFormOpen(true);
+  };
+  const openEditForm = (entry) => {
+    setEditingId(entry.id);
+    setForm({ name: entry.name, label: entry.label, price: String(entry.price), inStock: entry.inStock !== false });
+    setFormError(''); setFormOpen(true);
+    requestAnimationFrame(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
+  const saveItem = () => {
+    const name = form.name.trim().slice(0, 40);
+    const label = form.label.trim().slice(0, 60);
+    if (!name) { setFormError('Write the item name.'); return; }
+    if (!label) { setFormError('Write the brand or option.'); return; }
+    if (form.price === '' || Number.isNaN(Number(form.price))) { setFormError('Write the price.'); return; }
+    const price = Math.max(0, Math.min(100000, Math.round(Number(form.price) || 0)));
+    if (editingId) {
+      onUpdate({ customItems: shopState.customItems.map((e) =>
+        (e.id === editingId ? { ...e, name, label, price, inStock: form.inStock } : e)) });
+      showToast('Item updated');
+    } else {
+      const bytes = new Uint8Array(6); crypto.getRandomValues(bytes);
+      const id = `v-${Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')}`;
+      onUpdate({ customItems: [...shopState.customItems, { id, name, label, price, inStock: form.inStock }] });
+      showToast('Item added — students see it in Print');
+    }
+    setFormOpen(false); setEditingId('');
+  };
+  const patchCustom = (entryId, patch) => {
+    onUpdate({ customItems: shopState.customItems.map((e) => (e.id === entryId ? { ...e, ...patch } : e)) });
+  };
+  const deleteCustom = (entry) => {
+    onUpdate({ customItems: shopState.customItems.filter((e) => e.id !== entry.id) });
+    showToast('Item deleted');
+  };
+
+  const totalVariants = catalogue.reduce((n, i) => n + i.variants.length, 0);
+  const outCount = catalogue.reduce((n, i) => n + i.variants.filter((v) =>
+    (shopState.overrides[`${i.id}:${v.id}`]?.inStock ?? v.inStock) === false).length, 0);
   return (
     <>
       <h1 className="page-title">Items</h1>
-      <SummaryRows title="Catalogue" note="Price and stock changes show in student Print immediately."
-        rows={[['Stationery items', String(STATIONERY.length)], ['Brand options', String(totalVariants)], ['Out of stock', String(outCount)], ['Staple & punching', 'Free']]} />
+      {!formOpen && (
+        <button type="button" className="btn btn-gold btn-block add-item-btn" onClick={openAddForm}>
+          <Icon name="plus" size={19} /> Add item
+        </button>
+      )}
+      {formOpen && (
+        <section className="card add-item-card" ref={formRef}>
+          <h2>{editingId ? 'Edit item' : 'Add item'}</h2>
+          <div className="add-item-grid">
+            <label className="rate-field"><span>Item name</span>
+              <input type="text" maxLength={40} placeholder="Glue stick" autoComplete="off"
+                value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
+            </label>
+            <label className="rate-field"><span>Brand / option</span>
+              <input type="text" maxLength={60} placeholder="Fevicol · 15 g" autoComplete="off"
+                value={form.label} onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))} />
+            </label>
+            <label className="rate-field"><span>Price</span>
+              <span className="rate-input">₹
+                <input type="text" inputMode="numeric" pattern="[0-9]*" enterKeyHint="done" placeholder="25"
+                  aria-label="Price in rupees" value={form.price}
+                  onChange={(e) => setForm((f) => ({ ...f, price: e.target.value.replace(/\D/g, '').slice(0, 6) }))} />
+              </span>
+            </label>
+            <div className="add-item-stock">
+              <span>Stock</span>
+              <Switch checked={form.inStock} label={form.inStock ? 'In stock' : 'Out of stock'}
+                ariaLabel="Item in stock"
+                onChange={(next) => setForm((f) => ({ ...f, inStock: next }))} />
+            </div>
+          </div>
+          {formError && <p className="error" role="alert">{formError}</p>}
+          <div className="add-item-actions">
+            <button type="button" className="btn btn-gold" onClick={saveItem}>
+              {editingId ? 'Save changes' : 'Add item'}
+            </button>
+            <button type="button" className="btn btn-ghost"
+              onClick={() => { setFormOpen(false); setEditingId(''); }}>Cancel</button>
+          </div>
+          <p className="note">Students see it in Print stationery. Same name as an existing item adds a brand option under it.</p>
+        </section>
+      )}
+      <SummaryRows title="Catalogue"
+        rows={[['Stationery items', String(catalogue.length)], ['Brand options', String(totalVariants)], ['Out of stock', String(outCount)], ['Added by you', String(shopState.customItems.length)]]} />
       <section className="card">
         <h2>Print rates</h2>
         <div className="rate-grid">
@@ -237,7 +342,7 @@ function Items({ shopState, onUpdate }) {
       <section className="card">
         <h2>Stationery</h2>
         <div className="stationery-list">
-          {STATIONERY.map((item) => (
+          {catalogue.map((item) => (
             <details key={item.id} className="stationery-item">
               <summary>
                 <span className="stationery-summary-text"><strong>{item.name}</strong><small>{item.variants.length} options</small></span>
@@ -246,10 +351,14 @@ function Items({ shopState, onUpdate }) {
               <ul>
                 {item.variants.map((v) => {
                   const key = `${item.id}:${v.id}`;
+                  const entry = v.customEntryId
+                    ? shopState.customItems.find((e) => e.id === v.customEntryId) : null;
                   return (
                     <VariantRow key={v.id} variant={v}
-                      override={shopState.overrides[key] || {}}
-                      onPatch={(patch) => setOverride(key, patch)} />
+                      override={entry ? {} : (shopState.overrides[key] || {})}
+                      onPatch={(patch) => (entry ? patchCustom(entry.id, patch) : setOverride(key, patch))}
+                      onEdit={entry ? () => openEditForm(entry) : undefined}
+                      onDelete={entry ? () => deleteCustom(entry) : undefined} />
                   );
                 })}
               </ul>
@@ -382,34 +491,47 @@ export default function PartnerApp({ tab, go }) {
         {tab === 'shop' && (
           <>
             <h1 className="page-title">Shop</h1>
-            <section className="card shop-summary">
+            <section className="card shop-status-card">
               <div className="shop-card-head">
                 <span className="shop-avatar"><Icon name="shop" size={24} /></span>
                 <div>
                   <strong>{CAMPUS_SHOP.name}</strong>
                   <small><Icon name="pin" size={14} /> {CAMPUS_SHOP.location}</small>
-                  <small><Icon name="clock" size={14} /> 8:00 AM – 8:00 PM</small>
                 </div>
               </div>
               <div className="shop-open-row">
                 <span>
                   <strong>{shopState.open ? 'Open for orders' : 'Closed'}</strong>
-                  <small>{shopState.open ? 'Students can place print orders' : 'Students cannot place new orders'}</small>
+                  <small>{shopState.open ? 'Students can order now' : 'New orders are paused'}</small>
                 </span>
-                <Switch checked={shopState.open} ariaLabel="Shop open for orders" onChange={toggleOpen} />
+                <Switch checked={shopState.open} label={shopState.open ? 'Open' : 'Closed'}
+                  ariaLabel="Shop open for orders" onChange={toggleOpen} />
               </div>
             </section>
+            <nav className="shop-quick" aria-label="Vendor shortcuts">
+              <button type="button" onClick={() => select('queue')}>
+                <Icon name="queue" size={22} />
+                <span><strong>Queue</strong><small>{newCount} new · {active.length} active</small></span>
+                <Icon name="chevron" size={18} />
+              </button>
+              <button type="button" onClick={() => select('items')}>
+                <Icon name="items" size={22} />
+                <span><strong>Items</strong><small>Rates, stock, add item</small></span>
+                <Icon name="chevron" size={18} />
+              </button>
+              <button type="button" onClick={() => select('money')}>
+                <Icon name="money" size={22} />
+                <span><strong>Money</strong><small>{formatRupees(earnedToday)} collected today</small></span>
+                <Icon name="chevron" size={18} />
+              </button>
+            </nav>
+            <SummaryRows title="Shop details"
+              rows={[['Signed in as', session.email || 'Not signed in (showing only)'], ['Hours', '8:00 AM – 8:00 PM'], ['Payment', 'Pay at pickup']]} />
+            <RatesList rates={shopState.rates} title="Your rates" />
             <section className="card menu-list">
-              <button type="button" onClick={() => select('items')}><Icon name="items" size={20} /> Rates &amp; stationery</button>
               <button type="button" onClick={() => { setSession('student', session.email || '', session.name || '', session.uid || ''); go('#/app'); }}><Icon name="printer" size={20} /> Switch to student</button>
               <button type="button" onClick={() => { signOutAuth(); clearSession(); go('#/'); }}><Icon name="logout" size={20} /> Log out</button>
             </section>
-            <SummaryRows title="Shop details"
-              rows={[['Signed in as', session.email || 'Not signed in (showing only)'], ['Location', CAMPUS_SHOP.location], ['Hours', '8:00 AM – 8:00 PM'], ['Status', shopState.open ? 'Open for orders' : 'Closed'], ['Payment', 'Pay at pickup']]} />
-            <RatesList rates={shopState.rates} title="Your rates" />
-            <HowSteps vendor />
-            <FaqList vendor />
-            
           </>
         )}
       </main>

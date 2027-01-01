@@ -5,7 +5,7 @@ import { AppBar, BottomNav, DesktopNav, LoginScreen, EmptyNote, Icon, Segmented,
 import { showToast } from '../components/Toast.jsx';
 import StationeryPicker from '../components/StationeryPicker.jsx';
 import { ExamplePanel, FaqList, FeaturesGrid, HowSteps, RatesList, ServicesGrid, StationeryTeaser, StatusTimeline, SummaryRows } from '../components/app-content.jsx';
-import { STATIONERY } from '../data/catalogue.js';
+import { mergeCatalogue } from '../data/catalogue.js';
 import { uploadDocument } from '../services/store.js';
 import {
   CAMPUS_SHOP, STUDENT, clearSession, getOrderExtras, getSession, getShopState,
@@ -116,15 +116,17 @@ function PrintFlow({ shop, rates, open, onPlaced, initialStep = 1 }) {
   const scanToken = useRef(0);
   const fileRef = useRef(null);
 
-  const overrides = getShopState().overrides;
+  const shopStateNow = getShopState();
+  const overrides = shopStateNow.overrides;
+  const catalogue = mergeCatalogue(shopStateNow.customItems);
   const variantPrice = (item, v) => overrides[`${item.id}:${v.id}`]?.price ?? v.price;
-  const variantInStock = (item, v) => overrides[`${item.id}:${v.id}`]?.inStock !== false;
+  const variantInStock = (item, v) => (overrides[`${item.id}:${v.id}`]?.inStock ?? v.inStock) !== false;
 
   // cartLines must be computed BEFORE price: price reads punch from it.
   // (It was declared after the useMemo, so rendering Print threw
   // "Cannot access 'cartLines' before initialization" and the whole
   // post-login Print page fell into the error boundary.)
-  const cartLines = STATIONERY.flatMap((item) => item.variants
+  const cartLines = catalogue.flatMap((item) => item.variants
     .filter((v) => cart[`${item.id}:${v.id}`] > 0)
     .map((v) => ({ item, variant: v, qty: cart[`${item.id}:${v.id}`], price: variantPrice(item, v) })));
   const punch = cartLines.some((l) => l.variant.punch);
@@ -207,7 +209,7 @@ function PrintFlow({ shop, rates, open, onPlaced, initialStep = 1 }) {
     const next = Math.max(0, Math.min(10, qty));
     const nextCart = { ...cart, [`${item.id}:${variant.id}`]: next };
     setCart(nextCart);
-    const stillNeedsPunch = STATIONERY.some(({ id, variants }) =>
+    const stillNeedsPunch = catalogue.some(({ id, variants }) =>
       variants.some((v) => v.punch && (nextCart[`${id}:${v.id}`] || 0) > 0));
     // Ring / lever file: free punching, spiral drops to staple; removing
     // the last such file restores spiral (same as previous main page).
@@ -261,7 +263,7 @@ function PrintFlow({ shop, rates, open, onPlaced, initialStep = 1 }) {
       )}
 
       {step === 3 && (
-        <StationeryPicker cart={cart} onSetQty={setQty}
+        <StationeryPicker items={catalogue} cart={cart} onSetQty={setQty}
           priceOf={variantPrice} inStockOf={variantInStock}
           stationeryTotal={stationeryTotal} grandTotal={total} />
       )}
@@ -372,7 +374,7 @@ export default function StudentApp({ tab, go }) {
               <FeaturesGrid />
               <ExamplePanel />
               <RatesList rates={shopState.rates} />
-              <StationeryTeaser overrides={shopState.overrides} onPick={() => openPrint(3)} />
+              <StationeryTeaser overrides={shopState.overrides} customItems={shopState.customItems} onPick={() => openPrint(3)} />
               <HowSteps />
               <FaqList />
             </div>

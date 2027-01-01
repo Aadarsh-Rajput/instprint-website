@@ -9,7 +9,7 @@
 // via the storage event.
 import { addItem, listItems, updateItem } from './store.js';
 import { visibleOrders } from '../utils/orders.js';
-import { DEFAULT_RATES } from '../data/catalogue.js';
+import { DEFAULT_RATES, sanitizeCustomItems } from '../data/catalogue.js';
 
 export const CAMPUS_SHOP = {
   id: 'campus-print-shop',
@@ -109,6 +109,7 @@ export function getShopState() {
     open: saved.open !== false,
     rates: { ...DEFAULT_RATES, ...(saved.rates || {}) },
     overrides: saved.overrides || {},
+    customItems: sanitizeCustomItems(saved.customItems),
   };
 }
 export function saveShopState(patch) {

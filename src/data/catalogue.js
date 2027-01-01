@@ -70,3 +70,36 @@ export const STATIONERY = [
 ];
 
 export const DEFAULT_RATES = { bw: 2, colour: 10, binding: 40, lamination: 30, staple: 0 };
+
+// Vendor-added items: flat entries { id, name, label, price, inStock }
+// stored in shop state (guest = sessionStorage, logged-in = localStorage).
+// Merged into the catalogue: a name matching an existing item (e.g. "Pen")
+// adds a brand option under it; a new name becomes its own student card.
+const cleanText = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+export function sanitizeCustomItems(list) {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set();
+  return list.slice(0, 50).flatMap((e) => {
+    const id = cleanText(e?.id, 40);
+    const name = cleanText(e?.name, 40);
+    const label = cleanText(e?.label, 60);
+    if (!id || !name || !label || seen.has(id) || !/^[a-z0-9-]+$/i.test(id)) return [];
+    seen.add(id);
+    return [{ id, name, label,
+      price: Math.max(0, Math.min(100000, Math.round(Number(e?.price) || 0))),
+      inStock: e?.inStock !== false }];
+  });
+}
+export function mergeCatalogue(customItems) {
+  const items = STATIONERY.map((i) => ({ ...i, variants: [...i.variants] }));
+  for (const entry of sanitizeCustomItems(customItems)) {
+    let item = items.find((i) => i.name.toLowerCase() === entry.name.toLowerCase());
+    if (!item) {
+      item = { id: `custom-${entry.id}`, name: entry.name, custom: true, variants: [] };
+      items.push(item);
+    }
+    item.variants.push({ id: entry.id, label: entry.label, price: entry.price,
+      inStock: entry.inStock, customEntryId: entry.id });
+  }
+  return items;
+}
