@@ -117,12 +117,14 @@ service cloud.firestore {
         && isBoundedNumber(request.resource.data.total, 0, 1000000)
         && request.resource.data.status == 'Placed'
         && isBoundedNumber(request.resource.data.createdAt, 1, 4102444800000);
-      // Shop Desk may only move an order one status step forward.
+      // One status step forward, or student cancels before printing starts.
       allow update: if request.resource.data.diff(resource.data)
           .affectedKeys().hasOnly(['status'])
-        && statusRank(resource.data.status) >= 0
-        && statusRank(request.resource.data.status)
-          == statusRank(resource.data.status) + 1;
+        && ((statusRank(resource.data.status) >= 0
+          && statusRank(request.resource.data.status)
+            == statusRank(resource.data.status) + 1)
+          || (resource.data.status in ['Placed', 'Accepted']
+            && request.resource.data.status == 'Cancelled'));
       allow delete: if false;
     }
 

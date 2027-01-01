@@ -85,5 +85,5 @@ export function onSessionChange(fn) {
 export const STATUS_FLOW = ['Placed', 'Accepted', 'Printing', 'Ready', 'Collected'];
 export const STATUS_LABEL = {
   Placed: 'New order', Accepted: 'Accepted', Printing: 'Printing',
-  Ready: 'Ready to collect', Collected: 'Collected',
+  Ready: 'Ready to collect', Collected: 'Collected', Cancelled: 'Cancelled',
 };

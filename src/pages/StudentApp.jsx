@@ -6,7 +6,7 @@ import { showToast } from '../components/Toast.jsx';
 import StationeryPicker from '../components/StationeryPicker.jsx';
 import { ExamplePanel, FaqList, FeaturesGrid, HowSteps, RatesList, ServicesGrid, StationeryTeaser, StatusTimeline, SummaryRows } from '../components/app-content.jsx';
 import { STATIONERY } from '../data/catalogue.js';
-import { addItem, uploadDocument } from '../services/store.js';
+import { addItem, updateItem, uploadDocument } from '../services/store.js';
 import {
   CAMPUS_SHOP, STUDENT, clearSession, getOrderExtras, getSession, getShopState,
   listShopOrders, onSessionChange, saveOrderExtras, setSession,
@@ -34,8 +34,20 @@ function useOrders() {
   return { orders, error, reload: load };
 }
 
-function OrderCard({ order, extras }) {
+function OrderCard({ order, extras, onChanged }) {
   const lines = extras?.stationery || [];
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const canCancel = onChanged && (order.status === 'Placed' || order.status === 'Accepted');
+  async function cancelOrder() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await updateItem('orders', order.id, { status: 'Cancelled' });
+      showToast('Order cancelled.');
+      onChanged();
+    } catch { showToast('Could not cancel. Try again.'); setBusy(false); }
+  }
   return (
     <article className="order-card">
       <div className="order-card-head">
@@ -60,8 +72,16 @@ function OrderCard({ order, extras }) {
           <strong aria-label={`Pickup OTP ${order.otp}`}>{order.otp}</strong>
         </div>
       )}
-      {order.status !== 'Collected' && order.status !== 'Ready' && (
-        <p className="order-meta">Pickup OTP appears here when Ready.</p>
+      {canCancel && !confirming && (
+        <button type="button" className="btn btn-cancel" onClick={() => setConfirming(true)}>Cancel order</button>
+      )}
+      {canCancel && confirming && (
+        <div className="cancel-confirm" role="group" aria-label="Confirm cancel order">
+          <button type="button" className="btn btn-cancel-confirm" disabled={busy} onClick={cancelOrder}>
+            {busy ? 'Cancelling…' : 'Yes, cancel'}
+          </button>
+          <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setConfirming(false)}>Keep order</button>
+        </div>
       )}
     </article>
   );
@@ -262,7 +282,7 @@ export default function StudentApp({ tab, go }) {
   useEffect(() => onSessionChange(() => { setShopState(getShopState()); setLocalSession(getSession()); }), []);
 
   const extras = getOrderExtras();
-  const active = orders.filter((o) => o.status !== 'Collected');
+  const active = orders.filter((o) => o.status !== 'Collected' && o.status !== 'Cancelled');
   const readyCount = orders.filter((o) => o.status === 'Ready').length;
   const shop = CAMPUS_SHOP;
 
@@ -335,7 +355,7 @@ export default function StudentApp({ tab, go }) {
             <h1 className="page-title">Orders</h1>
             {orders.length === 0
               ? <EmptyNote title="No orders yet" text="Your first print will appear here, with live status and pickup OTP." />
-              : orders.map((o) => <OrderCard key={o.id} order={o} extras={extras[o.code]} />)}
+              : orders.map((o) => <OrderCard key={o.id} order={o} extras={extras[o.code]} onChanged={reload} />)}
             <StatusTimeline current={(active[0] || orders[0])?.status} />
             <HowSteps />
             <RatesList rates={shopState.rates} />

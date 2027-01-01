@@ -83,8 +83,8 @@ export function BottomNav({ tabs, active, onSelect, badges = {} }) {
 }
 
 export function StatusPill({ status }) {
-  const tone = { Placed: 'new', Accepted: 'mid', Printing: 'mid', Ready: 'ready', Collected: 'done' }[status] || 'mid';
-  const label = { Placed: 'New', Accepted: 'Accepted', Printing: 'Printing', Ready: 'Ready', Collected: 'Collected' }[status] || status;
+  const tone = { Placed: 'new', Accepted: 'mid', Printing: 'mid', Ready: 'ready', Collected: 'done', Cancelled: 'cancelled' }[status] || 'mid';
+  const label = { Placed: 'New', Accepted: 'Accepted', Printing: 'Printing', Ready: 'Ready', Collected: 'Collected', Cancelled: 'Cancelled' }[status] || status;
   return <span className={`status-pill ${tone}`}>{label}</span>;
 }
 

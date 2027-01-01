@@ -202,7 +202,8 @@ export default function PartnerApp({ tab, go }) {
   useEffect(() => onSessionChange(() => { setShopState(getShopState()); setLocalSession(getSession()); }), []);
 
   const extras = getOrderExtras();
-  const active = orders.filter((o) => o.status !== 'Collected');
+  const active = orders.filter((o) => o.status !== 'Collected' && o.status !== 'Cancelled');
+  const cancelled = orders.filter((o) => o.status === 'Cancelled');
   const done = orders.filter((o) => o.status === 'Collected');
   const earned = done.reduce((s, o) => s + (Number(o.total) || 0), 0);
   const pending = active.reduce((s, o) => s + (Number(o.total) || 0), 0);
@@ -238,6 +239,12 @@ export default function PartnerApp({ tab, go }) {
             {active.length === 0
               ? <EmptyNote title="Queue is clear" text="New student orders appear here live." />
               : active.map((o) => <QueueCard key={o.id} order={o} extras={extras[o.code]} onChanged={reload} />)}
+            {cancelled.length > 0 && (
+              <>
+                <h2 className="section-title">Cancelled</h2>
+                {cancelled.slice(0, 5).map((o) => <QueueCard key={o.id} order={o} extras={extras[o.code]} onChanged={reload} />)}
+              </>
+            )}
             {done.length > 0 ? (
               <>
                 <h2 className="section-title">Recent completed</h2>

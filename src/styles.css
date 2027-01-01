@@ -2962,3 +2962,66 @@ body{padding-bottom:0!important}
   .site-footer{padding-bottom:calc(14px + env(safe-area-inset-bottom))!important}
   .site-footer .footer-wordmark{padding-block:10px 8px!important}
 }
+
+/* ===== White glass buttons everywhere (user direction 1 Jan) =====
+   One action style site-wide: login, Continue, Place order, vendor
+   actions, stationery Add, header/footer CTAs. No gold/black fills.
+   Logo tile keeps its gold. Selected options = same white glass,
+   distinguished by stronger border + shadow on a soft grey track. */
+.btn.primary,.btn-gold,.btn-dark,.sheet-add,.btn.on-dark,
+.footer-print-link,.btn.primary.nav-cta{
+  background:rgba(255,255,255,.92)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
+  color:#1c1917!important;border:1px solid rgba(28,25,23,.16)!important;
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(28,25,23,.06),0 4px 14px rgba(28,25,23,.12)!important;
+  font-weight:700;
+}
+.btn.primary:hover:not(:disabled),.btn-gold:hover:not(:disabled),
+.btn-dark:hover:not(:disabled),.sheet-add:hover:not(:disabled),
+.footer-print-link:hover{
+  background:#fff!important;border-color:rgba(28,25,23,.28)!important;
+  box-shadow:inset 0 1px 0 #fff,0 6px 18px rgba(28,25,23,.16)!important;
+}
+.btn.primary:active:not(:disabled),.btn-gold:active:not(:disabled),
+.btn-dark:active:not(:disabled),.sheet-add:active:not(:disabled){transform:scale(.98)}
+.btn.primary:disabled,.btn-gold:disabled,.btn-dark:disabled,.sheet-add:disabled{
+  background:#e7e5e4!important;color:#78716c!important;border-color:#d6d3d1!important;
+  box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;
+}
+/* Selected options: white glass, not gold/black */
+.seg-option.selected,.seg-btn.selected,.preset-chip.selected,
+.variant-chip.selected,.seg.selected{
+  background:rgba(255,255,255,.96)!important;color:#1c1917!important;
+  -webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);
+  border:1px solid rgba(28,25,23,.30)!important;
+  box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(28,25,23,.14)!important;font-weight:750;
+}
+.segmented{background:#e9e6e1}
+.sheet-variant.selected{
+  background:rgba(255,255,255,.96)!important;border-color:rgba(28,25,23,.32)!important;
+  box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(28,25,23,.12)!important;
+}
+@media(prefers-reduced-transparency:reduce){
+  .btn.primary,.btn-gold,.btn-dark,.sheet-add,.seg-option.selected,
+  .seg-btn.selected,.preset-chip.selected{background:#fafaf9!important;
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media(max-width:719px){
+  /* keep mobile scroll smooth: lighter blur on buttons */
+  .btn.primary,.btn-gold,.btn-dark,.sheet-add{
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+}
+
+/* Cancel order (student Orders, Placed/Accepted only) */
+.btn-cancel,.btn-cancel-confirm{
+  width:100%;min-height:48px;margin-top:12px;border-radius:12px;cursor:pointer;
+  background:rgba(255,255,255,.92);color:#b91c1c;border:1px solid rgba(185,28,28,.35);
+  font:inherit;font-weight:700;
+  box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(28,25,23,.08);
+}
+.btn-cancel:hover,.btn-cancel-confirm:hover:not(:disabled){background:#fff;border-color:rgba(185,28,28,.55)}
+.btn-cancel:active,.btn-cancel-confirm:active:not(:disabled){transform:scale(.98)}
+.cancel-confirm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.cancel-confirm .btn{min-height:48px;margin-top:0}
+.cancel-confirm .btn-cancel-confirm{margin-top:0}
+.status-pill.cancelled{background:#f5f5f4;color:#78716c;border-color:#d6d3d1}
