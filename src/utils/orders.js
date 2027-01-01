@@ -28,6 +28,7 @@ export function normalizeOrder(item) {
     total: Math.max(0, num(item.total)),
     createdAt: num(item.createdAt),
     otp: String(item.otp || ''),
+    customerEmail: String(item.customerEmail || '').trim().toLowerCase(),
   };
 }
 
@@ -42,4 +43,21 @@ export function ordersSignature(orders) {
     o.fileStored ? 1 : 0, o.fileDataUrl ? o.fileDataUrl.length : 0,
     o.fileUrl || '', o.otp || '',
   ].join(':')).join('|');
+}
+
+// Who may see which real (Firestore) orders. Guests never reach here
+// (their orders live in sessionStorage only). A logged-in student sees
+// only their own orders (email tag, or codes this device placed while
+// logged in as them). A logged-in vendor sees only real student orders
+// (email-tagged) — legacy/guest-era untagged orders stay hidden.
+// Logged out sees nothing.
+export function visibleOrders(orders, session, ownedCodes = new Set()) {
+  if (!session || session.guest || !session.email) return [];
+  const email = String(session.email).trim().toLowerCase();
+  return (orders || []).filter((o) => {
+    const owner = String(o.customerEmail || '').trim().toLowerCase();
+    if (session.role === 'vendor') return Boolean(owner);
+    if (session.role === 'student') return owner === email || ownedCodes.has(o.code);
+    return false;
+  });
 }

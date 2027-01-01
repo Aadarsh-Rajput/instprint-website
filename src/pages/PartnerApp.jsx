@@ -6,10 +6,9 @@ import { AppBar, BottomNav, DesktopNav, LoginScreen, EmptyNote, Icon, StatusPill
 import { showToast } from '../components/Toast.jsx';
 import { ExamplePanel, FaqList, FeaturesGrid, HowSteps, RatesList, SummaryRows } from '../components/app-content.jsx';
 import { STATIONERY } from '../data/catalogue.js';
-import { updateItem } from '../services/store.js';
 import {
   CAMPUS_SHOP, clearSession, getOrderExtras, getSession, getShopState,
-  listShopOrders, onSessionChange, saveShopState, setSession,
+  listShopOrders, onSessionChange, saveShopState, setSession, updateShopOrder,
 } from '../services/session.js';
 import { signOutAuth } from '../services/auth.js';
 import { ordersSignature } from '../utils/orders.js';
@@ -25,7 +24,11 @@ function useOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const identityRef = useRef('');
   const load = useCallback(async () => {
+    const sess = getSession();
+    const identity = sess ? `${sess.role}:${sess.email}:${sess.guestId || ''}` : 'none';
+    if (identity !== identityRef.current) { identityRef.current = identity; setOrders([]); setLoading(true); }
     try { const next = await listShopOrders(); setOrders((prev) => (ordersSignature(prev) === ordersSignature(next) ? prev : next)); setError(''); }
     catch { setError('Could not load queue. Check connection.'); }
     finally { setLoading(false); }
@@ -52,7 +55,7 @@ function QueueCard({ order, extras, onChanged }) {
     if (!next || busy) return;
     setBusy(true);
     try {
-      await updateItem('orders', order.id, { status: next[0] });
+      await updateShopOrder(order.id, { status: next[0] });
       showToast(`${order.code} · ${next[0]}`);
       onChanged();
     } catch { setMsg('Could not update. Try again.'); }
@@ -71,7 +74,7 @@ function QueueCard({ order, extras, onChanged }) {
     }
     setBusy(true);
     try {
-      await updateItem('orders', order.id, { status: 'Collected' });
+      await updateShopOrder(order.id, { status: 'Collected' });
       clearAttempts(lockKey);
       showToast(`${order.code} collected`);
       onChanged();

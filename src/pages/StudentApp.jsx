@@ -6,10 +6,10 @@ import { showToast } from '../components/Toast.jsx';
 import StationeryPicker from '../components/StationeryPicker.jsx';
 import { ExamplePanel, FaqList, FeaturesGrid, HowSteps, RatesList, ServicesGrid, StationeryTeaser, StatusTimeline, SummaryRows } from '../components/app-content.jsx';
 import { STATIONERY } from '../data/catalogue.js';
-import { addItem, updateItem, uploadDocument } from '../services/store.js';
+import { uploadDocument } from '../services/store.js';
 import {
   CAMPUS_SHOP, STUDENT, clearSession, getOrderExtras, getSession, getShopState,
-  listShopOrders, markOrderCancelled, onSessionChange, saveOrderExtras, setSession,
+  createShopOrder, listShopOrders, markOrderCancelled, onSessionChange, saveOrderExtras, setSession, updateShopOrder,
 } from '../services/session.js';
 import { signOutAuth } from '../services/auth.js';
 import { ordersSignature } from '../utils/orders.js';
@@ -23,7 +23,11 @@ function useOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const identityRef = useRef('');
   const load = useCallback(async () => {
+    const sess = getSession();
+    const identity = sess ? `${sess.role}:${sess.email}:${sess.guestId || ''}` : 'none';
+    if (identity !== identityRef.current) { identityRef.current = identity; setOrders([]); setLoading(true); }
     try { const next = await listShopOrders(); setOrders((prev) => (ordersSignature(prev) === ordersSignature(next) ? prev : next)); setError(''); }
     catch { setError('Could not load orders. Check connection.'); }
     finally { setLoading(false); }
@@ -50,10 +54,10 @@ function OrderCard({ order, extras, onChanged }) {
     setBusy(true);
     // Optimistic + local override first: UI shows Cancelled immediately
     // and polling / unpublished Firestore rules cannot revert it.
-    markOrderCancelled(order);
+    if (!getSession()?.guest) markOrderCancelled(order);
     onChanged(order.id);
     showToast('Order cancelled.');
-    try { await updateItem('orders', order.id, { status: 'Cancelled' }); }
+    try { await updateShopOrder(order.id, { status: 'Cancelled' }); }
     catch { /* local override keeps Cancelled on this device */ }
   }
   return (
@@ -176,7 +180,7 @@ function PrintFlow({ shop, rates, open, onPlaced, initialStep = 1 }) {
       const code = makeOrderCode();
       const otp = makeOtp();
       const uploaded = await uploadDocument(file);
-      await addItem('orders', {
+      await createShopOrder({
         code, otp, shopId: shop.id, shopName: shop.name,
         shopClosedAtOrder: !open, shopOpensAt: shop.opensAt,
         customerName: getSession()?.name || STUDENT.name, phone: STUDENT.phone,

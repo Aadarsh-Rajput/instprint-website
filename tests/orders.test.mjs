@@ -29,3 +29,27 @@ test('PrintFlow: cartLines declared before price useMemo (TDZ crash regression)'
   assert.ok(cartAt > -1 && priceAt > -1 && cartAt < priceAt,
     'cartLines must be initialized before price reads punch from it');
 });
+
+import { visibleOrders } from '../src/utils/orders.js';
+
+test('visibleOrders: guest/logged-out see no real orders', () => {
+  const real = [{ code: 'IP-1', customerEmail: 'a@gmail.com' }];
+  assert.deepEqual(visibleOrders(real, null), []);
+  assert.deepEqual(visibleOrders(real, { role: 'student', guest: true, email: '' }), []);
+  assert.deepEqual(visibleOrders(real, { role: 'vendor', guest: true, email: '' }), []);
+});
+
+test('visibleOrders: student sees only own, vendor only real tagged', () => {
+  const orders = [
+    { code: 'IP-1', customerEmail: 'a@gmail.com' },
+    { code: 'IP-2', customerEmail: 'b@gmail.com' },
+    { code: 'IP-3', customerEmail: '' }, // legacy guest-era order
+    { code: 'IP-4' },
+  ];
+  const student = { role: 'student', guest: false, email: 'A@gmail.com' };
+  assert.deepEqual(visibleOrders(orders, student).map((o) => o.code), ['IP-1']);
+  // codes placed on this device before rules publish still show for owner
+  assert.deepEqual(visibleOrders(orders, student, new Set(['IP-4'])).map((o) => o.code), ['IP-1', 'IP-4']);
+  const vendor = { role: 'vendor', guest: false, email: 'shop@gmail.com' };
+  assert.deepEqual(visibleOrders(orders, vendor).map((o) => o.code), ['IP-1', 'IP-2']);
+});

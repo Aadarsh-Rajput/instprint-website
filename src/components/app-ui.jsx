@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Logo from './Logo.jsx';
 import { EMAIL_ERROR, normalizeEmail } from '../utils/validate.js';
 import { resendWaitMs, sendEmailOtp, verifyEmailOtp } from '../services/auth.js';
-import { setSession } from '../services/session.js';
+import { startGuestSession } from '../services/session.js';
 
 const PATHS = {
   home: <><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z" /></>,
@@ -214,7 +214,7 @@ export function EmailLoginForm({ role, nameLabel, namePlaceholder, onGuest, onLo
         ? <button type="button" className="btn glass-white big block" disabled={otp.length!==6 || busy} onClick={verify}>{busy ? 'Checking…' : 'Verify OTP'}</button>
         : <button type="button" className="btn glass-white big block" disabled={!valid || busy || wait > 0} onClick={send}>{busy ? 'Sending…' : wait > 0 ? `Wait ${Math.ceil(wait / 1000)}s` : 'Send OTP'}</button>}
       {sentTo && <button type="button" className="text-btn login-skip" disabled={wait>0 || busy} onClick={send}>{wait>0 ? `Resend OTP in ${Math.ceil(wait/1000)}s` : 'Resend OTP'}</button>}
-      <button type="button" className="text-btn login-skip" onClick={() => { setSession(role, '', name); onGuest?.(); }}>
+      <button type="button" className="text-btn login-skip" onClick={() => { startGuestSession(role, name); onGuest?.(); }}>
         Continue without login (showing only)
       </button>
     </div>

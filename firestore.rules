@@ -81,7 +81,7 @@ service cloud.firestore {
       allow create: if request.resource.data.keys().hasOnly([
           'code', 'otp', 'shopId', 'shopName', 'shopClosedAtOrder',
           'shopOpensAt', 'customerName', 'phone', 'fileName', 'fileUrl',
-          'fileDataUrl', 'fileStored', 'pages', 'colourPages', 'copies',
+          'fileDataUrl', 'fileStored', 'pages', 'colourPages', 'copies', 'customerEmail',
           'duplex', 'paper', 'options', 'total', 'status', 'createdAt'
         ])
         && request.resource.data.keys().hasAll([
@@ -98,6 +98,7 @@ service cloud.firestore {
         && (request.resource.data.get('shopOpensAt', null) == null
           || isWholeNumber(request.resource.data.shopOpensAt, 0, 23))
         && isText(request.resource.data.customerName, 80)
+        && isOptionalText(request.resource.data.get('customerEmail', ''), 254)
         && request.resource.data.phone.matches('[6-9][0-9]{9}')
         && isText(request.resource.data.fileName, 120)
         && validFileUrl(request.resource.data.fileUrl)
@@ -110,10 +111,11 @@ service cloud.firestore {
         && request.resource.data.duplex is bool
         && request.resource.data.paper in ['A4', 'A3']
         && request.resource.data.options is map
-        && request.resource.data.options.keys().hasOnly(['binding', 'lamination', 'staple'])
+        && request.resource.data.options.keys().hasOnly(['binding', 'lamination', 'staple', 'punch'])
         && request.resource.data.options.binding is bool
         && request.resource.data.options.lamination is bool
         && request.resource.data.options.staple is bool
+        && request.resource.data.options.get('punch', false) is bool
         && isBoundedNumber(request.resource.data.total, 0, 1000000)
         && request.resource.data.status == 'Placed'
         && isBoundedNumber(request.resource.data.createdAt, 1, 4102444800000);
