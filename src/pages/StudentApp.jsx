@@ -12,6 +12,7 @@ import {
   listShopOrders, markOrderCancelled, onSessionChange, saveOrderExtras, setSession,
 } from '../services/session.js';
 import { signOutAuth } from '../services/auth.js';
+import { ordersSignature } from '../utils/orders.js';
 import { calculatePrice, formatRupees, makeOrderCode, makeOtp } from '../utils/pricing.js';
 import { sanitizeFileName, validateUploadFile } from '../utils/security.js';
 // pdf.js loads lazily on first PDF pick, keeping first paint light.
@@ -23,7 +24,7 @@ function useOrders() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const load = useCallback(async () => {
-    try { const next = await listShopOrders(); setOrders((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next)); setError(''); }
+    try { const next = await listShopOrders(); setOrders((prev) => (ordersSignature(prev) === ordersSignature(next) ? prev : next)); setError(''); }
     catch { setError('Could not load orders. Check connection.'); }
     finally { setLoading(false); }
   }, []);
@@ -115,19 +116,24 @@ function PrintFlow({ shop, rates, open, onPlaced, initialStep = 1 }) {
   const variantPrice = (item, v) => overrides[`${item.id}:${v.id}`]?.price ?? v.price;
   const variantInStock = (item, v) => overrides[`${item.id}:${v.id}`]?.inStock !== false;
 
+  // cartLines must be computed BEFORE price: price reads punch from it.
+  // (It was declared after the useMemo, so rendering Print threw
+  // "Cannot access 'cartLines' before initialization" and the whole
+  // post-login Print page fell into the error boundary.)
+  const cartLines = STATIONERY.flatMap((item) => item.variants
+    .filter((v) => cart[`${item.id}:${v.id}`] > 0)
+    .map((v) => ({ item, variant: v, qty: cart[`${item.id}:${v.id}`], price: variantPrice(item, v) })));
+  const punch = cartLines.some((l) => l.variant.punch);
+
   const price = useMemo(() => calculatePrice({
     pages, colourPages: colour, copies,
-    options: { binding: finish === 'spiral', lamination: finish === 'lamination', staple: finish === 'staple', punch: cartLines.some((l) => l.variant.punch) },
+    options: { binding: finish === 'spiral', lamination: finish === 'lamination', staple: finish === 'staple', punch },
     rates: {
       ...rates,
       bw: (sides === 'duplex' ? Math.min(rates.bw, 1.5) : rates.bw) * (paper === 'A3' ? 2 : 1),
       colour: rates.colour * (paper === 'A3' ? 2 : 1),
     },
-  }), [pages, colour, copies, finish, rates, sides, paper]);
-
-  const cartLines = STATIONERY.flatMap((item) => item.variants
-    .filter((v) => cart[`${item.id}:${v.id}`] > 0)
-    .map((v) => ({ item, variant: v, qty: cart[`${item.id}:${v.id}`], price: variantPrice(item, v) })));
+  }), [pages, colour, copies, finish, rates, sides, paper, punch]);
   const stationeryTotal = cartLines.reduce((s, l) => s + l.qty * l.price, 0);
   const total = price.total + stationeryTotal;
 

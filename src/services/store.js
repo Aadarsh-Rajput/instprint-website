@@ -6,6 +6,7 @@
 //                            the UI; data stays on this device only)
 import { isFirebaseConfigured, loadFirebase } from './firebase.js';
 import { isSafeDownloadUrl, sanitizeFileName, validateUploadFile } from '../utils/security.js';
+import { normalizeOrder } from '../utils/orders.js';
 
 export const backendMode = isFirebaseConfigured ? 'firebase' : 'local';
 
@@ -64,9 +65,7 @@ function normalize(kind, item) {
       },
     };
   }
-  if (kind === 'orders') {
-    return { ...item, code: String(item.code || ''), phone: String(item.phone || '') };
-  }
+  if (kind === 'orders') return normalizeOrder(item);
   if (kind === 'groups') {
     return { ...item, code: String(item.code || ''), members: Array.isArray(item.members) ? item.members : [] };
   }

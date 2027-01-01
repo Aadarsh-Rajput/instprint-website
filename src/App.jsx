@@ -59,6 +59,7 @@ export default function App() {
   }, []);
 
   const go = useCallback((hash) => {
+    document.body.classList.remove('keyboard-open');
     if (window.location.hash === hash) {
       setRoute(parseHash());
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -71,6 +72,11 @@ export default function App() {
     const onChange = () => {
       const next = parseHash();
       if (next.redirect) { window.location.replace(next.redirect); return; }
+      // Login navigates while the OTP input is still focused; removing
+      // that input does not reliably fire focusout on iOS, so the
+      // keyboard-open class stuck and hid the bottom nav after login.
+      document.body.classList.remove('keyboard-open');
+      if (document.activeElement && !document.activeElement.isConnected) document.activeElement.blur?.();
       setRoute(next);
       window.scrollTo({ top: 0, behavior: 'instant' });
     };

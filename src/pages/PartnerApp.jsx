@@ -12,6 +12,7 @@ import {
   listShopOrders, onSessionChange, saveShopState, setSession,
 } from '../services/session.js';
 import { signOutAuth } from '../services/auth.js';
+import { ordersSignature } from '../utils/orders.js';
 import { formatRupees } from '../utils/pricing.js';
 import {
   attemptLock, clearAttempts, isSafeDownloadUrl, lockoutMessage, maskPhone, recordFailedAttempt,
@@ -25,7 +26,7 @@ function useOrders() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const load = useCallback(async () => {
-    try { const next = await listShopOrders(); setOrders((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next)); setError(''); }
+    try { const next = await listShopOrders(); setOrders((prev) => (ordersSignature(prev) === ordersSignature(next) ? prev : next)); setError(''); }
     catch { setError('Could not load queue. Check connection.'); }
     finally { setLoading(false); }
   }, []);
