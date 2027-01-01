@@ -25,16 +25,12 @@ export function resendWaitMs(now = Date.now()) {
 async function loadClerk() {
   if (!clerkPromise) {
     clerkPromise = (async () => {
-      if (!window.Clerk) {
-        await new Promise((resolve, reject) => {
-          const el = document.createElement('script');
-          el.src = 'https://selected-magpie-4074.clerk.accounts.dev/npm/@clerk/clerk-js@5/dist/clerk.browser.js';
-          el.async = true; el.crossOrigin = 'anonymous';
-          el.onload = resolve; el.onerror = reject;
-          document.head.appendChild(el);
-        });
-      }
-      const clerk = new window.Clerk(PUBLISHABLE_KEY);
+      // Bundle Clerk headless as a lazy chunk. The hosted clerk.browser.js
+      // bundle exposes a ready instance (needs data-clerk-publishable-key),
+      // NOT a constructor -- `new window.Clerk(key)` threw on phones and
+      // surfaced as "OTP service could not load".
+      const { Clerk } = await import('@clerk/clerk-js/headless');
+      const clerk = new Clerk(PUBLISHABLE_KEY);
       await clerk.load();
       return clerk;
     })().catch((e) => { clerkPromise = null; throw e; });

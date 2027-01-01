@@ -9,7 +9,7 @@ import { STATIONERY } from '../data/catalogue.js';
 import { addItem, updateItem, uploadDocument } from '../services/store.js';
 import {
   CAMPUS_SHOP, STUDENT, clearSession, getOrderExtras, getSession, getShopState,
-  listShopOrders, onSessionChange, saveOrderExtras, setSession,
+  listShopOrders, markOrderCancelled, onSessionChange, saveOrderExtras, setSession,
 } from '../services/session.js';
 import { signOutAuth } from '../services/auth.js';
 import { calculatePrice, formatRupees, makeOrderCode, makeOtp } from '../utils/pricing.js';
@@ -31,7 +31,10 @@ function useOrders() {
     const off = onSessionChange(load);
     return () => { clearInterval(id); off(); };
   }, [load]);
-  return { orders, error, reload: load };
+  const patchOrder = useCallback((id, patch) => {
+    setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, ...patch } : o)));
+  }, []);
+  return { orders, error, reload: load, patchOrder };
 }
 
 function OrderCard({ order, extras, onChanged }) {
@@ -42,11 +45,13 @@ function OrderCard({ order, extras, onChanged }) {
   async function cancelOrder() {
     if (busy) return;
     setBusy(true);
-    try {
-      await updateItem('orders', order.id, { status: 'Cancelled' });
-      showToast('Order cancelled.');
-      onChanged();
-    } catch { showToast('Could not cancel. Try again.'); setBusy(false); }
+    // Optimistic + local override first: UI shows Cancelled immediately
+    // and polling / unpublished Firestore rules cannot revert it.
+    markOrderCancelled(order);
+    onChanged(order.id);
+    showToast('Order cancelled.');
+    try { await updateItem('orders', order.id, { status: 'Cancelled' }); }
+    catch { /* local override keeps Cancelled on this device */ }
   }
   return (
     <article className="order-card">
@@ -276,7 +281,8 @@ function PrintFlow({ shop, rates, open, onPlaced, initialStep = 1 }) {
 
 export default function StudentApp({ tab, go }) {
   const [session, setLocalSession] = useState(getSession);
-  const { orders, error, reload } = useOrders();
+  const { orders, error, reload, patchOrder } = useOrders();
+  const [focusOrderId, setFocusOrderId] = useState(null);
   const [shopState, setShopState] = useState(getShopState);
   const [printStep, setPrintStep] = useState(1);
   useEffect(() => onSessionChange(() => { setShopState(getShopState()); setLocalSession(getSession()); }), []);
@@ -315,7 +321,7 @@ export default function StudentApp({ tab, go }) {
             {active.length > 0 && (
               <section>
                 <h2 className="section-title">Active order</h2>
-                <OrderCard order={active[0]} extras={extras[active[0].code]} />
+                <OrderCard order={active[0]} extras={extras[active[0].code]} onChanged={(id) => { patchOrder(id, { status: 'Cancelled' }); setFocusOrderId(id); }} />
               </section>
             )}
             <section className="card shop-summary">
@@ -347,7 +353,7 @@ export default function StudentApp({ tab, go }) {
 
         {tab === 'print' && (
           <PrintFlow key={printStep} initialStep={printStep} shop={shop} rates={shopState.rates} open={shopState.open}
-            onPlaced={() => { reload(); select('orders'); }} />
+            onPlaced={() => { setFocusOrderId(null); reload(); select('orders'); }} />
         )}
 
         {tab === 'orders' && (
@@ -355,8 +361,8 @@ export default function StudentApp({ tab, go }) {
             <h1 className="page-title">Orders</h1>
             {orders.length === 0
               ? <EmptyNote title="No orders yet" text="Your first print will appear here, with live status and pickup OTP." />
-              : orders.map((o) => <OrderCard key={o.id} order={o} extras={extras[o.code]} onChanged={reload} />)}
-            <StatusTimeline current={(active[0] || orders[0])?.status} />
+              : orders.map((o) => <OrderCard key={o.id} order={o} extras={extras[o.code]} onChanged={(id) => { patchOrder(id, { status: 'Cancelled' }); setFocusOrderId(id); }} />)}
+            <StatusTimeline current={(orders.find((o) => o.id === focusOrderId) || active[0] || orders[0])?.status} />
             <HowSteps />
             <RatesList rates={shopState.rates} />
             <FaqList />

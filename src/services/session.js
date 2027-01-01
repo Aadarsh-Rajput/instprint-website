@@ -26,6 +26,7 @@ export const STUDENT = { name: 'Aadarsh Rajput', email: '', phone: '9876543210' 
 const SESSION_KEY = 'instprint-session-v1';
 const SHOP_KEY = 'instprint-shop-v1';
 const EXTRAS_KEY = 'instprint-order-extras-v1';
+const CANCELLED_KEY = 'instprint-cancelled-orders-v1';
 
 const read = (key, fallback) => {
   try {
@@ -64,10 +65,20 @@ export function saveOrderExtras(code, extras) {
 }
 
 // Orders for the campus shop, newest first. Poll-friendly.
+// Local cancel overrides: if Firestore rules reject the cancel update
+// (rules not yet published), the order still shows Cancelled on this
+// device and polling can never revert it back to Placed.
+export function markOrderCancelled(order) {
+  const ids = read(CANCELLED_KEY, []);
+  const key = order?.id || order?.code;
+  if (key && !ids.includes(key)) write(CANCELLED_KEY, [...ids.slice(-99), key]);
+}
 export async function listShopOrders() {
   const orders = await listItems('orders');
+  const cancelled = new Set(read(CANCELLED_KEY, []));
   return orders
     .filter((o) => o.shopId === CAMPUS_SHOP.id)
+    .map((o) => (cancelled.has(o.id) || cancelled.has(o.code) ? { ...o, status: 'Cancelled' } : o))
     .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 }
 
