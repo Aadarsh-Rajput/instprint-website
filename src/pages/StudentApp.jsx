@@ -20,10 +20,12 @@ const TABS = [['home', 'Home', 'home'], ['print', 'Print', 'printer'], ['orders'
 
 function useOrders() {
   const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const load = useCallback(async () => {
     try { const next = await listShopOrders(); setOrders((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next)); setError(''); }
     catch { setError('Could not load orders. Check connection.'); }
+    finally { setLoading(false); }
   }, []);
   useEffect(() => {
     load();
@@ -34,7 +36,7 @@ function useOrders() {
   const patchOrder = useCallback((id, patch) => {
     setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, ...patch } : o)));
   }, []);
-  return { orders, error, reload: load, patchOrder };
+  return { orders, loading, error, reload: load, patchOrder };
 }
 
 function OrderCard({ order, extras, onChanged }) {
@@ -105,6 +107,8 @@ function PrintFlow({ shop, rates, open, onPlaced, initialStep = 1 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [scanNote, setScanNote] = useState('');
+  const [scanning, setScanning] = useState(false);
+  const scanToken = useRef(0);
   const fileRef = useRef(null);
 
   const overrides = getShopState().overrides;
@@ -113,7 +117,7 @@ function PrintFlow({ shop, rates, open, onPlaced, initialStep = 1 }) {
 
   const price = useMemo(() => calculatePrice({
     pages, colourPages: colour, copies,
-    options: { binding: finish === 'spiral', lamination: finish === 'lamination', staple: finish === 'staple' },
+    options: { binding: finish === 'spiral', lamination: finish === 'lamination', staple: finish === 'staple', punch: cartLines.some((l) => l.variant.punch) },
     rates: {
       ...rates,
       bw: (sides === 'duplex' ? Math.min(rates.bw, 1.5) : rates.bw) * (paper === 'A3' ? 2 : 1),
@@ -133,26 +137,34 @@ function PrintFlow({ shop, rates, open, onPlaced, initialStep = 1 }) {
     const check = validateUploadFile(f);
     if (!check.ok) { setError(check.error || 'That file type is not supported.'); return; }
     setFile(f);
+    const token = ++scanToken.current;
+    setScanning(true);
     setScanNote('Reading file…');
     try {
       if (/pdf$/i.test(f.name) || f.type === 'application/pdf') {
         const { scanPdf } = await import('../utils/pdfScan.js');
         const scan = await scanPdf(f);
+        if (token !== scanToken.current) return;
         if (scan?.pages) {
           const colourCount = scan.colourPageNumbers?.length || 0;
           setPages(Math.min(10000, scan.pages));
-          setColour(Math.min(colourCount, scan.pages));
+          setColour(Math.min(colourCount, Math.min(10000, scan.pages)));
           setScanNote(`${scan.pages} pages · ${colourCount} colour detected. Adjust if needed.`);
+          setScanning(false);
           return;
         }
       }
-      if (/^image\//.test(f.type)) { setPages(1); setColour(1); setScanNote('Photo added as 1 colour page.'); return; }
+      if (/^image\//.test(f.type)) { setPages(1); setColour(1); setScanNote('Photo added as 1 colour page.'); setScanning(false); return; }
       setScanNote('File added. Set page counts below.');
-    } catch { setScanNote('File added. Set page counts below.'); }
+    } catch { if (token === scanToken.current) setScanNote('File added. Set page counts below.'); }
+    finally { if (token === scanToken.current) setScanning(false); }
   }
 
   async function placeOrder() {
     if (!file || busy) return;
+    if (cartLines.some((l) => !variantInStock(l.item, l.variant))) {
+      setError('One stationery item just went out of stock. Remove it and try again.'); return;
+    }
     setBusy(true); setError('');
     try {
       const code = makeOrderCode();
@@ -161,19 +173,19 @@ function PrintFlow({ shop, rates, open, onPlaced, initialStep = 1 }) {
       await addItem('orders', {
         code, otp, shopId: shop.id, shopName: shop.name,
         shopClosedAtOrder: !open, shopOpensAt: shop.opensAt,
-        customerName: STUDENT.name, phone: STUDENT.phone,
+        customerName: getSession()?.name || STUDENT.name, phone: STUDENT.phone,
         fileName: sanitizeFileName(file.name),
         fileUrl: uploaded.fileUrl, fileDataUrl: uploaded.fileDataUrl, fileStored: uploaded.fileStored,
         pages: price.pages, colourPages: price.colourPages, copies: price.copies,
         duplex: sides === 'duplex', paper,
-        options: { binding: finish === 'spiral', lamination: finish === 'lamination', staple: finish === 'staple' },
+        options: { binding: finish === 'spiral', lamination: finish === 'lamination', staple: finish === 'staple', punch: cartLines.some((l) => l.variant.punch) },
         total, status: 'Placed',
       });
       saveOrderExtras(code, {
         stationery: cartLines.map((l) => ({ label: l.variant.label, qty: l.qty, price: l.price })),
         finish, stationeryTotal, printTotal: price.total,
       });
-      showToast('Order placed. Shop has it now.');
+      showToast(uploaded.fileStored ? 'Order placed. Shop has it now.' : 'Order placed. Carry the file on your phone.');
       onPlaced();
     } catch (err) {
       setError(`Could not place order: ${err?.message || 'try again.'}`);
@@ -217,7 +229,7 @@ function PrintFlow({ shop, rates, open, onPlaced, initialStep = 1 }) {
             <small>{file ? 'Tap to change' : 'Max 25 MB'}</small>
           </button>
           <input ref={fileRef} type="file" hidden accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
-            onChange={(e) => pickFile(e.target.files?.[0])} />
+            onChange={(e) => { pickFile(e.target.files?.[0]); e.target.value = ''; }} />
           {scanNote && <p className="note" role="status">{scanNote}</p>}
           <Stepper label="Total pages" value={pages} min={1} max={10000}
             onChange={(v) => { setPages(v); setColour((c) => Math.min(c, v)); }} />
@@ -249,6 +261,8 @@ function PrintFlow({ shop, rates, open, onPlaced, initialStep = 1 }) {
           <h2>Review</h2>
           <dl>
             <div><dt>Shop</dt><dd>{shop.name}</dd></div>
+            <div><dt>Settings</dt><dd>{paper} · {sides === 'duplex' ? 'Back-to-back' : 'Single side'} · {finish === 'none' ? 'No finish' : finish[0].toUpperCase() + finish.slice(1)}</dd></div>
+            {cartLines.map((l) => <div key={`${l.item.id}:${l.variant.id}`}><dt>{l.item.name}</dt><dd>{l.qty} × {l.variant.label} · {formatRupees(l.qty * l.price)}</dd></div>)}
             <div><dt>File</dt><dd>{file ? sanitizeFileName(file.name) : '—'}</dd></div>
             <div><dt>Print</dt><dd>{pages} pages · {colour} colour · {copies} {copies === 1 ? 'copy' : 'copies'}</dd></div>
             <div><dt>Print total</dt><dd>{formatRupees(price.total)}</dd></div>
@@ -256,6 +270,9 @@ function PrintFlow({ shop, rates, open, onPlaced, initialStep = 1 }) {
             <div className="review-total"><dt>Pay at pickup</dt><dd>{formatRupees(total)}</dd></div>
           </dl>
           {!open && <p className="note warn">Shop is closed now. Order will wait until it opens.</p>}
+          {file && file.size > 650 * 1024 && <p className="note warn">Large file: shop may not receive it online. Carry the file on your phone at pickup.</p>}
+          {!file && <p className="note warn">Add a file first to place this order.</p>}
+          {total > 1000000 && <p className="note warn">Order is too large. Split it into smaller orders.</p>}
           <p className="note">Pay at the counter when you collect.</p>
         </section>
       )}
@@ -265,12 +282,12 @@ function PrintFlow({ shop, rates, open, onPlaced, initialStep = 1 }) {
       <div className="sticky-cta">
         {step > 1 && <button type="button" className="btn btn-ghost" onClick={() => setStep(step - 1)}>Back</button>}
         {step < 4 ? (
-          <button type="button" className="btn btn-gold grow" disabled={step === 1 && !file}
+          <button type="button" className="btn btn-gold grow" disabled={(step === 1 && !file) || scanning}
             onClick={() => setStep(step + 1)}>
-            {step === 1 && !file ? 'Add a file first' : `Continue · ${formatRupees(total)}`}
+            {scanning ? 'Reading file…' : step === 1 && !file ? 'Add a file first' : `Continue · ${formatRupees(total)}`}
           </button>
         ) : (
-          <button type="button" className="btn btn-gold grow" disabled={busy || !file} onClick={placeOrder}>
+          <button type="button" className="btn btn-gold grow" disabled={busy || !file || total > 1000000} onClick={placeOrder}>
             {busy ? 'Placing…' : `Place order · ${formatRupees(total)}`}
           </button>
         )}
@@ -281,7 +298,7 @@ function PrintFlow({ shop, rates, open, onPlaced, initialStep = 1 }) {
 
 export default function StudentApp({ tab, go }) {
   const [session, setLocalSession] = useState(getSession);
-  const { orders, error, reload, patchOrder } = useOrders();
+  const { orders, loading, error, reload, patchOrder } = useOrders();
   const [focusOrderId, setFocusOrderId] = useState(null);
   const [shopState, setShopState] = useState(getShopState);
   const [printStep, setPrintStep] = useState(1);
@@ -289,6 +306,7 @@ export default function StudentApp({ tab, go }) {
 
   const extras = getOrderExtras();
   const active = orders.filter((o) => o.status !== 'Collected' && o.status !== 'Cancelled');
+  const homeActive = [...active].sort((a, b) => (a.status === 'Ready' ? 0 : 1) - (b.status === 'Ready' ? 0 : 1) || (a.createdAt || 0) - (b.createdAt || 0))[0];
   const readyCount = orders.filter((o) => o.status === 'Ready').length;
   const shop = CAMPUS_SHOP;
 
@@ -321,7 +339,7 @@ export default function StudentApp({ tab, go }) {
             {active.length > 0 && (
               <section>
                 <h2 className="section-title">Active order</h2>
-                <OrderCard order={active[0]} extras={extras[active[0].code]} onChanged={(id) => { patchOrder(id, { status: 'Cancelled' }); setFocusOrderId(id); }} />
+                <OrderCard order={homeActive} extras={extras[homeActive.code]} onChanged={(id) => { patchOrder(id, { status: 'Cancelled' }); setFocusOrderId(id); }} />
               </section>
             )}
             <section className="card shop-summary">
@@ -359,10 +377,12 @@ export default function StudentApp({ tab, go }) {
         {tab === 'orders' && (
           <>
             <h1 className="page-title">Orders</h1>
-            {orders.length === 0
+            {loading && orders.length === 0
+              ? <EmptyNote title="Loading orders…" />
+              : orders.length === 0
               ? <EmptyNote title="No orders yet" text="Your first print will appear here, with live status and pickup OTP." />
               : orders.map((o) => <OrderCard key={o.id} order={o} extras={extras[o.code]} onChanged={(id) => { patchOrder(id, { status: 'Cancelled' }); setFocusOrderId(id); }} />)}
-            <StatusTimeline current={(orders.find((o) => o.id === focusOrderId) || active[0] || orders[0])?.status} />
+            {orders.length > 0 && <StatusTimeline current={(orders.find((o) => o.id === focusOrderId) || active[0] || orders[0])?.status} />}
             <HowSteps />
             <RatesList rates={shopState.rates} />
             <FaqList />

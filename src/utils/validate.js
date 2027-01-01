@@ -38,6 +38,13 @@ export const sanitizeText=(v,max=60)=>String(v??'').replace(/[\u0000-\u001f\u007
 // proof is the sign-in link arriving in that inbox (Firebase Auth).
 export function normalizeEmail(value) {
   const email = String(value ?? '').trim().toLowerCase();
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) && email.length <= 254 ? email : '';
+  const [local, domain] = email.split('@');
+  const ok = email.length <= 254 && local && local.length <= 64 && domain
+    && /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+$/.test(local)
+    && !local.startsWith('.') && !local.endsWith('.') && !local.includes('..')
+    && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(domain)
+    && domain.split('.').every((part) => part && !part.startsWith('-') && !part.endsWith('-'))
+    && /\.[a-z]{2,}$/.test(domain);
+  return ok ? email : '';
 }
 export const EMAIL_ERROR = 'Enter a correct email ID, for example name@gmail.com.';

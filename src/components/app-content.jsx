@@ -120,16 +120,19 @@ export function RatesList({ rates, title = 'Shop rates' }) {
 }
 
 export function StationeryTeaser({ overrides = {}, onPick }) {
-  const from = (item) => Math.min(...item.variants
-    .filter((v) => overrides[`${item.id}:${v.id}`]?.inStock !== false)
-    .map((v) => overrides[`${item.id}:${v.id}`]?.price ?? v.price));
+  const from = (item) => {
+    const prices = item.variants
+      .filter((v) => overrides[`${item.id}:${v.id}`]?.inStock !== false)
+      .map((v) => overrides[`${item.id}:${v.id}`]?.price ?? v.price);
+    return prices.length ? Math.min(...prices) : null;
+  };
   return (
     <section className="card fill-card fill-half">
       <h2>Add stationery</h2>
       <p className="note fill-lead">Indian brands · joins your print total</p>
       <ul className="fill-rows fill-list">
         {STATIONERY.map((item) => (
-          <li key={item.id}><span>{item.name}</span><strong>from {formatRupees(from(item))}</strong></li>
+          <li key={item.id}><span>{item.name}</span><strong>{from(item) === null ? 'Out of stock' : `from ${formatRupees(from(item))}`}</strong></li>
         ))}
       </ul>
       <button type="button" className="btn btn-dark btn-block" onClick={onPick}>

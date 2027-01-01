@@ -3162,3 +3162,93 @@ body{padding-bottom:0!important}
 }
 
 .home .hero-inner{position:relative;z-index:1}
+
+/* ===== Full QA pass: laptop nav, reveal delays, overflow guards ===== */
+/* Laptop: desktop top nav returns, mobile glass bottom bar hides.
+   Earlier .desktop-nav{display:none!important} + .bottom-nav flex!important
+   killed laptop navigation at every width. */
+@media(min-width:900px){
+  .desktop-nav{display:flex!important}
+  .bottom-nav{display:none!important}
+  .app-main{padding-bottom:48px}
+  .desktop-tab.active{background:rgba(255,255,255,.92);color:#1c1917;
+    border:1px solid rgba(28,25,23,.16);
+    box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(28,25,23,.12)}
+}
+@media(max-width:899px){.desktop-nav{display:none!important}}
+/* Stagger delay only on the cards themselves, never every descendant
+   (was delaying hovers/icons inside revealed sections). */
+.home .reveal.in :nth-child(2),.home .reveal.in :nth-child(3),
+.home .reveal.in :nth-child(4),.home .reveal.in :nth-child(5),
+.home .reveal.in :nth-child(6){transition-delay:0s}
+.home .reveal.in .service-card:nth-child(2),.home .reveal.in .feature-item:nth-child(2),
+.home .reveal.in .step-row:nth-child(2),.home .reveal.in .faq-list details:nth-child(2){transition-delay:.05s}
+.home .reveal.in .service-card:nth-child(3),.home .reveal.in .feature-item:nth-child(3),
+.home .reveal.in .step-row:nth-child(3),.home .reveal.in .faq-list details:nth-child(3){transition-delay:.1s}
+.home .reveal.in .service-card:nth-child(4),.home .reveal.in .feature-item:nth-child(4),
+.home .reveal.in .step-row:nth-child(4),.home .reveal.in .faq-list details:nth-child(4){transition-delay:.15s}
+.home .reveal.in .service-card:nth-child(5),.home .reveal.in .feature-item:nth-child(5){transition-delay:.2s}
+.home .reveal.in .service-card:nth-child(6),.home .reveal.in .feature-item:nth-child(6){transition-delay:.25s}
+/* Long file names / emails / codes never push cards sideways */
+.order-card-head strong,.money-row strong,.fill-rows dd,.review dd,
+.shop-card-head strong,.variant-name strong{overflow-wrap:anywhere}
+.fill-rows dd{white-space:normal;text-align:right}
+.otp-banner strong{white-space:nowrap}
+@media(max-width:430px){
+  .otp-verify{flex-wrap:wrap}
+  .otp-verify input{flex:1 1 130px}
+  .otp-verify .btn{flex:1 1 150px}
+  .flow-steps li{font-size:.8rem}
+  .cancel-confirm{grid-template-columns:1fr 1fr}
+}
+
+/* ===== CSS audit fixes ===== */
+@media(min-width:720px) and (max-width:899px){
+  .home .hero-inner{grid-template-columns:minmax(0,1fr)}
+}
+.order-card{justify-items:stretch}
+.home .hero-rates>span:nth-child(1){order:1}.home .hero-rates>span:nth-child(2){order:2}
+.home .hero-rates>span:nth-child(3){order:3}.home .hero-rates>span:nth-child(4){order:4}
+.home .hero-rates>span:nth-child(5){order:5}.home .hero-rates>span:nth-child(6){order:6}
+/* One white-glass system: OTP, ghost, footer share, shop Edit */
+.btn.glass-white,.btn-ghost,.btn.outline-dark.footer-share,.shop-card.selected .shop-add{
+  background:rgba(255,255,255,.92)!important;color:#1c1917!important;
+  border:1px solid rgba(28,25,23,.22)!important;
+  box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(28,25,23,.12)!important;
+  -webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%)}
+.btn.glass-white:disabled{background:#e7e5e4!important;color:#78716c!important;opacity:1}
+.btn.primary.nav-cta{border-color:rgba(28,25,23,.35)!important}
+/* No blue/default leaks */
+*{-webkit-tap-highlight-color:transparent}
+input:-webkit-autofill{-webkit-box-shadow:inset 0 0 0 100px #fff;-webkit-text-fill-color:#1c1917}
+.skip-link{text-decoration:none}
+/* One focus ring pattern */
+.email-login-form .login-field>input:focus,.otp-box:focus,.otp-verify input:focus{
+  border-color:var(--accent);outline:2px solid rgba(161,98,7,.55);outline-offset:0;box-shadow:none}
+.stepper{overflow:visible}
+.shop-card.selected{box-shadow:none;border-color:rgba(28,25,23,.4)}
+/* App spacing/alignment */
+.app-main .rich-section{margin:0}
+.app-main .rich-section h2{font-size:1.375rem}
+@media(min-width:1024px){
+  .flow>.card{grid-column:1/-1;max-width:760px;width:100%;margin-inline:auto}
+  .home-more{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  .home-more>.rich-section,.home-more>.product-panel{grid-column:1/-1}
+  .home-more .product-panel{margin-inline:auto}
+}
+@media(max-width:899px){.scroll-cue{display:none}}
+/* Keyboard + toast + mobile performance */
+body.keyboard-open .sticky-cta{bottom:12px}
+body.keyboard-open .app-main{padding-bottom:24px}
+body:not(:has(.bottom-nav)) .toast{bottom:24px}
+@media(max-width:899px){
+  .bottom-nav{background:rgba(28,25,23,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+}
+@media(max-width:719px){
+  .btn.primary,.btn-gold,.btn-dark,.sheet-add,.btn.glass-white,.btn-ghost{
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .sheet-foot{position:sticky;bottom:0}
+}
+@media(max-width:380px){
+  .shop-card .shop-icon{display:none}
+}

@@ -1,6 +1,6 @@
 // Shared app-surface UI: Lucide-style inline icons (ISC paths, no dependency),
 // bottom navigation, status pill, stepper. Motion is CSS-only.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Logo from './Logo.jsx';
 import { EMAIL_ERROR, normalizeEmail } from '../utils/validate.js';
 import { resendWaitMs, sendEmailOtp, verifyEmailOtp } from '../services/auth.js';
@@ -129,7 +129,9 @@ export function EmptyNote({ title, text }) {
 export function EmailLoginForm({ role, nameLabel, namePlaceholder, onGuest, onLogin }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [otp, setOtp] = useState('');
+  const [otpSlots, setOtpSlots] = useState(['','','','','','']);
+  const otp = otpSlots.join('');
+  const otpRefs = useRef([]);
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState('');
   const [error, setError] = useState('');
@@ -143,7 +145,7 @@ export function EmailLoginForm({ role, nameLabel, namePlaceholder, onGuest, onLo
   async function send() {
     if (!valid || busy || wait > 0) return;
     setBusy(true); setError('');
-    try { const clean = await sendEmailOtp({ email, role, name }); setSentTo(clean); setOtp(''); setWait(resendWaitMs()); }
+    try { const clean = await sendEmailOtp({ email, role, name }); setSentTo(clean); setOtpSlots(['','','','','','']); setTimeout(() => otpRefs.current[0]?.focus(), 50); setWait(resendWaitMs()); }
     catch (err) { setError(err.message); }
     finally { setBusy(false); }
   }
@@ -164,31 +166,51 @@ export function EmailLoginForm({ role, nameLabel, namePlaceholder, onGuest, onLo
         <input type="email" inputMode="email" autoComplete="email" maxLength={254}
           placeholder="name@gmail.com" aria-label={`${role} email ID`} value={email}
           aria-invalid={email !== '' && !valid}
-          onChange={(e) => { setEmail(e.target.value); setError(''); }}
+          onChange={(e) => { setEmail(e.target.value); setError(''); if (sentTo && normalizeEmail(e.target.value) !== sentTo) { setSentTo(''); setOtpSlots(['','','','','','']); } }}
           onKeyDown={(e) => { if (e.key === 'Enter' && !sentTo) send(); }} />
       </label>
       {email !== '' && !valid && <p className="field-error" role="alert">{EMAIL_ERROR}</p>}
       {sentTo && <>
         <p className="login-sent" role="status">OTP sent to <strong>{sentTo}</strong></p>
         <div className="otp-boxes" role="group" aria-label="6 digit OTP">
-          {[0,1,2,3,4,5].map((i) => (
-            <input key={i} className="otp-box" inputMode="numeric" autoComplete={i===0?'one-time-code':'off'}
-              aria-label={`OTP digit ${i+1}`} maxLength={1} value={otp[i] || ''}
+          {otpSlots.map((digit, i) => (
+            <input key={i} ref={(el) => { otpRefs.current[i] = el; }} className="otp-box"
+              inputMode="numeric" autoComplete={i === 0 ? 'one-time-code' : 'off'}
+              aria-label={`OTP digit ${i + 1}`} maxLength={6} value={digit}
               onChange={(e) => {
-                const digits = e.target.value.replace(/\D/g,'');
-                if (digits.length > 1) { setOtp(digits.slice(0,6)); return; }
-                setOtp((otp.slice(0,i) + digits + otp.slice(i+1)).slice(0,6)); setError('');
-                if (digits && i < 5) e.target.parentElement.children[i+1]?.focus();
+                const digits = e.target.value.replace(/\D/g, '');
+                setError('');
+                if (digits.length > 1) {
+                  const next = ['','','','','',''];
+                  digits.slice(0, 6).split('').forEach((d, j) => { next[j] = d; });
+                  setOtpSlots(next);
+                  otpRefs.current[Math.min(digits.length, 5)]?.focus();
+                  return;
+                }
+                const next = [...otpSlots]; next[i] = digits; setOtpSlots(next);
+                if (digits && i < 5) otpRefs.current[i + 1]?.focus();
               }}
-              onKeyDown={(e) => { if (e.key==='Backspace' && !otp[i] && i>0) e.target.parentElement.children[i-1]?.focus(); if (e.key==='Enter') verify(); }}
-              onPaste={(e) => { e.preventDefault(); setOtp(e.clipboardData.getData('text').replace(/\D/g,'').slice(0,6)); }} />
+              onKeyDown={(e) => {
+                if (e.key === 'Backspace' && !otpSlots[i] && i > 0) otpRefs.current[i - 1]?.focus();
+                if (e.key === 'ArrowLeft' && i > 0) otpRefs.current[i - 1]?.focus();
+                if (e.key === 'ArrowRight' && i < 5) otpRefs.current[i + 1]?.focus();
+                if (e.key === 'Enter') verify();
+              }}
+              onPaste={(e) => {
+                e.preventDefault();
+                const digits = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+                const next = ['','','','','',''];
+                digits.split('').forEach((d, j) => { next[j] = d; });
+                setOtpSlots(next);
+                otpRefs.current[Math.min(digits.length, 5)]?.focus();
+              }} />
           ))}
         </div>
       </>}
       {error && <p className="field-error" role="alert">{error}</p>}
       {sentTo
         ? <button type="button" className="btn glass-white big block" disabled={otp.length!==6 || busy} onClick={verify}>{busy ? 'Checking…' : 'Verify OTP'}</button>
-        : <button type="button" className="btn glass-white big block" disabled={!valid || busy} onClick={send}>{busy ? 'Sending…' : 'Send OTP'}</button>}
+        : <button type="button" className="btn glass-white big block" disabled={!valid || busy || wait > 0} onClick={send}>{busy ? 'Sending…' : wait > 0 ? `Wait ${Math.ceil(wait / 1000)}s` : 'Send OTP'}</button>}
       {sentTo && <button type="button" className="text-btn login-skip" disabled={wait>0 || busy} onClick={send}>{wait>0 ? `Resend OTP in ${Math.ceil(wait/1000)}s` : 'Resend OTP'}</button>}
       <button type="button" className="text-btn login-skip" onClick={() => { setSession(role, '', name); onGuest?.(); }}>
         Continue without login (showing only)

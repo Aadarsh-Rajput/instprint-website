@@ -47,7 +47,7 @@ export default function PublicHome({ go }) {
     home: '#/', order: '#/app/print', shops: '#/app', track: '#/app/orders',
     groups: '#/app', desk: '#/partner',
   }[view] || '#/');
-  const scrollLogin = () => document.getElementById('login')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const scrollLogin = () => document.getElementById('login')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
   const mainRef = useRef(null);
   useEffect(() => {
     const root = mainRef.current;
@@ -91,7 +91,7 @@ export default function PublicHome({ go }) {
             </div>
           </div>
           <button type="button" className="scroll-cue" aria-label="Scroll to services"
-            onClick={() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })}>
+            onClick={() => document.getElementById('services')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>
             <span>Scroll</span><span className="scroll-cue-line" aria-hidden="true" />
           </button>
         </section>

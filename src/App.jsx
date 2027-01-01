@@ -51,7 +51,7 @@ export default function App() {
     const onIn = (e) => { if (isField(e.target)) document.body.classList.add('keyboard-open'); };
     const onOut = () => setTimeout(() => { if (!isField(document.activeElement)) document.body.classList.remove('keyboard-open'); }, 50);
     const vv = window.visualViewport;
-    const onResize = () => { if (vv && window.innerHeight - vv.height > 150) document.body.classList.add('keyboard-open'); else if (!isField(document.activeElement)) document.body.classList.remove('keyboard-open'); };
+    const onResize = () => { if (vv && window.innerHeight - vv.height > 150) document.body.classList.add('keyboard-open'); else document.body.classList.remove('keyboard-open'); };
     document.addEventListener('focusin', onIn);
     document.addEventListener('focusout', onOut);
     vv?.addEventListener('resize', onResize);
@@ -85,10 +85,10 @@ export default function App() {
   return (
     <>
       {splash && <div className="logo-splash" aria-hidden="true"><div className="splash-inner"><Logo className="logo splash-logo" /><span className="splash-bar"><span /></span></div></div>}
-      <a className="skip-link" href="#main">Skip to content</a>
+      <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus?.(); document.getElementById('main')?.scrollIntoView(); }}>Skip to content</a>
       <ErrorBoundary key={`${route.surface}-${route.tab}`}>
         <Suspense fallback={<main className="section narrow"><Loading label="Loading…" /></main>}>
-          <div id="main">
+          <div id="main" tabIndex={-1}>
             {route.surface === 'public' && <PublicHome go={go} />}
             {route.surface === 'student' && <StudentApp tab={route.tab} go={go} />}
             {route.surface === 'partner' && <PartnerApp tab={route.tab} go={go} />}

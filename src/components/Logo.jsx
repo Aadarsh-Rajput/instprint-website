@@ -2,8 +2,9 @@
 // colours and proportions never drift apart. Gold tile (the laptop footer
 // style) with dark printer linework and a white printed sheet.
 export default function Logo({ className = 'logo', onClick }) {
+  const Tag = onClick ? 'button' : 'span';
   return (
-    <button className={className} onClick={onClick} aria-label="InstPrint home">
+    <Tag className={className} onClick={onClick} aria-label={onClick ? 'InstPrint home' : undefined}>
       <span className="logo-mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path className="logo-paper-in" d="M6 9V3h12v6" />
@@ -19,6 +20,6 @@ export default function Logo({ className = 'logo', onClick }) {
         <span className="logo-title">InstPrint</span>
         <small>Campus printing</small>
       </span>
-    </button>
+    </Tag>
   );
 }

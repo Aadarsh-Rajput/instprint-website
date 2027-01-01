@@ -1,7 +1,7 @@
 // Vendor surface: Queue · Items · Money · Shop.
 // Same orders as the student app; status moves one step at a time and the
 // pickup OTP is verified here with the existing lockout protection.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppBar, BottomNav, DesktopNav, LoginScreen, EmptyNote, Icon, StatusPill } from '../components/app-ui.jsx';
 import { showToast } from '../components/Toast.jsx';
 import { ExamplePanel, FaqList, FeaturesGrid, HowSteps, RatesList, SummaryRows } from '../components/app-content.jsx';
@@ -22,10 +22,12 @@ const NEXT = { Placed: ['Accepted', 'Accept order'], Accepted: ['Printing', 'Sta
 
 function useOrders() {
   const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const load = useCallback(async () => {
     try { const next = await listShopOrders(); setOrders((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next)); setError(''); }
     catch { setError('Could not load queue. Check connection.'); }
+    finally { setLoading(false); }
   }, []);
   useEffect(() => {
     load();
@@ -33,7 +35,7 @@ function useOrders() {
     const off = onSessionChange(load);
     return () => { clearInterval(id); off(); };
   }, [load]);
-  return { orders, error, reload: load };
+  return { orders, loading, error, reload: load };
 }
 
 function QueueCard({ order, extras, onChanged }) {
@@ -88,7 +90,7 @@ function QueueCard({ order, extras, onChanged }) {
       <p className="order-meta">
         {order.pages} pages · {order.colourPages} colour · {order.copies} {order.copies === 1 ? 'copy' : 'copies'} · {order.paper}
         {order.duplex ? ' · Back-to-back' : ' · Single side'}
-        {order.options?.binding ? ' · Spiral' : order.options?.lamination ? ' · Lamination' : order.options?.staple ? ' · Staple' : ''}
+        {order.options?.binding ? ' · Spiral' : order.options?.lamination ? ' · Lamination' : order.options?.staple ? ' · Staple' : ''}{order.options?.punch ? ' · Punching' : ''}
       </p>
       {lines.length > 0 && <p className="order-meta">Stationery: {lines.map((l) => `${l.qty} × ${l.label}`).join(', ')}</p>}
       <div className="order-card-foot">
@@ -121,17 +123,36 @@ function QueueCard({ order, extras, onChanged }) {
 }
 
 function Items({ shopState }) {
-  const [rates, setRates] = useState(shopState.rates);
-  useEffect(() => setRates(shopState.rates), [shopState.rates]);
+  // Rates kept as text so the field can be cleared / decimals typed;
+  // unsaved edits are never reset by stationery saves re-rendering.
+  const [rates, setRates] = useState(() => Object.fromEntries(
+    Object.entries(shopState.rates).map(([k, v]) => [k, String(v)])));
+  const dirty = useRef(false);
+  useEffect(() => {
+    if (!dirty.current) setRates(Object.fromEntries(
+      Object.entries(shopState.rates).map(([k, v]) => [k, String(v)])));
+  }, [shopState.rates]);
   const rateField = (key, label) => (
     <label className="rate-field">
       <span>{label}</span>
       <span className="rate-input">₹
-        <input type="number" min="0" max="10000" inputMode="decimal" value={rates[key]}
-          onChange={(e) => setRates({ ...rates, [key]: Math.max(0, Math.min(10000, Number(e.target.value) || 0)) })} />
+        <input type="text" inputMode="decimal" value={rates[key] ?? ''}
+          aria-label={label}
+          onChange={(e) => {
+            const v = e.target.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1').slice(0, 8);
+            dirty.current = true; setRates({ ...rates, [key]: v });
+          }} />
       </span>
     </label>
   );
+  const saveRates = () => {
+    const clean = Object.fromEntries(Object.entries(rates).map(([k, v]) =>
+      [k, Math.max(0, Math.min(10000, Number(v) || 0))]));
+    dirty.current = false;
+    saveShopState({ rates: clean });
+    setRates(Object.fromEntries(Object.entries(clean).map(([k, v]) => [k, String(v)])));
+    showToast('Rates saved');
+  };
   const setOverride = (key, patch) => {
     const overrides = { ...shopState.overrides, [key]: { ...(shopState.overrides[key] || {}), ...patch } };
     saveShopState({ overrides });
@@ -153,7 +174,7 @@ function Items({ shopState }) {
           {rateField('lamination', 'Lamination')}
         </div>
         <button type="button" className="btn btn-gold btn-block"
-          onClick={() => { saveShopState({ rates }); showToast('Rates saved'); }}>
+          onClick={saveRates}>
           Save rates
         </button>
         <p className="note">Staple &amp; punching stay free.</p>
@@ -175,9 +196,9 @@ function Items({ shopState }) {
                     <li key={v.id} className={inStock ? '' : 'out'}>
                       <span className="variant-name"><span><strong>{v.label}</strong>{v.sub && <small>{v.sub}</small>}</span></span>
                       <span className="rate-input small">₹
-                        <input type="number" min="0" max="100000" inputMode="numeric" value={price}
+                        <input type="text" inputMode="numeric" defaultValue={price} key={`${key}-${price}`}
                           aria-label={`Price for ${v.label}`}
-                          onChange={(e) => setOverride(key, { price: Math.max(0, Math.min(100000, Number(e.target.value) || 0)) })} />
+                          onBlur={(e) => setOverride(key, { price: Math.max(0, Math.min(100000, Number(e.target.value.replace(/\D/g, '')) || 0)) })} />
                       </span>
                       <button type="button" className={inStock ? 'stock-toggle on' : 'stock-toggle'}
                         aria-pressed={inStock} onClick={() => setOverride(key, { inStock: !inStock })}>
@@ -197,15 +218,19 @@ function Items({ shopState }) {
 
 export default function PartnerApp({ tab, go }) {
   const [session, setLocalSession] = useState(getSession);
-  const { orders, error, reload } = useOrders();
+  const { orders, loading, error, reload } = useOrders();
   const [shopState, setShopState] = useState(getShopState);
   useEffect(() => onSessionChange(() => { setShopState(getShopState()); setLocalSession(getSession()); }), []);
 
   const extras = getOrderExtras();
-  const active = orders.filter((o) => o.status !== 'Collected' && o.status !== 'Cancelled');
+  const active = orders.filter((o) => o.status !== 'Collected' && o.status !== 'Cancelled')
+    .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)); // oldest first: nobody buried
   const cancelled = orders.filter((o) => o.status === 'Cancelled');
   const done = orders.filter((o) => o.status === 'Collected');
   const earned = done.reduce((s, o) => s + (Number(o.total) || 0), 0);
+  const startOfDay = new Date(); startOfDay.setHours(0, 0, 0, 0);
+  const doneToday = done.filter((o) => (o.createdAt || 0) >= startOfDay.getTime());
+  const earnedToday = doneToday.reduce((s, o) => s + (Number(o.total) || 0), 0);
   const pending = active.reduce((s, o) => s + (Number(o.total) || 0), 0);
   const newCount = orders.filter((o) => o.status === 'Placed').length;
 
@@ -236,7 +261,9 @@ export default function PartnerApp({ tab, go }) {
                 <span />{shopState.open ? 'Open' : 'Closed'}
               </button>
             </section>
-            {active.length === 0
+            {loading && orders.length === 0
+              ? <EmptyNote title="Loading queue…" />
+              : active.length === 0
               ? <EmptyNote title="Queue is clear" text="New student orders appear here live." />
               : active.map((o) => <QueueCard key={o.id} order={o} extras={extras[o.code]} onChanged={reload} />)}
             {cancelled.length > 0 && (
@@ -257,7 +284,7 @@ export default function PartnerApp({ tab, go }) {
               </section>
             )}
             <SummaryRows title="Today" note="Students pay at your counter. No commission deducted."
-              rows={[['Collected', formatRupees(earned)], ['Completed orders', String(done.length)], ['In queue', `${active.length} · ${formatRupees(pending)}`], ['New orders', String(newCount)]]} />
+              rows={[['Collected today', formatRupees(earnedToday)], ['Completed today', String(doneToday.length)], ['In queue', `${active.length} · ${formatRupees(pending)}`], ['New orders', String(newCount)]]} />
             <section className="card shop-summary">
               <div className="shop-card-head">
                 <span className="shop-avatar"><Icon name="shop" /></span>
@@ -282,7 +309,7 @@ export default function PartnerApp({ tab, go }) {
           <>
             <h1 className="page-title">Money</h1>
             <section className="card money-summary">
-              <small>Collected</small>
+              <small>Collected (all time)</small>
               <strong>{formatRupees(earned)}</strong>
               <span>{done.length} completed · {formatRupees(pending)} in queue</span>
             </section>
@@ -293,7 +320,7 @@ export default function PartnerApp({ tab, go }) {
                 : orders.slice(0, 10).map((o) => (
                   <div key={o.id} className="money-row">
                     <span><strong>{o.code}</strong><small>{o.status}</small></span>
-                    <strong>{formatRupees(o.total)}</strong>
+                    <strong>{o.status === 'Cancelled' ? '—' : formatRupees(o.total)}</strong>
                   </div>
                 ))}
               <p className="note">Pay at pickup. No commission deducted.</p>

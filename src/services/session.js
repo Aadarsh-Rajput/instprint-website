@@ -1,6 +1,6 @@
 // Session + shop state for the student / vendor surfaces.
 //
-// Login is Firebase Auth email-link (free Spark). Role is local session
+// Login is Clerk free 6-digit email OTP. Role is local session
 // state for now; server-set role claims + private rules are launch steps. Orders go through the existing store:
 // Firebase when configured (shared across devices, hardened rules),
 // localStorage otherwise (same browser). Vendor catalogue edits +
@@ -40,7 +40,13 @@ const write = (key, value) => {
   window.dispatchEvent(new Event('instprint-session-change'));
 };
 
-export const getSession = () => read(SESSION_KEY, null);
+export const getSession = () => {
+  const s = read(SESSION_KEY, null);
+  if (!s || !['student', 'vendor'].includes(s.role)) return null;
+  return { role: s.role, email: typeof s.email === 'string' ? s.email : '',
+    name: typeof s.name === 'string' ? s.name : '', uid: typeof s.uid === 'string' ? s.uid : '',
+    guest: Boolean(s.guest), at: Number(s.at) || 0 };
+};
 export const setSession = (role, email = '', name = '', uid = '') => write(SESSION_KEY, { role, email: String(email).trim().toLowerCase().slice(0,254), uid, guest: !email, name: String(name).replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,60), at: Date.now() });
 export const clearSession = () => { localStorage.removeItem(SESSION_KEY); window.dispatchEvent(new Event('instprint-session-change')); };
 
