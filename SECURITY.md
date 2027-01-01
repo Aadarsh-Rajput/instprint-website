@@ -68,3 +68,7 @@ Client lockouts and hashed PINs do not fix that — Auth + private rules do.
   Collected) and vendor OTP entry keeps the 5-try lockout. Vendor catalogue
   edits and stationery lines are localStorage-only in the demo because the
   current rules allowlist order/shop fields.
+
+## Toolkit 19-hole audit (2027-01-01)
+Pass/fixed now: input sanitization (phone 10-digit, text control-char strip, length caps), upload type/size + safe download URLs, CSP/referrer/permissions + upgrade-insecure-requests, HTTPS (GitHub Pages), client lockouts (5 tries/5 min), IDOR resistance (8-char order/group codes, 6-digit OTP, masked phone), Firestore allowlist + one-step status + deletes denied, no secrets/debug/console in src, XSS (React escaping, no innerHTML/eval), parameterized queries N/A (Firestore SDK), CORS N/A (no custom API).
+Needs launch: row-level/private rules + Firebase Auth role claims, auth on every API (Cloud Functions), never-trust-frontend server price/OTP, server rate limiting, CAPTCHA/App Check on public forms, admin audit logs + hidden admin, private storage signed URLs, dependency audit in CI (npm audit blocked by registry policy in this environment), webhook signature verification when payments added. Updated no-Legal Firestore rules still need publishing in Firebase console.

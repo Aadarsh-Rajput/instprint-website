@@ -30,3 +30,6 @@ export function handlePhonePaste(event, setValue) {
   event.preventDefault();
   setValue(sanitizePhoneInput(event.clipboardData?.getData('text') ?? ''));
 }
+
+// Free-text fields: strip control chars, collapse space, cap length.
+export const sanitizeText=(v,max=60)=>String(v??'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,max);
