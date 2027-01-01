@@ -259,10 +259,12 @@ export default function PartnerApp({ tab, go }) {
               <p className="shop-hours">8:00 AM – 8:00 PM</p>
               <button type="button" className="btn btn-dark btn-block" onClick={() => select('items')}>Rates &amp; stationery</button>
             </section>
-            <FeaturesGrid />
-            <ExamplePanel />
-            <HowSteps vendor />
-            <FaqList vendor />
+            <div className="home-more">
+              <FeaturesGrid />
+              <ExamplePanel />
+              <HowSteps vendor />
+              <FaqList vendor />
+            </div>
           </>
         )}
 

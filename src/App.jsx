@@ -7,6 +7,7 @@ import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import Loading from './components/Loading.jsx';
 import ToastHost from './components/Toast.jsx';
+import Logo from './components/Logo.jsx';
 import PublicHome from './pages/PublicHome.jsx';
 import { importWithRetry } from './utils/chunkRecovery.js';
 
@@ -42,6 +43,8 @@ const TITLES = {
 
 export default function App() {
   const [route, setRoute] = useState(parseHash);
+  const [splash, setSplash] = useState(() => !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => { if (!splash) return undefined; const id = setTimeout(() => setSplash(false), 850); return () => clearTimeout(id); }, [splash]);
 
   const go = useCallback((hash) => {
     if (window.location.hash === hash) {
@@ -69,6 +72,7 @@ export default function App() {
 
   return (
     <>
+      {splash && <div className="logo-splash" aria-hidden="true"><Logo className="logo splash-logo" /></div>}
       <a className="skip-link" href="#main">Skip to content</a>
       <ErrorBoundary key={`${route.surface}-${route.tab}`}>
         <Suspense fallback={<main className="section narrow"><Loading label="Loading…" /></main>}>

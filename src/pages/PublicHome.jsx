@@ -43,9 +43,10 @@ function LoginPanel({ role, title, text, nameLabel, namePlaceholder, cta, go }) 
           <input inputMode="numeric" autoComplete="tel-national" maxLength={10}
             placeholder="Phone number" aria-label={`${title} phone number`} value={phone}
             onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} />
+          {valid && <span className="phone-tick" aria-label="Phone number looks good">✓</span>}
         </span>
       </label>
-      <button type="button" className="btn primary big block" disabled={!valid} onClick={() => open(true)}>
+      <button type="button" className="btn primary big block shine-btn" disabled={!valid} onClick={() => open(true)}>
         {cta} <span className="btn-arrow" aria-hidden="true">→</span>
       </button>
       <button type="button" className="text-btn login-skip" onClick={() => open(false)}>Continue without number</button>
@@ -54,6 +55,7 @@ function LoginPanel({ role, title, text, nameLabel, namePlaceholder, cta, go }) 
 }
 
 export default function PublicHome({ go }) {
+  const [loginRole, setLoginRole] = useState('student');
   const setView = (view) => go({
     home: '#/', order: '#/app/print', shops: '#/app', track: '#/app/orders',
     groups: '#/app', desk: '#/partner',
@@ -73,8 +75,8 @@ export default function PublicHome({ go }) {
                 your campus shop with an OTP. No queue, no surprises.
               </p>
               <div className="hero-cta-actions hero-anim" style={{ animationDelay: '120ms' }}>
-                <button className="btn primary big" onClick={scrollLogin}>Student login <span className="btn-arrow" aria-hidden="true">→</span></button>
-                <button className="btn big outline-dark" onClick={scrollLogin}>Vendor login</button>
+                <button className="btn primary big shine-btn" onClick={() => { setLoginRole('student'); scrollLogin(); }}>Student login <span className="btn-arrow" aria-hidden="true">→</span></button>
+                <button className="btn big outline-dark" onClick={() => { setLoginRole('vendor'); scrollLogin(); }}>Vendor login</button>
               </div>
               <p className="hero-rates hero-anim" style={{ animationDelay: '180ms' }}>
                 <span>B/W <strong>₹2</strong>/page</span>
@@ -91,11 +93,17 @@ export default function PublicHome({ go }) {
             <ExamplePanel />
           </div>
           <div className="login-wrap" id="login">
-            <div className="login-grid">
-              <LoginPanel role="student" title="Student login" text="Print, track and collect with an OTP."
-                nameLabel="Your name" namePlaceholder="Your name" cta="Open student page" go={go} />
-              <LoginPanel role="vendor" title="Vendor login" text="Orders, items and earnings in one queue."
-                nameLabel="Shop name" namePlaceholder="Shop name" cta="Open vendor page" go={go} />
+            <div className="login-switch" data-role={loginRole} role="tablist" aria-label="Choose login type">
+              <span className="login-switch-thumb" aria-hidden="true" />
+              <button type="button" role="tab" aria-selected={loginRole === 'student'} onClick={() => setLoginRole('student')}>Student</button>
+              <button type="button" role="tab" aria-selected={loginRole === 'vendor'} onClick={() => setLoginRole('vendor')}>Vendor</button>
+            </div>
+            <div className="login-grid login-single">
+              {loginRole === 'student'
+                ? <LoginPanel key="student" role="student" title="Student login" text="Print, track and collect with an OTP."
+                    nameLabel="Your name" namePlaceholder="Your name" cta="Open student page" go={go} />
+                : <LoginPanel key="vendor" role="vendor" title="Vendor login" text="Orders, items and earnings in one queue."
+                    nameLabel="Shop name" namePlaceholder="Shop name" cta="Open vendor page" go={go} />}
             </div>
           </div>
         </section>

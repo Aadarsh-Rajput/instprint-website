@@ -285,6 +285,7 @@ export default function StudentApp({ tab, go }) {
         {tab === 'home' && (
           <>
             <section className="home-head">
+              <p className="home-greeting">Hello{session.name ? `, ${session.name.split(' ')[0]}` : ''}</p>
               <h1 className="page-title">Print without the queue.</h1>
               <button type="button" className="btn btn-gold" onClick={() => openPrint(1)}>
                 Start printing <Icon name="arrow" size={18} />
@@ -312,12 +313,14 @@ export default function StudentApp({ tab, go }) {
               </section>
             )}
             <ServicesGrid rates={shopState.rates} onPick={() => openPrint(1)} />
-            <FeaturesGrid />
-            <ExamplePanel />
-            <RatesList rates={shopState.rates} />
-            <StationeryTeaser overrides={shopState.overrides} onPick={() => openPrint(3)} />
-            <HowSteps />
-            <FaqList />
+            <div className="home-more">
+              <FeaturesGrid />
+              <ExamplePanel />
+              <RatesList rates={shopState.rates} />
+              <StationeryTeaser overrides={shopState.overrides} onPick={() => openPrint(3)} />
+              <HowSteps />
+              <FaqList />
+            </div>
           </>
         )}
 

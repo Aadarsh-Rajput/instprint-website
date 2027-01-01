@@ -2733,3 +2733,40 @@ main{scroll-margin-top:88px}
 .app-main .services-grid,.app-main .feature-grid{grid-template-columns:repeat(2,1fr)}
 @media(min-width:1024px){.app-main .services-grid,.app-main .feature-grid{grid-template-columns:repeat(3,1fr)}.login-wrap{padding-inline:24px}}
 @media(max-width:899px){.login-wrap{padding:4px 16px 40px}.rich-section{margin:22px 0}.app-main .feature-item p{display:none}}
+
+/* Glass bar + splash + interactive login + lean mobile home (final) */
+.bottom-nav{display:flex!important;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;width:min(520px,calc(100% - 24px));padding:6px;border-radius:999px;background:rgba(28,25,23,.58);border:1px solid rgba(217,164,65,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 36px rgba(28,25,23,.35);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
+.bottom-tab{flex:1;border-radius:999px;color:#e7e5e4;background:transparent;transition:background .2s ease,color .2s ease,transform .15s ease}
+.bottom-tab:active{transform:scale(.96)}
+.bottom-tab.active{background:linear-gradient(135deg,rgba(217,164,65,.92),rgba(161,98,7,.88));color:#1c1917;box-shadow:inset 0 1px 0 rgba(255,255,255,.65)}
+.bottom-tab.active::after{display:none!important;content:none!important}
+.desktop-nav{display:none!important}
+.app-main{padding-bottom:104px}
+@media(prefers-reduced-transparency:reduce){.bottom-nav{background:#1c1917;-webkit-backdrop-filter:none;backdrop-filter:none}}
+.logo-splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--dark);pointer-events:none;animation:splash-out .85s ease forwards}
+.splash-logo{transform:scale(1.7);animation:splash-in .55s cubic-bezier(.2,1.4,.4,1)}
+.splash-logo .logo-paper-out{animation:splash-paper .6s ease}
+@keyframes splash-in{from{opacity:0;transform:scale(1.35) translateY(10px)}to{opacity:1;transform:scale(1.7)}}
+@keyframes splash-paper{from{transform:translateY(-3px)}to{transform:none}}
+@keyframes splash-out{0%,72%{opacity:1}100%{opacity:0;visibility:hidden}}
+.home-greeting{font-weight:700;color:var(--accent-hover);margin:0 0 4px}
+@media(max-width:899px){
+  .home-more{display:none!important}
+  .app-main .service-note,.app-main .service-card p{display:none!important}
+  .home-head .page-title{font-size:1.9rem}
+}
+.login-switch{position:relative;display:grid;grid-template-columns:1fr 1fr;max-width:520px;margin:0 auto 14px;padding:5px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(217,164,65,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.login-switch-thumb{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:999px;background:linear-gradient(135deg,#d9a441,#a16207);box-shadow:inset 0 1px 0 rgba(255,255,255,.65);transition:transform .28s cubic-bezier(.3,1.2,.4,1)}
+.login-switch[data-role="vendor"] .login-switch-thumb{transform:translateX(100%)}
+.login-switch button{position:relative;z-index:1;min-height:48px;border:0;background:transparent;font:inherit;font-weight:750;color:#fafaf9;cursor:pointer;border-radius:999px}
+.login-switch[data-role="student"] button:first-of-type,.login-switch[data-role="vendor"] button:last-of-type{color:#1c1917}
+.login-single{max-width:520px;margin-inline:auto;grid-template-columns:1fr!important}
+.login-panel{animation:login-in .3s ease}
+@keyframes login-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.login-panel input:focus,.login-panel .phone-field:focus-within{outline:2px solid var(--accent);outline-offset:1px;box-shadow:0 0 0 5px rgba(217,164,65,.22)}
+.phone-tick{color:var(--accent-hover);font-weight:900;padding-right:12px}
+.shine-btn{position:relative;overflow:hidden}
+.shine-btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);transition:left .5s ease;pointer-events:none}
+.shine-btn:hover:not(:disabled)::after{left:120%}
+.shine-btn:active:not(:disabled){transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){.logo-splash{display:none}.login-panel,.splash-logo{animation:none}.shine-btn::after{display:none}}
