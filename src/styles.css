@@ -2763,7 +2763,7 @@ main{scroll-margin-top:88px}
 .login-single{max-width:520px;margin-inline:auto;grid-template-columns:1fr!important}
 .login-panel{animation:login-in .3s ease}
 @keyframes login-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.login-panel input:focus,.login-panel .phone-field:focus-within{outline:2px solid var(--accent);outline-offset:1px;box-shadow:0 0 0 5px rgba(217,164,65,.22)}
+.login-panel .phone-field:focus-within{outline:2px solid var(--accent);outline-offset:0;box-shadow:none}
 .phone-tick{color:var(--accent-hover);font-weight:900;padding-right:12px}
 .shine-btn{position:relative;overflow:hidden}
 .shine-btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);transition:left .5s ease;pointer-events:none}
@@ -2869,3 +2869,13 @@ a{color:inherit}
   .phone-field,.login-field>input{min-height:54px}
   .hero-rates{grid-template-columns:1fr 1fr}
 }
+
+/* Phone field final: ONE outer border, zero inner boxes/dividers.
+   Kills iOS default input appearance + every focus outline inside. */
+.phone-field{border:1px solid var(--line-strong)!important;border-radius:12px!important;background:#fff!important;overflow:hidden}
+.phone-field>*{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}
+.phone-field input{-webkit-appearance:none;appearance:none;border-radius:0!important}
+.phone-field input:focus,.phone-field input:focus-visible,.login-panel .phone-field input:focus{border:0!important;outline:0!important;box-shadow:none!important}
+.phone-field:focus-within{border-color:var(--accent)!important;outline:2px solid rgba(161,98,7,.55)!important;outline-offset:0!important;box-shadow:none!important}
+/* Hide app bottom nav while keyboard/input focused */
+body.keyboard-open .bottom-nav{display:none!important}

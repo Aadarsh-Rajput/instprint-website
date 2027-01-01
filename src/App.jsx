@@ -46,6 +46,18 @@ export default function App() {
   const [splash, setSplash] = useState(() => !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   useEffect(() => { if (!splash) return undefined; const id = setTimeout(() => setSplash(false), 850); return () => clearTimeout(id); }, [splash]);
 
+  useEffect(() => {
+    const isField = (el) => el && /INPUT|TEXTAREA|SELECT/.test(el.tagName);
+    const onIn = (e) => { if (isField(e.target)) document.body.classList.add('keyboard-open'); };
+    const onOut = () => setTimeout(() => { if (!isField(document.activeElement)) document.body.classList.remove('keyboard-open'); }, 50);
+    const vv = window.visualViewport;
+    const onResize = () => { if (vv && window.innerHeight - vv.height > 150) document.body.classList.add('keyboard-open'); else if (!isField(document.activeElement)) document.body.classList.remove('keyboard-open'); };
+    document.addEventListener('focusin', onIn);
+    document.addEventListener('focusout', onOut);
+    vv?.addEventListener('resize', onResize);
+    return () => { document.removeEventListener('focusin', onIn); document.removeEventListener('focusout', onOut); vv?.removeEventListener('resize', onResize); document.body.classList.remove('keyboard-open'); };
+  }, []);
+
   const go = useCallback((hash) => {
     if (window.location.hash === hash) {
       setRoute(parseHash());

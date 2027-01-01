@@ -11,21 +11,6 @@ const links = [
   ['desk', 'Shop Desk'],
 ];
 
-// Consistent SVG line icons for the mobile bottom navigation.
-const icons = {
-  home: <path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5" />,
-  order: <path d="M12 16V4m0 0 4 4m-4-4L8 8M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />,
-  track: <><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></>,
-  shops: <path d="M4 10v10h16V10M3 6l1.5-2h15L21 6c0 2-1.6 3.5-3.5 3.5S14 8 14 6c0 2-1.6 3.5-3.5 3.5S7 8 7 6c0 2-1.6 3.5-3.5 3.5S3 8 3 6Z" />,
-  groups: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 15.4c1.6.7 2.7 2.2 3.1 4.6" /></>,
-};
-const bottomLinks = [
-  ['home', 'Home'],
-  ['order', 'Order'],
-  ['track', 'Track'],
-  ['shops', 'Shops'],
-  ['groups', 'Groups'],
-];
 
 export default function Header({ view, setView }) {
   const [scrolled, setScrolled] = useState(false);
@@ -72,23 +57,6 @@ export default function Header({ view, setView }) {
         </nav>
       </header>
 
-      <nav className="bottom-nav" aria-label="App">
-        {bottomLinks.map(([key, label]) => (
-          <button
-            key={key}
-            className={view === key ? 'bottom-link active' : 'bottom-link'}
-            onClick={() => setView(key)}
-            aria-current={view === key ? 'page' : undefined}
-          >
-            <span className="bottom-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                {icons[key]}
-              </svg>
-            </span>
-            <span>{label}</span>
-          </button>
-        ))}
-      </nav>
     </>
   );
 }
