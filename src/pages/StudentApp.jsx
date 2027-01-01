@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppBar, BottomNav, LoginScreen, EmptyNote, Icon, Segmented, StatusPill, Stepper } from '../components/app-ui.jsx';
 import { showToast } from '../components/Toast.jsx';
+import StationeryPicker from '../components/StationeryPicker.jsx';
 import { STATIONERY } from '../data/catalogue.js';
 import { addItem, uploadDocument } from '../services/store.js';
 import {
@@ -152,7 +153,23 @@ function PrintFlow({ shop, rates, open, onPlaced }) {
     } finally { setBusy(false); }
   }
 
-  const setQty = (key, qty) => setCart((c) => ({ ...c, [key]: Math.max(0, Math.min(20, qty)) }));
+  const punchAutoFinish = useRef(null);
+  const setQty = (item, variant, qty) => {
+    const next = Math.max(0, Math.min(10, qty));
+    const nextCart = { ...cart, [`${item.id}:${variant.id}`]: next };
+    setCart(nextCart);
+    const stillNeedsPunch = STATIONERY.some(({ id, variants }) =>
+      variants.some((v) => v.punch && (nextCart[`${id}:${v.id}`] || 0) > 0));
+    // Ring / lever file: free punching, spiral drops to staple; removing
+    // the last such file restores spiral (same as previous main page).
+    if (variant.punch && next > 0 && finish === 'spiral') {
+      punchAutoFinish.current = 'spiral';
+      setFinish('staple');
+    } else if (!stillNeedsPunch && punchAutoFinish.current) {
+      if (finish === 'staple') setFinish(punchAutoFinish.current);
+      punchAutoFinish.current = null;
+    }
+  };
 
   return (
     <div className="flow">
@@ -195,46 +212,9 @@ function PrintFlow({ shop, rates, open, onPlaced }) {
       )}
 
       {step === 3 && (
-        <section className="card">
-          <h2>Add stationery <small className="h2-sub">optional</small></h2>
-          <div className="stationery-list">
-            {STATIONERY.map((item) => {
-              const first = item.variants.find((v) => variantInStock(item, v));
-              const inCart = item.variants.reduce((s, v) => s + (cart[`${item.id}:${v.id}`] || 0), 0);
-              return (
-                <details key={item.id} className="stationery-item">
-                  <summary>
-                    <span><strong>{item.name}</strong><small>{first ? `from ${formatRupees(variantPrice(item, first))}` : 'Out of stock'}</small></span>
-                    {inCart > 0 && <span className="cart-count">{inCart} added</span>}
-                  </summary>
-                  <ul>
-                    {item.variants.map((v) => {
-                      const key = `${item.id}:${v.id}`;
-                      const qty = cart[key] || 0;
-                      const inStock = variantInStock(item, v);
-                      return (
-                        <li key={v.id} className={inStock ? '' : 'out'}>
-                          <span className="variant-name">
-                            {v.dot && <i className="dot" style={{ background: v.dot }} />}
-                            <span><strong>{v.label}</strong>{v.sub && <small>{v.sub}</small>}</span>
-                          </span>
-                          <strong>{formatRupees(variantPrice(item, v))}</strong>
-                          {inStock ? (
-                            <span className="mini-stepper">
-                              <button type="button" aria-label={`Remove ${v.label}`} disabled={!qty} onClick={() => setQty(key, qty - 1)}>−</button>
-                              <output>{qty}</output>
-                              <button type="button" aria-label={`Add ${v.label}`} onClick={() => setQty(key, qty + 1)}>+</button>
-                            </span>
-                          ) : <small>Out</small>}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </details>
-              );
-            })}
-          </div>
-        </section>
+        <StationeryPicker cart={cart} onSetQty={setQty}
+          priceOf={variantPrice} inStockOf={variantInStock}
+          stationeryTotal={stationeryTotal} grandTotal={total} />
       )}
 
       {step === 4 && (
@@ -311,7 +291,7 @@ export default function StudentApp({ tab, go }) {
                 <OrderCard order={active[0]} extras={extras[active[0].code]} />
               </section>
             )}
-            <section className="card shop-card">
+            <section className="card shop-summary">
               <div className="shop-card-head">
                 <span className="shop-avatar"><Icon name="shop" /></span>
                 <div><strong>{shop.name}</strong><small>{shop.location}</small></div>

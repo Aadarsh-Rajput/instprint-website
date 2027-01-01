@@ -273,13 +273,13 @@ export default function PartnerApp({ tab, go }) {
         {tab === 'shop' && (
           <>
             <h1 className="page-title">Shop</h1>
-            <section className="card shop-card">
+            <section className="card shop-summary">
               <div className="shop-card-head">
                 <span className="shop-avatar"><Icon name="shop" /></span>
                 <div><strong>{CAMPUS_SHOP.name}</strong><small>{CAMPUS_SHOP.location}</small></div>
                 <span className={shopState.open ? 'open-pill' : 'open-pill closed'}>{shopState.open ? 'Open' : 'Closed'}</span>
               </div>
-              <p className="order-meta">8:00 AM – 8:00 PM</p>
+              <p className="shop-hours">8:00 AM – 8:00 PM</p>
               <button type="button" className="btn btn-dark btn-block"
                 onClick={() => saveShopState({ open: !shopState.open })}>
                 {shopState.open ? 'Close shop' : 'Open shop'}

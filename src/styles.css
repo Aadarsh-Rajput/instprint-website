@@ -2526,3 +2526,51 @@ main{scroll-margin-top:88px}
   .hero-anim,.logo-paper-out,.logo-status{animation:none}
   html{scroll-behavior:auto}
 }
+
+/* ===== Shop summary + menu fix (user screenshot) =====
+   Root cause: vendor/student shop card reused .shop-card, the stationery
+   card class (display:flex), squeezing name/location/hours into columns.
+   It is .shop-summary now: icon+name+location block, badge, hours one
+   line, full-width button below. Menu rows: ink text, gold icon, chevron
+   — never default blue. */
+.shop-summary{display:block}
+.shop-summary .shop-card-head{display:flex;align-items:center;gap:12px}
+.shop-summary .shop-card-head>div{flex:1;min-width:0}
+.shop-summary .shop-card-head strong{display:block;font-size:1.05rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shop-summary .shop-card-head small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shop-summary .shop-hours{margin:12px 0 0;color:var(--muted);font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.shop-summary .order-meta{margin-top:12px}
+.shop-summary .btn{margin-top:14px;width:100%}
+.menu-list button{color:var(--ink);font:inherit;font-weight:650}
+.menu-list button svg{color:var(--accent);flex:none}
+.menu-list button::after{content:"›";margin-left:auto;color:var(--muted);font-size:1.25rem;line-height:1;font-weight:600}
+.menu-list button:active{background:#f5f5f4}
+/* Print stationery: previous main-page section, inside Print step 3 */
+.print-stationery{margin-top:0}
+.print-stationery .stationery-section-head h2{font-size:1.375rem}
+@media(max-width:719px){
+  .print-stationery .stationery-section-sub{display:none}
+  .print-stationery .shop-options{display:none}
+  .print-stationery .shop-from{white-space:nowrap}
+}
+/* Card audit 360–430: no stacked words, no blue, nothing squeezed */
+.app-shell .card,.app-shell .order-card{min-width:0}
+.order-card-head strong{overflow-wrap:break-word}
+.order-meta{overflow-wrap:break-word}
+.money-row>span{min-width:0}
+.money-row strong{white-space:nowrap}
+.profile-card strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-card small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stationery-item summary{color:var(--ink)}
+.stationery-item summary>span{min-width:0}
+.variant-name strong{overflow-wrap:break-word}
+.review dd{min-width:0}
+.otp-banner span{white-space:nowrap}
+@media(max-width:430px){
+  .rate-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .stationery-item li{gap:8px}
+  .rate-input.small{width:88px}
+  .stock-toggle{padding:8px 10px}
+  .queue-head{gap:10px}
+  .welcome h1{overflow-wrap:break-word}
+}
