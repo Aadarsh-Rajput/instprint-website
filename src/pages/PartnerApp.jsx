@@ -2,7 +2,7 @@
 // Same orders as the student app; status moves one step at a time and the
 // pickup OTP is verified here with the existing lockout protection.
 import { useCallback, useEffect, useState } from 'react';
-import { AppBar, BottomNav, LoginScreen, EmptyNote, Icon, StatusPill } from '../components/app-ui.jsx';
+import { AppBar, BottomNav, DesktopNav, LoginScreen, EmptyNote, Icon, StatusPill } from '../components/app-ui.jsx';
 import { showToast } from '../components/Toast.jsx';
 import { STATIONERY } from '../data/catalogue.js';
 import { updateItem } from '../services/store.js';
@@ -212,6 +212,7 @@ export default function PartnerApp({ tab, go }) {
   return (
     <div className="app-shell">
       <AppBar title="Vendor" sub={CAMPUS_SHOP.name} />
+      <DesktopNav tabs={TABS} active={tab} onSelect={select} badges={{queue: newCount}} />
       <main className="app-main">
         {error && <p className="error" role="alert">{error}</p>}
 

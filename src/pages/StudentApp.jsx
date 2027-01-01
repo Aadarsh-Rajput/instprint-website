@@ -1,7 +1,7 @@
 // Student surface: Home · Print · Orders · Profile.
 // The ONLY ordering flow in the product lives here (Print tab).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppBar, BottomNav, LoginScreen, EmptyNote, Icon, Segmented, StatusPill, Stepper } from '../components/app-ui.jsx';
+import { AppBar, BottomNav, DesktopNav, LoginScreen, EmptyNote, Icon, Segmented, StatusPill, Stepper } from '../components/app-ui.jsx';
 import { showToast } from '../components/Toast.jsx';
 import StationeryPicker from '../components/StationeryPicker.jsx';
 import { STATIONERY } from '../data/catalogue.js';
@@ -273,6 +273,7 @@ export default function StudentApp({ tab, go }) {
   return (
     <div className="app-shell">
       <AppBar title="Student" sub={shop.name} />
+      <DesktopNav tabs={TABS} active={tab} onSelect={select} badges={{orders: readyCount}} />
       <main className="app-main">
         {error && <p className="error" role="alert">{error}</p>}
 

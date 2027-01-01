@@ -45,6 +45,22 @@ export function AppBar({ title, sub, action }) {
   );
 }
 
+export function DesktopNav({ tabs, active, onSelect, badges = {} }) {
+  return (
+    <nav className="desktop-nav" aria-label="App sections">
+      {tabs.map(([id, label, icon]) => (
+        <button key={id} type="button" aria-current={active === id ? 'page' : undefined}
+          className={active === id ? 'desktop-tab active' : 'desktop-tab'}
+          onClick={() => onSelect(id)}>
+          <Icon name={icon} size={18} />
+          <span>{label}</span>
+          {badges[id] > 0 && <span className="desktop-badge">{badges[id]}</span>}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
 export function BottomNav({ tabs, active, onSelect, badges = {} }) {
   return (
     <nav className="bottom-nav" aria-label="App">
