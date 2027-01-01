@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AppBar, BottomNav, DesktopNav, LoginScreen, EmptyNote, Icon, StatusPill } from '../components/app-ui.jsx';
 import { showToast } from '../components/Toast.jsx';
+import { FaqList, HowSteps, RatesList, SummaryRows } from '../components/app-content.jsx';
 import { STATIONERY } from '../data/catalogue.js';
 import { updateItem } from '../services/store.js';
 import {
@@ -135,9 +136,13 @@ function Items({ shopState }) {
     saveShopState({ overrides });
   };
 
+  const totalVariants = STATIONERY.reduce((n, i) => n + i.variants.length, 0);
+  const outCount = STATIONERY.reduce((n, i) => n + i.variants.filter((v) => shopState.overrides[`${i.id}:${v.id}`]?.inStock === false).length, 0);
   return (
     <>
       <h1 className="page-title">Items</h1>
+      <SummaryRows title="Catalogue" note="Price and stock changes show in student Print immediately."
+        rows={[['Stationery items', String(STATIONERY.length)], ['Brand options', String(totalVariants)], ['Out of stock', String(outCount)], ['Staple & punching', 'Free']]} />
       <section className="card">
         <h2>Print rates</h2>
         <div className="rate-grid">
@@ -232,12 +237,30 @@ export default function PartnerApp({ tab, go }) {
             {active.length === 0
               ? <EmptyNote title="Queue is clear" text="New student orders appear here live." />
               : active.map((o) => <QueueCard key={o.id} order={o} extras={extras[o.code]} onChanged={reload} />)}
-            {done.length > 0 && (
+            {done.length > 0 ? (
               <>
-                <h2 className="section-title">Completed</h2>
+                <h2 className="section-title">Recent completed</h2>
                 {done.slice(0, 5).map((o) => <QueueCard key={o.id} order={o} extras={extras[o.code]} onChanged={reload} />)}
               </>
+            ) : (
+              <section className="card fill-card fill-half">
+                <h2>Recent completed</h2>
+                <p className="note">Completed orders will appear here after OTP pickup.</p>
+              </section>
             )}
+            <SummaryRows title="Today" note="Students pay at your counter. No commission deducted."
+              rows={[['Collected', formatRupees(earned)], ['Completed orders', String(done.length)], ['In queue', `${active.length} · ${formatRupees(pending)}`], ['New orders', String(newCount)]]} />
+            <section className="card shop-summary">
+              <div className="shop-card-head">
+                <span className="shop-avatar"><Icon name="shop" /></span>
+                <div><strong>{CAMPUS_SHOP.name}</strong><small>{CAMPUS_SHOP.location}</small></div>
+                <span className={shopState.open ? 'open-pill' : 'open-pill closed'}>{shopState.open ? 'Open' : 'Closed'}</span>
+              </div>
+              <p className="shop-hours">8:00 AM – 8:00 PM</p>
+              <button type="button" className="btn btn-dark btn-block" onClick={() => select('items')}>Rates &amp; stationery</button>
+            </section>
+            <HowSteps vendor />
+            <FaqList vendor />
           </>
         )}
 
@@ -263,6 +286,14 @@ export default function PartnerApp({ tab, go }) {
                 ))}
               <p className="note">Pay at pickup. No commission deducted.</p>
             </section>
+            <SummaryRows title="Queue value" note="Amount to collect when these orders are picked up."
+              rows={['Placed', 'Accepted', 'Printing', 'Ready'].map((status) => {
+                const list = orders.filter((o) => o.status === status);
+                return [status, `${list.length} · ${formatRupees(list.reduce((sum, o) => sum + (Number(o.total) || 0), 0))}`];
+              })} />
+            <RatesList rates={shopState.rates} title="Your rates" />
+            <HowSteps vendor />
+            <FaqList vendor />
           </>
         )}
 
@@ -286,6 +317,11 @@ export default function PartnerApp({ tab, go }) {
               <button type="button" onClick={() => { setSession('student'); go('#/app'); }}><Icon name="printer" size={20} /> Switch to student</button>
               <button type="button" onClick={() => { clearSession(); go('#/'); }}><Icon name="logout" size={20} /> Log out</button>
             </section>
+            <SummaryRows title="Shop details"
+              rows={[['Location', CAMPUS_SHOP.location], ['Hours', '8:00 AM – 8:00 PM'], ['Status', shopState.open ? 'Open for orders' : 'Closed'], ['Payment', 'Pay at pickup']]} />
+            <RatesList rates={shopState.rates} title="Your rates" />
+            <HowSteps vendor />
+            <FaqList vendor />
             
           </>
         )}

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppBar, BottomNav, DesktopNav, LoginScreen, EmptyNote, Icon, Segmented, StatusPill, Stepper } from '../components/app-ui.jsx';
 import { showToast } from '../components/Toast.jsx';
 import StationeryPicker from '../components/StationeryPicker.jsx';
+import { FaqList, HowSteps, RatesList, ServicesGrid, StationeryTeaser, SummaryRows } from '../components/app-content.jsx';
 import { STATIONERY } from '../data/catalogue.js';
 import { addItem, uploadDocument } from '../services/store.js';
 import {
@@ -65,8 +66,8 @@ function OrderCard({ order, extras }) {
   );
 }
 
-function PrintFlow({ shop, rates, open, onPlaced }) {
-  const [step, setStep] = useState(1);
+function PrintFlow({ shop, rates, open, onPlaced, initialStep = 1 }) {
+  const [step, setStep] = useState(initialStep);
   const [file, setFile] = useState(null);
   const [pages, setPages] = useState(12);
   const [colour, setColour] = useState(0);
@@ -256,6 +257,7 @@ export default function StudentApp({ tab, go }) {
   const [session, setLocalSession] = useState(getSession);
   const { orders, error, reload } = useOrders();
   const [shopState, setShopState] = useState(getShopState);
+  const [printStep, setPrintStep] = useState(1);
   useEffect(() => onSessionChange(() => { setShopState(getShopState()); setLocalSession(getSession()); }), []);
 
   const extras = getOrderExtras();
@@ -269,6 +271,9 @@ export default function StudentApp({ tab, go }) {
   }
 
   const select = (id) => go(id === 'home' ? '#/app' : `#/app/${id}`);
+  const openPrint = (step = 1) => { setPrintStep(step); select('print'); };
+  const done = orders.filter((o) => o.status === 'Collected');
+  const spent = done.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
 
   return (
     <div className="app-shell">
@@ -281,7 +286,7 @@ export default function StudentApp({ tab, go }) {
           <>
             <section className="home-head">
               <h1 className="page-title">Print without the queue.</h1>
-              <button type="button" className="btn btn-gold" onClick={() => select('print')}>
+              <button type="button" className="btn btn-gold" onClick={() => openPrint(1)}>
                 Start printing <Icon name="arrow" size={18} />
               </button>
             </section>
@@ -298,13 +303,24 @@ export default function StudentApp({ tab, go }) {
                 <span className={shopState.open ? 'open-pill' : 'open-pill closed'}>{shopState.open ? 'Open' : 'Closed'}</span>
               </div>
               <p className="order-meta">B/W {formatRupees(shopState.rates.bw)}/page · Colour {formatRupees(shopState.rates.colour)}/page · Binding {formatRupees(shopState.rates.binding)}</p>
-              <button type="button" className="btn btn-dark btn-block" onClick={() => select('print')}>Print here</button>
+              <button type="button" className="btn btn-dark btn-block" onClick={() => openPrint(1)}>Print here</button>
             </section>
+            {active.length === 0 && done.length > 0 && (
+              <section>
+                <h2 className="section-title">Recent order</h2>
+                <OrderCard order={done[0]} extras={extras[done[0].code]} />
+              </section>
+            )}
+            <ServicesGrid rates={shopState.rates} onPick={() => openPrint(1)} />
+            <RatesList rates={shopState.rates} />
+            <StationeryTeaser overrides={shopState.overrides} onPick={() => openPrint(3)} />
+            <HowSteps />
+            <FaqList />
           </>
         )}
 
         {tab === 'print' && (
-          <PrintFlow shop={shop} rates={shopState.rates} open={shopState.open}
+          <PrintFlow key={printStep} initialStep={printStep} shop={shop} rates={shopState.rates} open={shopState.open}
             onPlaced={() => { reload(); select('orders'); }} />
         )}
 
@@ -312,8 +328,13 @@ export default function StudentApp({ tab, go }) {
           <>
             <h1 className="page-title">Orders</h1>
             {orders.length === 0
-              ? <EmptyNote title="No orders yet" text="Your first print will appear here." />
+              ? <EmptyNote title="No orders yet" text="Your first print will appear here, with live status and pickup OTP." />
               : orders.map((o) => <OrderCard key={o.id} order={o} extras={extras[o.code]} />)}
+            <SummaryRows title="Order status" note="Pickup OTP appears on the order card when it is Ready. Pay at the counter."
+              rows={[['Placed', 'Shop has your file'], ['Accepted', 'Shop confirmed it'], ['Printing', 'Being printed now'], ['Ready', 'Collect with OTP'], ['Collected', 'Done']]} />
+            <HowSteps />
+            <RatesList rates={shopState.rates} />
+            <FaqList />
           </>
         )}
 
@@ -329,6 +350,19 @@ export default function StudentApp({ tab, go }) {
               <button type="button" onClick={() => { setSession('vendor'); go('#/partner'); }}><Icon name="shop" size={20} /> Switch to vendor</button>
               <button type="button" onClick={() => { clearSession(); go('#/'); }}><Icon name="logout" size={20} /> Log out</button>
             </section>
+            <SummaryRows title="Your printing" note="Pay at pickup. Keep your OTP private until you reach the counter."
+              rows={[['Active orders', String(active.length)], ['Ready to collect', String(readyCount)], ['Completed orders', String(done.length)], ['Paid at counter', formatRupees(spent)]]} />
+            <section className="card shop-summary">
+              <div className="shop-card-head">
+                <span className="shop-avatar"><Icon name="shop" /></span>
+                <div><strong>{shop.name}</strong><small>{shop.location}</small></div>
+                <span className={shopState.open ? 'open-pill' : 'open-pill closed'}>{shopState.open ? 'Open' : 'Closed'}</span>
+              </div>
+              <p className="shop-hours">8:00 AM – 8:00 PM</p>
+              <button type="button" className="btn btn-dark btn-block" onClick={() => openPrint(1)}>Print here</button>
+            </section>
+            <ServicesGrid rates={shopState.rates} onPick={() => openPrint(1)} />
+            <FaqList />
             
           </>
         )}
