@@ -2823,3 +2823,49 @@ main{scroll-margin-top:88px}
 @keyframes splash-in2{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes splash-paper2{from{transform:translateY(-4px)}to{transform:none}}
 @media(prefers-reduced-motion:reduce){.logo-splash{display:none}}
+
+/* Full alignment QA: one clean field, no double boxes anywhere.
+   Root cause of screenshot: .login-panel input:focus + global
+   input:focus-visible drew an inner outline inside .phone-field's
+   own focus ring, and +91/tick looked like separate boxes. */
+.phone-field{
+  display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;
+  border:1px solid var(--line-strong);border-radius:12px;background:#fff;
+  padding:0 16px;min-height:56px;font-weight:700;color:var(--ink);
+}
+.phone-field>span{border:0!important;outline:0!important;box-shadow:none!important;background:none!important;flex:none}
+.phone-field input,.login-panel .phone-field input,.login-card .phone-field input{
+  border:0!important;outline:0!important;box-shadow:none!important;background:none!important;
+  flex:1 1 auto;width:auto;min-width:0;min-height:0;padding:0;margin:0;
+  font:inherit;font-size:1rem;color:var(--ink);letter-spacing:.04em;
+}
+.phone-field input:focus,.phone-field input:focus-visible{border:0!important;outline:0!important;box-shadow:none!important}
+.phone-field:focus-within{border-color:var(--accent);outline:2px solid rgba(161,98,7,.55);outline-offset:0;box-shadow:none}
+.phone-tick{border:0!important;padding:0!important;color:#8a5a12;font-weight:900;flex:none}
+/* Name/shop fields: same single border + single focus ring */
+.login-field>input{border:1px solid var(--line-strong);border-radius:12px;min-height:56px;box-sizing:border-box}
+.login-field>input:focus,.login-field>input:focus-visible{border-color:var(--accent);outline:2px solid rgba(161,98,7,.55);outline-offset:0;box-shadow:none}
+/* Every other form control: one border, one ring, no double outline */
+.form input:focus,.form select:focus,.form textarea:focus,
+.otp-input:focus,.otp-verify input:focus{
+  outline:2px solid rgba(161,98,7,.55);outline-offset:0;box-shadow:none;border-color:var(--accent);
+}
+.rate-input:focus-within{border-color:var(--accent);outline:2px solid rgba(161,98,7,.55);outline-offset:0}
+.rate-input input,.rate-input input:focus,.rate-input input:focus-visible{border:0!important;outline:0!important;box-shadow:none!important}
+/* Alignment guards all pages/tabs, mobile + laptop */
+*,*::before,*::after{box-sizing:border-box}
+html,body{overflow-x:clip;max-width:100%}
+img,svg,video{max-width:100%}
+.app-main,.section,.hero-inner,.login-wrap,.footer-inner{min-width:0}
+.app-main>*,.login-panel>*,.card>*,.order-card>*{min-width:0}
+h1,h2,h3,p,button,a,summary{overflow-wrap:break-word}
+a{color:inherit}
+.menu-list button,.text-btn{color:var(--ink)}
+.login-skip,.login-card .text-btn{color:#8a5a12}
+.btn-gold{background:#8a5a12;border-color:#8a5a12;color:#fff}
+.btn-gold:hover:not(:disabled){background:#744a0e;border-color:#744a0e}
+@media(max-width:430px){
+  .login-panel{padding:20px 16px}
+  .phone-field,.login-field>input{min-height:54px}
+  .hero-rates{grid-template-columns:1fr 1fr}
+}
