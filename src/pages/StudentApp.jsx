@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppBar, BottomNav, DesktopNav, LoginScreen, EmptyNote, Icon, Segmented, StatusPill, Stepper } from '../components/app-ui.jsx';
 import { showToast } from '../components/Toast.jsx';
 import StationeryPicker from '../components/StationeryPicker.jsx';
-import { ExamplePanel, FaqList, FeaturesGrid, HowSteps, RatesList, ServicesGrid, StationeryTeaser, SummaryRows } from '../components/app-content.jsx';
+import { ExamplePanel, FaqList, FeaturesGrid, HowSteps, RatesList, ServicesGrid, StationeryTeaser, StatusTimeline, SummaryRows } from '../components/app-content.jsx';
 import { STATIONERY } from '../data/catalogue.js';
 import { addItem, uploadDocument } from '../services/store.js';
 import {
@@ -336,8 +336,7 @@ export default function StudentApp({ tab, go }) {
             {orders.length === 0
               ? <EmptyNote title="No orders yet" text="Your first print will appear here, with live status and pickup OTP." />
               : orders.map((o) => <OrderCard key={o.id} order={o} extras={extras[o.code]} />)}
-            <SummaryRows title="Order status" note="Pickup OTP appears on the order card when it is Ready. Pay at the counter."
-              rows={[['Placed', 'Shop has your file'], ['Accepted', 'Shop confirmed it'], ['Printing', 'Being printed now'], ['Ready', 'Collect with OTP'], ['Collected', 'Done']]} />
+            <StatusTimeline current={(active[0] || orders[0])?.status} />
             <HowSteps />
             <RatesList rates={shopState.rates} />
             <FaqList />

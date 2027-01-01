@@ -208,3 +208,28 @@ export function SummaryRows({ title, rows, note }) {
     </section>
   );
 }
+
+const STATUS_STEPS = [
+  ['Placed', 'Shop has your file'],
+  ['Accepted', 'Shop confirmed'],
+  ['Printing', 'On the printer'],
+  ['Ready', 'Collect with OTP'],
+  ['Collected', 'Done'],
+];
+export function StatusTimeline({ current }) {
+  const idx = STATUS_STEPS.findIndex(([label]) => label === current);
+  return (
+    <section className="card fill-card fill-half status-timeline-card">
+      <h2>Order status</h2>
+      <ol className="status-timeline">
+        {STATUS_STEPS.map(([label, desc], i) => (
+          <li key={label} className={idx >= 0 && i < idx ? 'done' : i === idx ? 'current' : ''} aria-current={i === idx ? 'step' : undefined}>
+            <span className="status-dot" aria-hidden="true">{idx >= 0 && i < idx ? '✓' : ''}</span>
+            <span className="status-text"><strong>{label}</strong><small>{desc}</small></span>
+          </li>
+        ))}
+      </ol>
+      <p className="note">OTP appears on your order card when Ready. Pay at counter.</p>
+    </section>
+  );
+}
