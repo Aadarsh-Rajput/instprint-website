@@ -1,7 +1,7 @@
 // One link: previous website richness + student/vendor login prominent.
 // Root #/ hero (example panel, six rates), login panels, services,
 // features, how it works, shop band, FAQ, footer wordmark.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Header from '../components/Header.jsx';
 import Footer from '../components/Footer.jsx';
 import { ExamplePanel, FeaturesGrid, ServicesGrid } from '../components/app-content.jsx';
@@ -22,13 +22,21 @@ const faqs = [
 ];
 const RATES = { bw: 2, colour: 10, binding: 40, lamination: 30 };
 
-function LoginPanel({ role, title, text, nameLabel, namePlaceholder, go }) {
+function LoginCard({ role, setRole, go }) {
+  const student = role === 'student';
   return (
-    <section className="login-panel" aria-label={title}>
-      <h2>{title}</h2>
-      <p>{text}</p>
-      <EmailLoginForm role={role} nameLabel={nameLabel} namePlaceholder={namePlaceholder}
-        onGuest={() => go(role === 'student' ? '#/app' : '#/partner')} />
+    <section className="login-panel login-card-single" id="login" aria-label={student ? 'Student login' : 'Vendor login'}>
+      <div className="login-switch login-switch-in" data-role={role} role="tablist" aria-label="Choose login type">
+        <span className="login-switch-thumb" aria-hidden="true" />
+        <button type="button" role="tab" aria-selected={student} onClick={() => setRole('student')}>Student</button>
+        <button type="button" role="tab" aria-selected={!student} onClick={() => setRole('vendor')}>Vendor</button>
+      </div>
+      <h2>{student ? 'Student login' : 'Vendor login'}</h2>
+      <p>6-digit OTP on email. No password.</p>
+      <EmailLoginForm key={role} role={role}
+        nameLabel={student ? 'Your name' : 'Shop name'}
+        namePlaceholder={student ? 'Your name' : 'Shop name'}
+        onGuest={() => go(student ? '#/app' : '#/partner')} />
     </section>
   );
 }
@@ -39,11 +47,24 @@ export default function PublicHome({ go }) {
     home: '#/', order: '#/app/print', shops: '#/app', track: '#/app/orders',
     groups: '#/app', desk: '#/partner',
   }[view] || '#/');
-  const scrollLogin = () => document.getElementById('login')?.scrollIntoView({ behavior: 'smooth' });
+  const scrollLogin = () => document.getElementById('login')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const mainRef = useRef(null);
+  useEffect(() => {
+    const root = mainRef.current;
+    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      || !('IntersectionObserver' in window)) return undefined;
+    const targets = [...root.querySelectorAll('.reveal')];
+    targets.forEach((el) => el.classList.add('will-reveal'));
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => e.target.classList.toggle('in', e.isIntersecting));
+    }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+    targets.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
   return (
     <>
       <Header view="home" setView={setView} />
-      <main className="home">
+      <main className="home" ref={mainRef}>
         <section className="hero login-hero">
           <div className="hero-inner">
             <div className="hero-copy">
@@ -53,10 +74,9 @@ export default function PublicHome({ go }) {
                 Upload from your phone, see the exact price, and collect from
                 your campus shop with an OTP. No queue, no surprises.
               </p>
-              <div className="hero-cta-actions hero-anim" style={{ animationDelay: '120ms' }}>
-                <button className="btn primary big shine-btn" onClick={() => { setLoginRole('student'); scrollLogin(); }}>Student login <span className="btn-arrow" aria-hidden="true">→</span></button>
-                <button className="btn big outline-dark" onClick={() => { setLoginRole('vendor'); scrollLogin(); }}>Vendor login</button>
-              </div>
+            </div>
+            <LoginCard role={loginRole} setRole={setLoginRole} go={go} />
+            <div className="hero-rates-wrap">
               <p className="hero-rates hero-anim" style={{ animationDelay: '180ms' }}>
                 <span>B/W <strong>₹2</strong>/page</span>
                 <span>Colour <strong>₹10</strong>/page</span>
@@ -69,31 +89,20 @@ export default function PublicHome({ go }) {
                 <span>Staple &amp; punching are free — upload once, see the total, and pay only when you collect.</span>
               </p>
             </div>
-            <ExamplePanel />
-          </div>
-          <div className="login-wrap" id="login">
-            <div className="login-switch" data-role={loginRole} role="tablist" aria-label="Choose login type">
-              <span className="login-switch-thumb" aria-hidden="true" />
-              <button type="button" role="tab" aria-selected={loginRole === 'student'} onClick={() => setLoginRole('student')}>Student</button>
-              <button type="button" role="tab" aria-selected={loginRole === 'vendor'} onClick={() => setLoginRole('vendor')}>Vendor</button>
-            </div>
-            <div className="login-grid login-single">
-              {loginRole === 'student'
-                ? <LoginPanel key="student" role="student" title="Student login" text="6-digit OTP on email. No password."
-                    nameLabel="Your name" namePlaceholder="Your name" go={go} />
-                : <LoginPanel key="vendor" role="vendor" title="Vendor login" text="6-digit OTP on email. No password."
-                    nameLabel="Shop name" namePlaceholder="Shop name" go={go} />}
-            </div>
           </div>
         </section>
 
-        <section className="section rich-home">
+        <section className="section rich-home reveal">
           <ServicesGrid rates={RATES} onPick={scrollLogin} />
         </section>
-        <section className="section rich-home">
+        <section className="section rich-home reveal">
           <FeaturesGrid />
         </section>
-        <section className="section">
+        <section className="section example-section reveal">
+          <div className="section-head"><h2>See your exact price</h2></div>
+          <ExamplePanel />
+        </section>
+        <section className="section reveal">
           <div className="section-head"><h2>How it works</h2></div>
           <p className="section-sub mobile-sub">Four steps, from your phone to the shop counter.</p>
           <ol className="steps-list">
@@ -104,18 +113,17 @@ export default function PublicHome({ go }) {
           </ol>
         </section>
         <section className="band-solid">
-          <div className="band-inner">
+          <div className="band-inner reveal">
             <h2>Run a print shop near campus?</h2>
             <p className="lead">Add your shop with your own rates and timings. Orders arrive with the
               file, page count and total already calculated. Mark Printing, then
               Ready, and hand over against the customer OTP.</p>
             <div className="hero-actions">
-              <button className="btn on-dark big" onClick={scrollLogin}>Vendor login <span className="btn-arrow" aria-hidden="true">→</span></button>
-              <button className="btn outline-dark big" onClick={() => go('#/partner')}>Open Shop Desk</button>
+              <button className="btn glass-white big" onClick={() => { setLoginRole('vendor'); scrollLogin(); }}>Vendor login <span className="btn-arrow" aria-hidden="true">→</span></button>
             </div>
           </div>
         </section>
-        <section className="section faq-section">
+        <section className="section faq-section reveal">
           <div className="faq-layout">
             <div className="faq-intro"><h2>Common questions</h2>
               <p>Price, payment, pickup and group printing — short answers before you order.</p></div>
