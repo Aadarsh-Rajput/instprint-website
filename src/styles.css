@@ -2709,7 +2709,7 @@ main{scroll-margin-top:88px}
 .login-hero-inner{display:block}
 .login-hero-copy{max-width:720px}
 .login-grid{display:grid;gap:16px;margin-top:28px}
-.login-panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px;display:grid;gap:12px;align-content:start;text-align:left}
+.login-panel{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:24px;display:grid;gap:12px;align-content:start;text-align:left}
 .login-panel h2{font-size:1.35rem;margin:0}
 .login-panel p{color:var(--muted);margin:-6px 0 4px}
 .login-field{display:grid;gap:6px;font-weight:650;font-size:.92rem}
@@ -2719,3 +2719,17 @@ main{scroll-margin-top:88px}
 .login-skip{justify-self:center}
 @media(min-width:900px){.login-grid{grid-template-columns:1fr 1fr;gap:20px;margin-top:36px}.login-panel{padding:28px}}
 @media(max-width:899px){.login-hero .hero-sub{display:none}.login-grid{margin-top:20px}.login-panel{padding:20px}}
+
+/* Rich restore: old website sections everywhere + login ink fix */
+.login-panel,.login-panel h2,.login-panel p,.login-field,.login-field span,.login-panel input,.login-panel .phone-field,.login-panel .phone-field span{color:var(--ink)}
+.login-panel p{color:var(--muted)}
+.login-panel input::placeholder{color:var(--muted)}
+.login-wrap{max-width:1120px;margin:0 auto;padding:8px 24px 56px}
+.login-wrap .login-grid{margin-top:0}
+.rich-home .rich-section{padding:0}
+.rich-section{margin:28px 0}
+.rich-section .section-head{margin-bottom:16px}
+.app-main .product-panel{max-width:520px;margin:20px 0;color:var(--ink)}
+.app-main .services-grid,.app-main .feature-grid{grid-template-columns:repeat(2,1fr)}
+@media(min-width:1024px){.app-main .services-grid,.app-main .feature-grid{grid-template-columns:repeat(3,1fr)}.login-wrap{padding-inline:24px}}
+@media(max-width:899px){.login-wrap{padding:4px 16px 40px}.rich-section{margin:22px 0}.app-main .feature-item p{display:none}}

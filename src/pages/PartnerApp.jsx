@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AppBar, BottomNav, DesktopNav, LoginScreen, EmptyNote, Icon, StatusPill } from '../components/app-ui.jsx';
 import { showToast } from '../components/Toast.jsx';
-import { FaqList, HowSteps, RatesList, SummaryRows } from '../components/app-content.jsx';
+import { ExamplePanel, FaqList, FeaturesGrid, HowSteps, RatesList, SummaryRows } from '../components/app-content.jsx';
 import { STATIONERY } from '../data/catalogue.js';
 import { updateItem } from '../services/store.js';
 import {
@@ -259,6 +259,8 @@ export default function PartnerApp({ tab, go }) {
               <p className="shop-hours">8:00 AM – 8:00 PM</p>
               <button type="button" className="btn btn-dark btn-block" onClick={() => select('items')}>Rates &amp; stationery</button>
             </section>
+            <FeaturesGrid />
+            <ExamplePanel />
             <HowSteps vendor />
             <FaqList vendor />
           </>

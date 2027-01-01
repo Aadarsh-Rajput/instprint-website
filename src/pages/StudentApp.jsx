@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppBar, BottomNav, DesktopNav, LoginScreen, EmptyNote, Icon, Segmented, StatusPill, Stepper } from '../components/app-ui.jsx';
 import { showToast } from '../components/Toast.jsx';
 import StationeryPicker from '../components/StationeryPicker.jsx';
-import { FaqList, HowSteps, RatesList, ServicesGrid, StationeryTeaser, SummaryRows } from '../components/app-content.jsx';
+import { ExamplePanel, FaqList, FeaturesGrid, HowSteps, RatesList, ServicesGrid, StationeryTeaser, SummaryRows } from '../components/app-content.jsx';
 import { STATIONERY } from '../data/catalogue.js';
 import { addItem, uploadDocument } from '../services/store.js';
 import {
@@ -312,6 +312,8 @@ export default function StudentApp({ tab, go }) {
               </section>
             )}
             <ServicesGrid rates={shopState.rates} onPick={() => openPrint(1)} />
+            <FeaturesGrid />
+            <ExamplePanel />
             <RatesList rates={shopState.rates} />
             <StationeryTeaser overrides={shopState.overrides} onPick={() => openPrint(3)} />
             <HowSteps />
