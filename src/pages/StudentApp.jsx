@@ -287,7 +287,7 @@ export default function StudentApp({ tab, go }) {
   const shop = CAMPUS_SHOP;
 
   if (!session || session.role !== 'student') {
-    return <LoginScreen role="student" title="Student login" text="We email you a login link. No password." icon="printer" go={go}
+    return <LoginScreen role="student" title="Student login" text="6-digit OTP on email. No password." icon="printer" go={go}
       onLogin={() => setLocalSession(getSession())} />;
   }
 

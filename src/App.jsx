@@ -10,7 +10,6 @@ import ToastHost from './components/Toast.jsx';
 import Logo from './components/Logo.jsx';
 import PublicHome from './pages/PublicHome.jsx';
 import { importWithRetry } from './utils/chunkRecovery.js';
-import { completeEmailLogin, isEmailLoginReturn } from './services/auth.js';
 
 const StudentApp = lazy(() => importWithRetry(() => import('./pages/StudentApp.jsx'), 'student'));
 const PartnerApp = lazy(() => importWithRetry(() => import('./pages/PartnerApp.jsx'), 'partner'));
@@ -44,17 +43,6 @@ const TITLES = {
 
 export default function App() {
   const [route, setRoute] = useState(parseHash);
-  const [authNote, setAuthNote] = useState('');
-  const [needEmail, setNeedEmail] = useState(false);
-  const [confirmEmail, setConfirmEmail] = useState('');
-  const finishLogin = useCallback(async (email = '') => {
-    try {
-      const result = await completeEmailLogin(email);
-      if (result.needsEmail) { setNeedEmail(true); setAuthNote('Enter the same email ID to finish login.'); return; }
-      setNeedEmail(false); setAuthNote(`Signed in as ${result.email}`);
-    } catch (err) { setAuthNote(err.message); }
-  }, []);
-  useEffect(() => { if (isEmailLoginReturn()) finishLogin(); }, [finishLogin]);
   const [splash, setSplash] = useState(() => !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   useEffect(() => { if (!splash) return undefined; const id = setTimeout(() => setSplash(false), 850); return () => clearTimeout(id); }, [splash]);
 
@@ -107,17 +95,6 @@ export default function App() {
           </div>
         </Suspense>
       </ErrorBoundary>
-      {authNote && (
-        <div className="auth-note" role="status">
-          <span>{authNote}</span>
-          {needEmail && (<>
-            <input type="email" inputMode="email" autoComplete="email" placeholder="name@gmail.com"
-              aria-label="Confirm email ID" value={confirmEmail} onChange={(e) => setConfirmEmail(e.target.value)} />
-            <button type="button" className="btn primary" onClick={() => finishLogin(confirmEmail)}>Finish login</button>
-          </>)}
-          <button type="button" className="text-btn" aria-label="Dismiss" onClick={() => setAuthNote('')}>✕</button>
-        </div>
-      )}
       <ToastHost />
     </>
   );

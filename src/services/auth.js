@@ -1,92 +1,115 @@
-// Firebase Auth email-link sign-in (free on Spark; no SMS cost).
-// This is a login LINK sent to the inbox, not a numeric OTP code.
-// Role (student/vendor) is kept in the local session/profile for now;
-// server-set role claims + private rules are still the launch step.
-import { isFirebaseConfigured, loadFirebase } from './firebase.js';
+// Clerk free 6-digit email OTP (dev instance). No phone, no password.
+// Publishable key is public by design. Role kept in local session;
+// server role claims + private Firestore rules are launch steps.
 import { setSession } from './session.js';
 import { normalizeEmail } from '../utils/validate.js';
 
-const PENDING_KEY = 'instprint-email-login-pending-v1';
-const SENDS_KEY = 'instprint-email-login-sends-v1';
+const PUBLISHABLE_KEY = import.meta.env?.VITE_CLERK_PUBLISHABLE_KEY
+  || 'pk_test_c2VsZWN0ZWQtbWFncGllLTQwNzQuY2xlcmsuYWNjb3VudHMuZGV2JA';
+const SENDS_KEY = 'instprint-otp-sends-v1';
 export const RESEND_COOLDOWN_MS = 60 * 1000;
 const MAX_SENDS_PER_HOUR = 5;
+let clerkPromise = null;
+let pending = null;
 
-const read = (key, fallback) => {
-  try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v ?? fallback; }
-  catch { return fallback; }
-};
-const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+const read = (k, f) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? f; } catch { return f; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 export function resendWaitMs(now = Date.now()) {
-  const sends = read(SENDS_KEY, []).filter((t) => now - t < 60 * 60 * 1000);
-  if (sends.length >= MAX_SENDS_PER_HOUR) return Math.max(0, sends[0] + 60 * 60 * 1000 - now);
+  const sends = read(SENDS_KEY, []).filter((t) => now - t < 3600000);
+  if (sends.length >= MAX_SENDS_PER_HOUR) return Math.max(0, sends[0] + 3600000 - now);
   const last = sends[sends.length - 1];
   return last ? Math.max(0, last + RESEND_COOLDOWN_MS - now) : 0;
 }
 
-function friendlyError(err) {
-  const code = err?.code || '';
-  if (code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation') {
-    return 'Email login is not switched on yet in Firebase. Enable Authentication → Sign-in method → Email/Password and turn on Email link, then try again.';
+async function loadClerk() {
+  if (!clerkPromise) {
+    clerkPromise = (async () => {
+      if (!window.Clerk) {
+        await new Promise((resolve, reject) => {
+          const el = document.createElement('script');
+          el.src = 'https://selected-magpie-4074.clerk.accounts.dev/npm/@clerk/clerk-js@5/dist/clerk.browser.js';
+          el.async = true; el.crossOrigin = 'anonymous';
+          el.onload = resolve; el.onerror = reject;
+          document.head.appendChild(el);
+        });
+      }
+      const clerk = new window.Clerk(PUBLISHABLE_KEY);
+      await clerk.load();
+      return clerk;
+    })().catch((e) => { clerkPromise = null; throw e; });
   }
-  if (code === 'auth/unauthorized-continue-uri' || code === 'auth/invalid-continue-uri') {
-    return 'This website address is not allowed for email login yet. Add it in Firebase Authentication → Settings → Authorized domains.';
-  }
-  if (code === 'auth/invalid-email') return 'That email ID is not valid. Check it and try again.';
-  if (code === 'auth/too-many-requests') return 'Too many tries. Wait some time and try again.';
-  if (code === 'auth/invalid-action-code' || code === 'auth/expired-action-code') {
-    return 'This login link is expired or already used. Send a new link.';
-  }
-  if (code === 'auth/network-request-failed') return 'Network problem. Check connection and try again.';
-  return `Email login failed${code ? ` (${code})` : ''}. Try again.`;
+  return clerkPromise;
 }
 
-async function loadAuth() {
-  if (!isFirebaseConfigured) throw new Error('Firebase is not configured for this build, so email login cannot send. Check the Firebase settings.');
-  const [{ app }, authMod] = await Promise.all([loadFirebase(), import('firebase/auth')]);
-  return { auth: authMod.getAuth(app), ...authMod };
+function friendly(err) {
+  const e = err?.errors?.[0];
+  const code = e?.code || '';
+  if (code.includes('form_code_incorrect')) return 'Wrong OTP. Check the 6 digits and try again.';
+  if (code.includes('expired')) return 'OTP expired. Send a new OTP.';
+  if (code.includes('too_many') || err?.status === 429) return 'Too many tries. Wait some time and try again.';
+  return e?.longMessage || e?.message || err?.message || 'OTP failed. Try again.';
+}
+const codeOf = (err) => err?.errors?.[0]?.code || '';
+
+async function startSignIn(clerk, email) {
+  const attempt = await clerk.client.signIn.create({ identifier: email });
+  const factor = attempt.supportedFirstFactors?.find((f) => f.strategy === 'email_code');
+  if (!factor) throw new Error('Email OTP is not enabled for this account.');
+  await attempt.prepareFirstFactor({ strategy: 'email_code', emailAddressId: factor.emailAddressId });
+  return 'signIn';
+}
+async function startSignUp(clerk, email, name) {
+  const [firstName, ...rest] = String(name || '').trim().split(/\s+/).filter(Boolean);
+  await clerk.client.signUp.create({ emailAddress: email, ...(firstName ? { firstName, lastName: rest.join(' ') || undefined } : {}) });
+  await clerk.client.signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
+  return 'signUp';
 }
 
-export async function sendEmailLoginLink({ email, role, name = '' }) {
+export async function sendEmailOtp({ email, role, name = '' }) {
   const clean = normalizeEmail(email);
   if (!clean) throw new Error('Enter a correct email ID, for example name@gmail.com.');
   const wait = resendWaitMs();
-  if (wait > 0) throw new Error(`Wait ${Math.ceil(wait / 1000)} seconds before sending another login link.`);
-  try {
-    const { auth, sendSignInLinkToEmail } = await loadAuth();
-    await sendSignInLinkToEmail(auth, clean, {
-      url: `${window.location.origin}${window.location.pathname}`,
-      handleCodeInApp: true,
-    });
-  } catch (err) { throw new Error(err?.code ? friendlyError(err) : err.message); }
+  if (wait > 0) throw new Error(`Wait ${Math.ceil(wait / 1000)} seconds before sending another OTP.`);
+  const clerk = await loadClerk().catch(() => { throw new Error('OTP service could not load. Check connection and try again.'); });
+  let mode;
+  try { mode = await startSignIn(clerk, clean); }
+  catch (err) {
+    if (codeOf(err).includes('not_found')) {
+      try { mode = await startSignUp(clerk, clean, name); }
+      catch (e2) {
+        if (codeOf(e2).includes('exists')) { try { mode = await startSignIn(clerk, clean); } catch (e3) { throw new Error(friendly(e3)); } }
+        else throw new Error(friendly(e2));
+      }
+    } else throw new Error(friendly(err));
+  }
+  pending = { mode, email: clean, role, name: String(name).slice(0, 60) };
   const now = Date.now();
   write(SENDS_KEY, [...read(SENDS_KEY, []).filter((t) => now - t < 3600000), now]);
-  write(PENDING_KEY, { email: clean, role, name: String(name).slice(0, 60), at: now });
   return clean;
 }
 
-export const isEmailLoginReturn = () =>
-  /[?&]mode=signIn(&|$)/.test(window.location.search) && /[?&]oobCode=/.test(window.location.search);
-
-// Returns {role,email} on success, {needsEmail:true} when the link was
-// opened on a different device/browser than it was requested from.
-export async function completeEmailLogin(emailInput = '') {
-  const pending = read(PENDING_KEY, null);
-  const email = normalizeEmail(emailInput || pending?.email || '');
-  if (!email) return { needsEmail: true };
+export async function verifyEmailOtp(code) {
+  const clean = String(code || '').replace(/\D/g, '');
+  if (clean.length !== 6) throw new Error('Enter the full 6-digit OTP.');
+  if (!pending) throw new Error('Send OTP first, then enter the code.');
+  const clerk = await loadClerk();
   try {
-    const { auth, isSignInWithEmailLink, signInWithEmailLink } = await loadAuth();
-    if (!isSignInWithEmailLink(auth, window.location.href)) throw new Error('This is not a valid login link. Send a new one.');
-    const cred = await signInWithEmailLink(auth, email, window.location.href);
-    const role = pending?.role === 'vendor' ? 'vendor' : 'student';
-    setSession(role, cred.user.email || email, pending?.name || '', cred.user.uid);
-    try { localStorage.removeItem(PENDING_KEY); } catch {}
-    window.history.replaceState(null, '', `${window.location.pathname}${role === 'vendor' ? '#/partner' : '#/app'}`);
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
-    return { role, email: cred.user.email || email };
-  } catch (err) { throw new Error(err?.code ? friendlyError(err) : err.message); }
+    const result = pending.mode === 'signIn'
+      ? await clerk.client.signIn.attemptFirstFactor({ strategy: 'email_code', code: clean })
+      : await clerk.client.signUp.attemptEmailAddressVerification({ code: clean });
+    if (result.status !== 'complete' || !result.createdSessionId) {
+      throw new Error('Login is not complete yet. Try again or send a new OTP.');
+    }
+    await clerk.setActive({ session: result.createdSessionId });
+    const email = clerk.user?.primaryEmailAddress?.emailAddress || pending.email;
+    setSession(pending.role, email, pending.name, clerk.user?.id || '');
+    const out = { role: pending.role, email };
+    pending = null;
+    return out;
+  } catch (err) { throw new Error(err?.errors ? friendly(err) : err.message); }
 }
 
 export async function signOutAuth() {
-  try { const { auth, signOut } = await loadAuth(); await signOut(auth); } catch { /* local session still cleared by caller */ }
+  try { const clerk = await loadClerk(); await clerk.signOut(); } catch { /* local cleared by caller */ }
 }

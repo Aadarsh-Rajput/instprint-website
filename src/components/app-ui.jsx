@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Logo from './Logo.jsx';
 import { EMAIL_ERROR, normalizeEmail } from '../utils/validate.js';
-import { resendWaitMs, sendEmailLoginLink } from '../services/auth.js';
+import { resendWaitMs, sendEmailOtp, verifyEmailOtp } from '../services/auth.js';
 import { setSession } from '../services/session.js';
 
 const PATHS = {
@@ -125,12 +125,11 @@ export function EmptyNote({ title, text }) {
   );
 }
 
-// Email-only login: Firebase sends a sign-in LINK to the inbox (free).
-// It is not a numeric OTP. Continue-without-login is for showing only
-// and is labelled as such; it never claims a verified sign-in.
-export function EmailLoginForm({ role, nameLabel, namePlaceholder, cta, onGuest }) {
+// Email-only login: Clerk free 6-digit email OTP. No phone/password.
+export function EmailLoginForm({ role, nameLabel, namePlaceholder, onGuest, onLogin }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [otp, setOtp] = useState('');
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState('');
   const [error, setError] = useState('');
@@ -144,10 +143,15 @@ export function EmailLoginForm({ role, nameLabel, namePlaceholder, cta, onGuest 
   async function send() {
     if (!valid || busy || wait > 0) return;
     setBusy(true); setError('');
-    try {
-      const clean = await sendEmailLoginLink({ email, role, name });
-      setSentTo(clean); setWait(resendWaitMs());
-    } catch (err) { setError(err.message); }
+    try { const clean = await sendEmailOtp({ email, role, name }); setSentTo(clean); setOtp(''); setWait(resendWaitMs()); }
+    catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+  async function verify() {
+    if (otp.length !== 6 || busy) return;
+    setBusy(true); setError('');
+    try { await verifyEmailOtp(otp); (onLogin || onGuest)?.(); }
+    catch (err) { setError(err.message); }
     finally { setBusy(false); }
   }
   return (
@@ -161,14 +165,31 @@ export function EmailLoginForm({ role, nameLabel, namePlaceholder, cta, onGuest 
           placeholder="name@gmail.com" aria-label={`${role} email ID`} value={email}
           aria-invalid={email !== '' && !valid}
           onChange={(e) => { setEmail(e.target.value); setError(''); }}
-          onKeyDown={(e) => { if (e.key === 'Enter') send(); }} />
+          onKeyDown={(e) => { if (e.key === 'Enter' && !sentTo) send(); }} />
       </label>
       {email !== '' && !valid && <p className="field-error" role="alert">{EMAIL_ERROR}</p>}
-      {sentTo && <p className="login-sent" role="status">Login link sent to <strong>{sentTo}</strong>. Open that email and tap the link. Check spam too.</p>}
+      {sentTo && <>
+        <p className="login-sent" role="status">OTP sent to <strong>{sentTo}</strong></p>
+        <div className="otp-boxes" role="group" aria-label="6 digit OTP">
+          {[0,1,2,3,4,5].map((i) => (
+            <input key={i} className="otp-box" inputMode="numeric" autoComplete={i===0?'one-time-code':'off'}
+              aria-label={`OTP digit ${i+1}`} maxLength={1} value={otp[i] || ''}
+              onChange={(e) => {
+                const digits = e.target.value.replace(/\D/g,'');
+                if (digits.length > 1) { setOtp(digits.slice(0,6)); return; }
+                setOtp((otp.slice(0,i) + digits + otp.slice(i+1)).slice(0,6)); setError('');
+                if (digits && i < 5) e.target.parentElement.children[i+1]?.focus();
+              }}
+              onKeyDown={(e) => { if (e.key==='Backspace' && !otp[i] && i>0) e.target.parentElement.children[i-1]?.focus(); if (e.key==='Enter') verify(); }}
+              onPaste={(e) => { e.preventDefault(); setOtp(e.clipboardData.getData('text').replace(/\D/g,'').slice(0,6)); }} />
+          ))}
+        </div>
+      </>}
       {error && <p className="field-error" role="alert">{error}</p>}
-      <button type="button" className="btn primary big block shine-btn" disabled={!valid || busy || wait > 0} onClick={send}>
-        {busy ? 'Sending…' : wait > 0 ? `Resend link in ${Math.ceil(wait / 1000)}s` : sentTo ? 'Resend login link' : cta}
-      </button>
+      {sentTo
+        ? <button type="button" className="btn glass-white big block" disabled={otp.length!==6 || busy} onClick={verify}>{busy ? 'Checking…' : 'Verify OTP'}</button>
+        : <button type="button" className="btn glass-white big block" disabled={!valid || busy} onClick={send}>{busy ? 'Sending…' : 'Send OTP'}</button>}
+      {sentTo && <button type="button" className="text-btn login-skip" disabled={wait>0 || busy} onClick={send}>{wait>0 ? `Resend OTP in ${Math.ceil(wait/1000)}s` : 'Resend OTP'}</button>}
       <button type="button" className="text-btn login-skip" onClick={() => { setSession(role, '', name); onGuest?.(); }}>
         Continue without login (showing only)
       </button>
@@ -186,7 +207,7 @@ export function LoginScreen({ role, title, text, go, onLogin }) {
         <EmailLoginForm role={role}
           nameLabel={role === 'student' ? 'Your name' : 'Shop name'}
           namePlaceholder={role === 'student' ? 'Your name' : 'Shop name'}
-          cta="Email me a login link" onGuest={onLogin} />
+          onGuest={onLogin} onLogin={onLogin} />
         <button type="button" className="text-btn muted-btn" onClick={() => go(role === 'student' ? '#/partner' : '#/app')}>
           {role === 'student' ? 'Vendor login' : 'Student login'}
         </button>

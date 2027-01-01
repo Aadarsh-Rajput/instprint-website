@@ -210,7 +210,7 @@ export default function PartnerApp({ tab, go }) {
   const newCount = orders.filter((o) => o.status === 'Placed').length;
 
   if (!session || session.role !== 'vendor') {
-    return <LoginScreen role="vendor" title="Vendor login" text="We email you a login link. No password." icon="shop" go={go}
+    return <LoginScreen role="vendor" title="Vendor login" text="6-digit OTP on email. No password." icon="shop" go={go}
       onLogin={() => setLocalSession(getSession())} />;
   }
 

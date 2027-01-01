@@ -28,7 +28,6 @@ function LoginPanel({ role, title, text, nameLabel, namePlaceholder, go }) {
       <h2>{title}</h2>
       <p>{text}</p>
       <EmailLoginForm role={role} nameLabel={nameLabel} namePlaceholder={namePlaceholder}
-        cta="Email me a login link"
         onGuest={() => go(role === 'student' ? '#/app' : '#/partner')} />
     </section>
   );
@@ -80,9 +79,9 @@ export default function PublicHome({ go }) {
             </div>
             <div className="login-grid login-single">
               {loginRole === 'student'
-                ? <LoginPanel key="student" role="student" title="Student login" text="We email you a login link. No password."
+                ? <LoginPanel key="student" role="student" title="Student login" text="6-digit OTP on email. No password."
                     nameLabel="Your name" namePlaceholder="Your name" go={go} />
-                : <LoginPanel key="vendor" role="vendor" title="Vendor login" text="We email you a login link. No password."
+                : <LoginPanel key="vendor" role="vendor" title="Vendor login" text="6-digit OTP on email. No password."
                     nameLabel="Shop name" namePlaceholder="Shop name" go={go} />}
             </div>
           </div>
