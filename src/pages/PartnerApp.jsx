@@ -7,7 +7,7 @@ import { showToast } from '../components/Toast.jsx';
 import { STATIONERY } from '../data/catalogue.js';
 import { updateItem } from '../services/store.js';
 import {
-  CAMPUS_SHOP, STATUS_FLOW, clearSession, getOrderExtras, getSession, getShopState,
+  CAMPUS_SHOP, clearSession, getOrderExtras, getSession, getShopState,
   listShopOrders, onSessionChange, saveShopState, setSession,
 } from '../services/session.js';
 import { formatRupees } from '../utils/pricing.js';
@@ -220,7 +220,7 @@ export default function PartnerApp({ tab, go }) {
             <section className="queue-head">
               <div>
                 <h1 className="page-title">Queue</h1>
-                <p className="order-meta">{active.length} active · {newCount} new</p>
+                <p className="order-meta">{newCount} new · {orders.filter((o) => o.status === 'Printing').length} printing · {orders.filter((o) => o.status === 'Ready').length} ready</p>
               </div>
               <button type="button" className={shopState.open ? 'open-toggle on' : 'open-toggle'}
                 aria-pressed={shopState.open}
@@ -228,11 +228,6 @@ export default function PartnerApp({ tab, go }) {
                 <span />{shopState.open ? 'Open' : 'Closed'}
               </button>
             </section>
-            <div className="stat-row">
-              {STATUS_FLOW.slice(0, 4).map((s) => (
-                <div key={s}><strong>{orders.filter((o) => o.status === s).length}</strong><small>{s === 'Placed' ? 'New' : s}</small></div>
-              ))}
-            </div>
             {active.length === 0
               ? <EmptyNote title="Queue is clear" text="New student orders appear here live." />
               : active.map((o) => <QueueCard key={o.id} order={o} extras={extras[o.code]} onChanged={reload} />)}
@@ -250,7 +245,7 @@ export default function PartnerApp({ tab, go }) {
         {tab === 'money' && (
           <>
             <h1 className="page-title">Money</h1>
-            <section className="money-hero">
+            <section className="card money-summary">
               <small>Collected</small>
               <strong>{formatRupees(earned)}</strong>
               <span>{done.length} completed · {formatRupees(pending)} in queue</span>

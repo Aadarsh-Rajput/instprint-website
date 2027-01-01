@@ -115,7 +115,6 @@ export function LoginScreen({ role, title, text, icon, onLogin, go }) {
     <main className="login-screen">
       <div className="login-card">
         <Logo className="logo login-logo" onClick={() => go('#/')} />
-        <span className="login-icon"><Icon name={icon} size={26} /></span>
         <h1>{title}</h1>
         <p>{text}</p>
         <label className="phone-field">
@@ -126,7 +125,7 @@ export function LoginScreen({ role, title, text, icon, onLogin, go }) {
         </label>
         <button type="button" className="btn primary big block" disabled={!valid}
           onClick={() => onLogin(phone)}>
-          Continue <span className="btn-arrow" aria-hidden="true">→</span>
+          Continue
         </button>
         <button type="button" className="text-btn" onClick={() => onLogin('')}>
           Continue without number

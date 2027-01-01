@@ -176,7 +176,7 @@ function PrintFlow({ shop, rates, open, onPlaced }) {
       <ol className="flow-steps" aria-label="Order steps">
         {['File', 'Settings', 'Stationery', 'Review'].map((label, i) => (
           <li key={label} className={step === i + 1 ? 'active' : step > i + 1 ? 'done' : ''}>
-            <span>{step > i + 1 ? '✓' : i + 1}</span>{label}
+            <span>{i + 1}</span>{label}
           </li>
         ))}
       </ol>
@@ -278,9 +278,8 @@ export default function StudentApp({ tab, go }) {
 
         {tab === 'home' && (
           <>
-            <section className="welcome">
-              <p>Welcome,</p>
-              <h1>Print without<br />the queue.</h1>
+            <section className="home-head">
+              <h1 className="page-title">Print without the queue.</h1>
               <button type="button" className="btn btn-gold" onClick={() => select('print')}>
                 Start printing <Icon name="arrow" size={18} />
               </button>
