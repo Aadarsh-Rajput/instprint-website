@@ -3252,3 +3252,14 @@ body:not(:has(.bottom-nav)) .toast{bottom:24px}
 @media(max-width:380px){
   .shop-card .shop-icon{display:none}
 }
+
+/* Login card overflow fix (screenshot): inputs/button spilled past the
+   card's right edge. Grid items default to min-width:auto, so a long
+   autofilled email stretched the track. Force shrink + clip. */
+.login-card-single,.login-panel,.login-card{overflow:hidden;min-width:0;max-width:100%}
+.email-login-form,.email-login-form>*{min-width:0;max-width:100%}
+.email-login-form .login-field{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
+.email-login-form .login-field>input{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.email-login-form .btn.block{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.email-login-form .field-error,.email-login-form .login-sent{overflow-wrap:anywhere;min-width:0}
+.otp-boxes{width:100%;max-width:100%;grid-template-columns:repeat(6,minmax(0,1fr))}

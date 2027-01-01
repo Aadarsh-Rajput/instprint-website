@@ -8,3 +8,13 @@ test('email validation', () => {
   assert.equal(normalizeEmail('a b@c.com'), '');
   assert.equal(normalizeEmail(''), '');
 });
+
+import { friendlyAuthError } from '../src/utils/authError.js';
+test('auth errors are short and never raw developer text', () => {
+  const raw = { errors: [{ code: 'sdk_outdated', longMessage: 'This app uses an outdated version of Clerk https://clerk.com/docs upgrade SDK' }] };
+  const out = friendlyAuthError(raw);
+  assert.ok(out.length <= 80 && !/https?:|clerk|sdk/i.test(out));
+  assert.match(friendlyAuthError({ errors: [{ code: 'form_code_incorrect' }] }), /Wrong OTP/);
+  assert.match(friendlyAuthError({ errors: [{ code: 'verification_expired' }] }), /expired/);
+  assert.match(friendlyAuthError(new Error('boom https://example.com')), /could not be sent/);
+});

@@ -3,6 +3,7 @@
 // server role claims + private Firestore rules are launch steps.
 import { setSession } from './session.js';
 import { normalizeEmail } from '../utils/validate.js';
+import { friendlyAuthError as friendly } from '../utils/authError.js';
 
 const PUBLISHABLE_KEY = import.meta.env?.VITE_CLERK_PUBLISHABLE_KEY
   || 'pk_test_c2VsZWN0ZWQtbWFncGllLTQwNzQuY2xlcmsuYWNjb3VudHMuZGV2JA';
@@ -25,11 +26,11 @@ export function resendWaitMs(now = Date.now()) {
 async function loadClerk() {
   if (!clerkPromise) {
     clerkPromise = (async () => {
-      // Bundle Clerk headless as a lazy chunk. The hosted clerk.browser.js
-      // bundle exposes a ready instance (needs data-clerk-publishable-key),
-      // NOT a constructor -- `new window.Clerk(key)` threw on phones and
-      // surfaced as "OTP service could not load".
-      const { Clerk } = await import('@clerk/clerk-js/headless');
+      // Bundle Clerk (Core 3, v6) as a lazy chunk. v6 removed the
+      // /headless export; the main entry exports the Clerk constructor.
+      // The hosted clerk.browser.js bundle exposes a ready instance,
+      // NOT a constructor -- `new window.Clerk(key)` threw on phones.
+      const { Clerk } = await import('@clerk/clerk-js/no-rhc');
       const clerk = new Clerk(PUBLISHABLE_KEY);
       await clerk.load();
       return clerk;
@@ -38,14 +39,6 @@ async function loadClerk() {
   return clerkPromise;
 }
 
-function friendly(err) {
-  const e = err?.errors?.[0];
-  const code = e?.code || '';
-  if (code.includes('form_code_incorrect')) return 'Wrong OTP. Check the 6 digits and try again.';
-  if (code.includes('expired')) return 'OTP expired. Send a new OTP.';
-  if (code.includes('too_many') || err?.status === 429) return 'Too many tries. Wait some time and try again.';
-  return e?.longMessage || e?.message || err?.message || 'OTP failed. Try again.';
-}
 const codeOf = (err) => err?.errors?.[0]?.code || '';
 
 async function startSignIn(clerk, email) {
@@ -103,7 +96,7 @@ export async function verifyEmailOtp(code) {
     const out = { role: pending.role, email };
     pending = null;
     return out;
-  } catch (err) { throw new Error(err?.errors ? friendly(err) : err.message); }
+  } catch (err) { throw new Error(err?.errors ? friendly(err) : (err?.message?.length <= 80 && !/https?:|clerk|sdk/i.test(err.message) ? err.message : 'Login failed. Try again.')); }
 }
 
 export async function signOutAuth() {
