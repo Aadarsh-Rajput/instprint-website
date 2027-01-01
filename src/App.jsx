@@ -48,10 +48,26 @@ export default function App() {
 
   useEffect(() => {
     const isField = (el) => el && /INPUT|TEXTAREA|SELECT/.test(el.tagName);
-    const onIn = (e) => { if (isField(e.target)) document.body.classList.add('keyboard-open'); };
+    const onIn = (e) => {
+      if (!isField(e.target)) return;
+      document.body.classList.add('keyboard-open');
+      // Keep the focused field clear of the keyboard + bottom nav.
+      const el = e.target;
+      setTimeout(() => {
+        if (document.activeElement === el && el.closest('.app-main')) {
+          el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+      }, 350);
+    };
     const onOut = () => setTimeout(() => { if (!isField(document.activeElement)) document.body.classList.remove('keyboard-open'); }, 50);
     const vv = window.visualViewport;
-    const onResize = () => { if (vv && window.innerHeight - vv.height > 150) document.body.classList.add('keyboard-open'); else document.body.classList.remove('keyboard-open'); };
+    // iOS shrinks innerHeight with the keyboard too, so a small diff must
+    // NOT clear the class while a field is focused (that left the bottom
+    // nav floating over the keyboard in vendor Items).
+    const onResize = () => {
+      if (vv && window.innerHeight - vv.height > 150) document.body.classList.add('keyboard-open');
+      else if (!isField(document.activeElement)) document.body.classList.remove('keyboard-open');
+    };
     document.addEventListener('focusin', onIn);
     document.addEventListener('focusout', onOut);
     vv?.addEventListener('resize', onResize);

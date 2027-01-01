@@ -11,10 +11,12 @@ const PATHS = {
   printer: <><path d="M6 9V3h12v6" /><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><rect x="6" y="14" width="12" height="8" rx="1" /></>,
   receipt: <><path d="M5 3h14v18l-2-1.5L15 21l-2-1.5L11 21l-2-1.5L7 21l-2-1.5Z" /><path d="M8.5 8h7M8.5 12h7" /></>,
   user: <><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6" /></>,
-  queue: <><path d="M4 6h16M4 12h16M4 18h10" /></>,
-  items: <><path d="M4 7h16M4 7v13h16V7M9 7V4h6v3" /></>,
-  money: <><rect x="3" y="6" width="18" height="12" rx="2" /><circle cx="12" cy="12" r="2.6" /><path d="M6 9.5h.01M18 14.5h.01" /></>,
-  shop: <><path d="M4 10v10h16V10M3 6l1.5-3h15L21 6c0 2-1.6 3-3.5 3-1.4 0-2.6-.6-3.2-1.6C13.7 8.4 12.5 9 11 9S8 8.4 7.4 7.4C6.8 8.4 5.6 9 4.2 9 2.4 9 3 8 3 6Z" /></>,
+  // Lucide: list-checks, package, wallet, store
+  queue: <><path d="m3 17 2 2 4-4" /><path d="m3 7 2 2 4-4" /><path d="M13 6h8M13 12h8M13 18h8" /></>,
+  items: <><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></>,
+  money: <><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" /><path d="M3 5v14a2 2 0 0 0 2 2h16v-5" /><path d="M18 12a2 2 0 0 0 0 4h4v-4Z" /></>,
+  shop: <><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" /><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" /><path d="M2 7h20" /><path d="M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7" /></>,
+  chevron: <path d="m6 9 6 6 6-6" />,
   upload: <><path d="M12 16V4m0 0 4 4m-4-4L8 8" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></>,
   check: <path d="m4.5 12.5 5 5 10-11" />,
   arrow: <path d="M4 12h15m0 0-6-6m6 6-6 6" />,
@@ -86,6 +88,19 @@ export function StatusPill({ status }) {
   const tone = { Placed: 'new', Accepted: 'mid', Printing: 'mid', Ready: 'ready', Collected: 'done', Cancelled: 'cancelled' }[status] || 'mid';
   const label = { Placed: 'New', Accepted: 'Accepted', Printing: 'Printing', Ready: 'Ready', Collected: 'Collected', Cancelled: 'Cancelled' }[status] || status;
   return <span className={`status-pill ${tone}`}>{label}</span>;
+}
+
+// Proper switch (Material/iOS pattern): track + thumb, label beside it.
+export function Switch({ checked, onChange, label, ariaLabel }) {
+  return (
+    <button type="button" role="switch" aria-checked={checked}
+      aria-label={ariaLabel || label}
+      className={checked ? 'switch-row on' : 'switch-row'}
+      onClick={() => onChange(!checked)}>
+      {label && <span className="switch-label">{label}</span>}
+      <span className="switch-track" aria-hidden="true"><span className="switch-thumb" /></span>
+    </button>
+  );
 }
 
 export function Stepper({ label, value, min, max, onChange }) {

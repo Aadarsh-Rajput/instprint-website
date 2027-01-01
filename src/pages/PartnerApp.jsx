@@ -1,8 +1,8 @@
 // Vendor surface: Queue · Items · Money · Shop.
 // Same orders as the student app; status moves one step at a time and the
 // pickup OTP is verified here with the existing lockout protection.
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppBar, BottomNav, DesktopNav, LoginScreen, EmptyNote, Icon, StatusPill } from '../components/app-ui.jsx';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { AppBar, BottomNav, DesktopNav, LoginScreen, EmptyNote, Icon, StatusPill, Switch } from '../components/app-ui.jsx';
 import { showToast } from '../components/Toast.jsx';
 import { ExamplePanel, FaqList, FeaturesGrid, HowSteps, RatesList, SummaryRows } from '../components/app-content.jsx';
 import { STATIONERY } from '../data/catalogue.js';
@@ -36,7 +36,14 @@ function useOrders() {
   useEffect(() => {
     load();
     const id = setInterval(() => { if (!document.hidden) load(); }, 8000); // status sync, paused when tab hidden
-    const off = onSessionChange(load);
+    // Shop price/stock saves fire the same session event; reloading the
+    // whole queue from Firestore on every edit made Items feel laggy.
+    // Only reload when the signed-in identity actually changes.
+    const off = onSessionChange(() => {
+      const sess = getSession();
+      const identity = sess ? `${sess.role}:${sess.email}:${sess.guestId || ''}` : 'none';
+      if (identity !== identityRef.current) load();
+    });
     return () => { clearInterval(id); off(); };
   }, [load]);
   return { orders, loading, error, reload: load };
@@ -126,7 +133,50 @@ function QueueCard({ order, extras, onChanged }) {
   );
 }
 
-function Items({ shopState }) {
+// One price field: local text state, commits on blur/Enter only.
+// Typing must stay instant — no catalogue re-render per keystroke.
+const PriceInput = memo(function PriceInput({ value, label, onCommit }) {
+  const [text, setText] = useState(String(value));
+  const focused = useRef(false);
+  useEffect(() => { if (!focused.current) setText(String(value)); }, [value]);
+  const commit = () => {
+    const clean = Math.max(0, Math.min(100000, Number(text.replace(/\D/g, '')) || 0));
+    setText(String(clean));
+    if (clean !== value) onCommit(clean);
+  };
+  return (
+    <span className="rate-input small"><span aria-hidden="true">₹</span>
+      <input type="text" inputMode="numeric" pattern="[0-9]*" enterKeyHint="done"
+        aria-label={label} value={text}
+        onFocus={(e) => { focused.current = true; e.target.select(); }}
+        onChange={(e) => setText(e.target.value.replace(/\D/g, '').slice(0, 6))}
+        onBlur={() => { focused.current = false; commit(); }}
+        onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
+    </span>
+  );
+});
+
+const VariantRow = memo(function VariantRow({ variant, override, onPatch }) {
+  const price = override.price ?? variant.price;
+  const inStock = override.inStock !== false;
+  return (
+    <li className={inStock ? 'variant-row' : 'variant-row out'}>
+      <span className="variant-name">
+        <strong>{variant.label}</strong>
+        {variant.sub && <small>{variant.sub}</small>}
+      </span>
+      <span className="variant-controls">
+        <PriceInput value={price} label={`Price for ${variant.label}`}
+          onCommit={(next) => onPatch({ price: next })} />
+        <Switch checked={inStock} label={inStock ? 'In stock' : 'Out of stock'}
+          ariaLabel={`${variant.label} in stock`}
+          onChange={(next) => onPatch({ inStock: next })} />
+      </span>
+    </li>
+  );
+});
+
+function Items({ shopState, onUpdate }) {
   // Rates kept as text so the field can be cleared / decimals typed;
   // unsaved edits are never reset by stationery saves re-rendering.
   const [rates, setRates] = useState(() => Object.fromEntries(
@@ -140,11 +190,11 @@ function Items({ shopState }) {
     <label className="rate-field">
       <span>{label}</span>
       <span className="rate-input">₹
-        <input type="text" inputMode="decimal" value={rates[key] ?? ''}
+        <input type="text" inputMode="decimal" enterKeyHint="done" value={rates[key] ?? ''}
           aria-label={label}
           onChange={(e) => {
             const v = e.target.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1').slice(0, 8);
-            dirty.current = true; setRates({ ...rates, [key]: v });
+            dirty.current = true; setRates((prev) => ({ ...prev, [key]: v }));
           }} />
       </span>
     </label>
@@ -153,14 +203,14 @@ function Items({ shopState }) {
     const clean = Object.fromEntries(Object.entries(rates).map(([k, v]) =>
       [k, Math.max(0, Math.min(10000, Number(v) || 0))]));
     dirty.current = false;
-    saveShopState({ rates: clean });
+    onUpdate({ rates: clean });
     setRates(Object.fromEntries(Object.entries(clean).map(([k, v]) => [k, String(v)])));
     showToast('Rates saved');
   };
-  const setOverride = (key, patch) => {
+  const setOverride = useCallback((key, patch) => {
     const overrides = { ...shopState.overrides, [key]: { ...(shopState.overrides[key] || {}), ...patch } };
-    saveShopState({ overrides });
-  };
+    onUpdate({ overrides });
+  }, [shopState.overrides, onUpdate]);
 
   const totalVariants = STATIONERY.reduce((n, i) => n + i.variants.length, 0);
   const outCount = STATIONERY.reduce((n, i) => n + i.variants.filter((v) => shopState.overrides[`${i.id}:${v.id}`]?.inStock === false).length, 0);
@@ -189,26 +239,17 @@ function Items({ shopState }) {
         <div className="stationery-list">
           {STATIONERY.map((item) => (
             <details key={item.id} className="stationery-item">
-              <summary><span><strong>{item.name}</strong><small>{item.variants.length} options</small></span></summary>
+              <summary>
+                <span className="stationery-summary-text"><strong>{item.name}</strong><small>{item.variants.length} options</small></span>
+                <Icon name="chevron" size={20} />
+              </summary>
               <ul>
                 {item.variants.map((v) => {
                   const key = `${item.id}:${v.id}`;
-                  const o = shopState.overrides[key] || {};
-                  const price = o.price ?? v.price;
-                  const inStock = o.inStock !== false;
                   return (
-                    <li key={v.id} className={inStock ? '' : 'out'}>
-                      <span className="variant-name"><span><strong>{v.label}</strong>{v.sub && <small>{v.sub}</small>}</span></span>
-                      <span className="rate-input small">₹
-                        <input type="text" inputMode="numeric" defaultValue={price} key={`${key}-${price}`}
-                          aria-label={`Price for ${v.label}`}
-                          onBlur={(e) => setOverride(key, { price: Math.max(0, Math.min(100000, Number(e.target.value.replace(/\D/g, '')) || 0)) })} />
-                      </span>
-                      <button type="button" className={inStock ? 'stock-toggle on' : 'stock-toggle'}
-                        aria-pressed={inStock} onClick={() => setOverride(key, { inStock: !inStock })}>
-                        {inStock ? 'In stock' : 'Out'}
-                      </button>
-                    </li>
+                    <VariantRow key={v.id} variant={v}
+                      override={shopState.overrides[key] || {}}
+                      onPatch={(patch) => setOverride(key, patch)} />
                   );
                 })}
               </ul>
@@ -244,6 +285,16 @@ export default function PartnerApp({ tab, go }) {
   }
 
   const select = (id) => go(id === 'queue' ? '#/partner' : `#/partner/${id}`);
+  // Refresh local state immediately after save (the session event also
+  // fires, but the direct update keeps the switch/price instant).
+  const updateShop = useCallback((patch) => {
+    saveShopState(patch);
+    setShopState(getShopState());
+  }, []);
+  const toggleOpen = () => {
+    updateShop({ open: !shopState.open });
+    showToast(shopState.open ? 'Shop closed' : 'Shop open');
+  };
 
   return (
     <div className="app-shell">
@@ -259,11 +310,8 @@ export default function PartnerApp({ tab, go }) {
                 <h1 className="page-title">Queue</h1>
                 <p className="order-meta">{newCount} new · {orders.filter((o) => o.status === 'Printing').length} printing · {orders.filter((o) => o.status === 'Ready').length} ready</p>
               </div>
-              <button type="button" className={shopState.open ? 'open-toggle on' : 'open-toggle'}
-                aria-pressed={shopState.open}
-                onClick={() => { saveShopState({ open: !shopState.open }); showToast(shopState.open ? 'Shop closed' : 'Shop open'); }}>
-                <span />{shopState.open ? 'Open' : 'Closed'}
-              </button>
+              <Switch checked={shopState.open} label={shopState.open ? 'Open' : 'Closed'}
+                ariaLabel="Shop open for orders" onChange={toggleOpen} />
             </section>
             {loading && orders.length === 0
               ? <EmptyNote title="Loading queue…" />
@@ -289,15 +337,6 @@ export default function PartnerApp({ tab, go }) {
             )}
             <SummaryRows title="Today" note="Students pay at your counter. No commission deducted."
               rows={[['Collected today', formatRupees(earnedToday)], ['Completed today', String(doneToday.length)], ['In queue', `${active.length} · ${formatRupees(pending)}`], ['New orders', String(newCount)]]} />
-            <section className="card shop-summary">
-              <div className="shop-card-head">
-                <span className="shop-avatar"><Icon name="shop" /></span>
-                <div><strong>{CAMPUS_SHOP.name}</strong><small>{CAMPUS_SHOP.location}</small></div>
-                <span className={shopState.open ? 'open-pill' : 'open-pill closed'}>{shopState.open ? 'Open' : 'Closed'}</span>
-              </div>
-              <p className="shop-hours">8:00 AM – 8:00 PM</p>
-              <button type="button" className="btn btn-dark btn-block" onClick={() => select('items')}>Rates &amp; stationery</button>
-            </section>
             <div className="home-more">
               <FeaturesGrid />
               <ExamplePanel />
@@ -307,7 +346,7 @@ export default function PartnerApp({ tab, go }) {
           </>
         )}
 
-        {tab === 'items' && <Items shopState={shopState} />}
+        {tab === 'items' && <Items shopState={shopState} onUpdate={updateShop} />}
 
         {tab === 'money' && (
           <>
@@ -345,15 +384,20 @@ export default function PartnerApp({ tab, go }) {
             <h1 className="page-title">Shop</h1>
             <section className="card shop-summary">
               <div className="shop-card-head">
-                <span className="shop-avatar"><Icon name="shop" /></span>
-                <div><strong>{CAMPUS_SHOP.name}</strong><small>{CAMPUS_SHOP.location}</small></div>
-                <span className={shopState.open ? 'open-pill' : 'open-pill closed'}>{shopState.open ? 'Open' : 'Closed'}</span>
+                <span className="shop-avatar"><Icon name="shop" size={24} /></span>
+                <div>
+                  <strong>{CAMPUS_SHOP.name}</strong>
+                  <small><Icon name="pin" size={14} /> {CAMPUS_SHOP.location}</small>
+                  <small><Icon name="clock" size={14} /> 8:00 AM – 8:00 PM</small>
+                </div>
               </div>
-              <p className="shop-hours">8:00 AM – 8:00 PM</p>
-              <button type="button" className="btn btn-dark btn-block"
-                onClick={() => saveShopState({ open: !shopState.open })}>
-                {shopState.open ? 'Close shop' : 'Open shop'}
-              </button>
+              <div className="shop-open-row">
+                <span>
+                  <strong>{shopState.open ? 'Open for orders' : 'Closed'}</strong>
+                  <small>{shopState.open ? 'Students can place print orders' : 'Students cannot place new orders'}</small>
+                </span>
+                <Switch checked={shopState.open} ariaLabel="Shop open for orders" onChange={toggleOpen} />
+              </div>
             </section>
             <section className="card menu-list">
               <button type="button" onClick={() => select('items')}><Icon name="items" size={20} /> Rates &amp; stationery</button>

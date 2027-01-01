@@ -3311,3 +3311,84 @@ body:not(:has(.bottom-nav)) .toast{bottom:24px}
   .footer-actions .footer-print-link,
   .footer-actions .footer-share{font-size:.9375rem;padding-inline:10px}
 }
+
+/* ===== Vendor redesign (screenshot fixes) =====
+   Root causes: stock/Open were cream badges, not switches; price boxes
+   stacked global input min-height inside padded wrappers (~70px tall);
+   variant rows crammed name+price+badge in one line so names wrapped;
+   saveShopState never re-rendered, so edits looked stuck/lagging. */
+
+/* Switch: one professional pattern for Open + In stock */
+.switch-row{display:inline-flex;align-items:center;gap:10px;background:none;border:0;
+  padding:6px 2px;min-height:44px;cursor:pointer;color:var(--ink);font:inherit}
+.switch-label{font-size:.875rem;font-weight:650;line-height:1.2;white-space:nowrap}
+.switch-track{width:52px;height:32px;border-radius:999px;background:#d6d3d1;flex:none;
+  position:relative;transition:background .2s ease}
+.switch-thumb{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 4px rgba(28,25,23,.28);transition:transform .2s ease}
+.switch-row.on .switch-track{background:#8a5a12}
+.switch-row.on .switch-thumb{transform:translateX(20px)}
+.switch-row:active .switch-thumb{transform:scale(.94)}
+.switch-row.on:active .switch-thumb{transform:translateX(20px) scale(.94)}
+.switch-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
+@media(prefers-reduced-motion:reduce){.switch-track,.switch-thumb{transition:none}}
+
+/* Queue head: title/meta left, Open switch in a clean white control */
+.queue-head{align-items:center}
+.queue-head .order-meta{margin-top:2px}
+.queue-head .switch-row{background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:6px 8px 6px 14px;flex:none}
+.queue-head .switch-label{font-size:.9375rem;font-weight:700}
+
+/* Shop card (Shop tab): icon, name, place, hours, then switch row */
+.shop-summary .shop-avatar{width:52px;height:52px;border-radius:14px;background:#fdf6e3}
+.shop-summary .shop-card-head{align-items:flex-start}
+.shop-summary .shop-card-head strong{font-size:1.125rem}
+.shop-summary .shop-card-head small{display:flex;align-items:center;gap:5px;margin-top:3px;
+  font-size:.875rem;white-space:normal}
+.shop-summary .shop-card-head small svg{color:var(--accent);flex:none}
+.shop-open-row{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  border-top:1px solid var(--line);margin-top:16px;padding-top:8px}
+.shop-open-row>span{display:grid;gap:1px;min-width:0}
+.shop-open-row strong{font-size:1rem}
+.shop-open-row small{color:var(--muted);font-size:.875rem}
+
+/* Price inputs: exactly 48px tall, 16px text (no iOS zoom), tabular */
+.rate-input{height:48px;min-height:48px;padding:0 12px;gap:6px;border-radius:12px;
+  background:#fff;font-size:1rem}
+.rate-input input{height:100%;min-height:0;padding:0;font-size:1rem;font-weight:700;
+  font-variant-numeric:tabular-nums;color:var(--ink)}
+.rate-input.small{width:118px;height:48px;min-height:48px;padding:0 12px}
+.rate-field{gap:7px;font-size:.9375rem}
+.rate-grid{gap:12px}
+
+/* Stationery catalogue: calm rows, name full width, controls below */
+.stationery-item{border-radius:14px;overflow:hidden}
+.stationery-item summary{padding:15px 16px;gap:12px}
+.stationery-summary-text{display:grid;gap:1px;min-width:0}
+.stationery-summary-text strong{font-size:1rem;line-height:1.3}
+.stationery-summary-text small{color:var(--muted);font-weight:600;font-size:.8125rem}
+.stationery-item summary>svg{color:var(--muted);flex:none;transition:transform .2s ease}
+.stationery-item[open] summary>svg{transform:rotate(180deg)}
+.stationery-item ul{padding:0 16px 8px}
+.variant-row{display:grid;gap:10px;padding:14px 0;border-top:1px solid var(--line)}
+.variant-row .variant-name{display:grid;gap:1px;min-width:0}
+.variant-row .variant-name strong{font-size:.9688rem;line-height:1.35;overflow-wrap:break-word}
+.variant-row .variant-name small{color:var(--muted);font-size:.8438rem;line-height:1.4}
+.variant-row.out .variant-name{opacity:.5}
+.variant-controls{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.variant-controls .switch-row{padding-inline:0}
+@media(min-width:720px){
+  .variant-row{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px}
+  .variant-controls{gap:20px}
+}
+
+/* Vendor typography/alignment audit: same title scale every tab */
+.app-main .page-title{font-size:1.875rem}
+.app-main .card h2,.app-main .section-title{font-size:1.125rem}
+.money-summary strong{font-variant-numeric:tabular-nums}
+.money-row{padding:13px 0}
+.money-row>span{display:grid;gap:1px}
+.money-row small{color:var(--muted);font-size:.8438rem}
+.menu-list button svg{color:var(--accent)}
+@media(min-width:900px){.app-main .page-title{font-size:2.25rem}}
