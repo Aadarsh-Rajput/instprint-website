@@ -2,6 +2,7 @@
 // bottom navigation, status pill, stepper. Motion is CSS-only.
 import { useState } from 'react';
 import Logo from './Logo.jsx';
+import { handlePhonePaste, sanitizePhoneInput } from '../utils/validate.js';
 
 const PATHS = {
   home: <><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z" /></>,
@@ -137,7 +138,7 @@ export function LoginScreen({ role, title, text, icon, onLogin, go }) {
           <span>+91</span>
           <input inputMode="numeric" autoComplete="tel-national" maxLength={10}
             placeholder="Phone number" aria-label="Phone number" value={phone}
-            onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} />
+            onChange={(e) => setPhone(sanitizePhoneInput(e.target.value))} onPaste={(e) => handlePhonePaste(e, setPhone)} />
         </label>
         <button type="button" className="btn primary big block" disabled={!valid}
           onClick={() => onLogin(phone)}>

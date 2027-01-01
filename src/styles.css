@@ -2770,3 +2770,38 @@ main{scroll-margin-top:88px}
 .shine-btn:hover:not(:disabled)::after{left:120%}
 .shine-btn:active:not(:disabled){transform:scale(.98)}
 @media(prefers-reduced-motion:reduce){.logo-splash{display:none}.login-panel,.splash-logo{animation:none}.shine-btn::after{display:none}}
+
+/* Premium glass active states: no cheap gold gradient fill.
+   Active = translucent white glass pill, dark text, hairline border. */
+.bottom-nav{background:rgba(28,25,23,.72);border-color:rgba(255,255,255,.22)}
+.bottom-tab.active{
+  background:rgba(255,255,255,.88);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
+  color:#1c1917;border:1px solid rgba(255,255,255,.75);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(28,25,23,.08),0 4px 14px rgba(0,0,0,.18);
+}
+.login-switch{border-color:rgba(255,255,255,.28)}
+.login-switch-thumb{
+  background:rgba(255,255,255,.9);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
+  border:1px solid rgba(255,255,255,.8);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(28,25,23,.08),0 4px 14px rgba(0,0,0,.22);
+}
+/* Primary buttons: flat deep muted gold solid, no gradient, no blur, no shine sweep */
+.btn.primary,.sheet-add{
+  background:#8a5a12;color:#fff;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  border-color:#8a5a12;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 14px rgba(28,25,23,.16);
+}
+.btn.primary:hover:not(:disabled),.sheet-add:hover:not(:disabled){background:#744a0e;border-color:#744a0e}
+.btn.primary:disabled,.sheet-add:disabled{background:#e7e5e4;color:#57534e;border-color:#d6d3d1;box-shadow:none}
+.btn::after,.shine-btn::after{display:none!important;content:none!important}
+/* Segmented / chip selected on light surfaces: flat warm-black */
+.seg-btn.selected,.preset-chip.selected,.variant-chip.selected{
+  background:#1c1917;color:#fafaf9;border-color:#1c1917;
+  -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;
+}
+@media(prefers-reduced-transparency:reduce){
+  .bottom-tab.active,.login-switch-thumb{background:#fafaf9;-webkit-backdrop-filter:none;backdrop-filter:none}
+}

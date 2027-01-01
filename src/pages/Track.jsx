@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { listItems } from '../services/store.js';
 import { formatRupees } from '../utils/pricing.js';
-import { normalizeIndianMobile, PHONE_ERROR } from '../utils/validate.js';
+import { handlePhonePaste, normalizeIndianMobile, PHONE_ERROR, sanitizePhoneInput } from '../utils/validate.js';
 import { attemptLock, clearAttempts, lockoutMessage, maskPhone, recordFailedAttempt } from '../utils/security.js';
 
 const TRACK_LOCK_KEY = 'instprint-track-attempts';
@@ -84,10 +84,11 @@ export default function Track() {
           <input
             type="tel"
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            inputMode="tel"
-            autoComplete="tel" maxLength="15"
-            placeholder="98765 43210"
+            onChange={(e) => setPhone(sanitizePhoneInput(e.target.value))}
+            onPaste={(e) => handlePhonePaste(e, setPhone)}
+            inputMode="numeric"
+            autoComplete="tel-national" maxLength={10}
+            placeholder="9876543210"
             aria-invalid={Boolean(phoneError)}
             required
           />

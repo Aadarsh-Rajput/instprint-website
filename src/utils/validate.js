@@ -16,3 +16,17 @@ export const isValidIndianMobile = (value) => normalizeIndianMobile(value) !== '
 
 export const PHONE_ERROR =
   'Enter a valid 10-digit mobile number (for example 98765 43210, or +91 98765 43210).';
+
+// Phone field input: digits only, hard cap 10. A pasted +91/91/0 prefix
+// is dropped so the real 10-digit number survives the cap.
+export function sanitizePhoneInput(value) {
+  let digits = String(value ?? '').replace(/\D/g, '');
+  if (digits.length > 10 && digits.startsWith('91')) digits = digits.slice(2);
+  else if (digits.length > 10 && digits.startsWith('0')) digits = digits.slice(1);
+  return digits.slice(0, 10);
+}
+
+export function handlePhonePaste(event, setValue) {
+  event.preventDefault();
+  setValue(sanitizePhoneInput(event.clipboardData?.getData('text') ?? ''));
+}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { addItem, listItems } from '../services/store.js';
 import { formatHour, formatRupees, isShopOpenNow, shopHours } from '../utils/pricing.js';
-import { normalizeIndianMobile, PHONE_ERROR } from '../utils/validate.js';
+import { handlePhonePaste, normalizeIndianMobile, PHONE_ERROR, sanitizePhoneInput } from '../utils/validate.js';
 import { hashPin } from '../utils/security.js';
 import Loading from '../components/Loading.jsx';
 import EmptyState from '../components/EmptyState.jsx';
@@ -164,8 +164,10 @@ export default function Shops({ setView }) {
           <label>Phone
             <input
               type="tel"
-              value={form.phone} onChange={set('phone')} inputMode="tel" autoComplete="tel" maxLength="15"
-              placeholder="98765 43210" aria-invalid={Boolean(phoneError)}
+              value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: sanitizePhoneInput(e.target.value) }))}
+              onPaste={(e) => handlePhonePaste(e, (v) => setForm((f) => ({ ...f, phone: v })))}
+              inputMode="numeric" autoComplete="tel-national" maxLength={10}
+              placeholder="9876543210" aria-invalid={Boolean(phoneError)}
             />
             {phoneError && <span className="field-error" role="alert">{phoneError}</span>}
           </label>

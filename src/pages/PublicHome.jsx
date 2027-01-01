@@ -6,6 +6,7 @@ import Header from '../components/Header.jsx';
 import Footer from '../components/Footer.jsx';
 import { ExamplePanel, FeaturesGrid, ServicesGrid } from '../components/app-content.jsx';
 import { setSession } from '../services/session.js';
+import { handlePhonePaste, sanitizePhoneInput } from '../utils/validate.js';
 
 const steps = [
   ['Upload your file', 'Choose your assignment PDF or photo from your phone. InstPrint counts the pages for you.'],
@@ -42,7 +43,7 @@ function LoginPanel({ role, title, text, nameLabel, namePlaceholder, cta, go }) 
         <span className="phone-field"><span aria-hidden="true">+91</span>
           <input inputMode="numeric" autoComplete="tel-national" maxLength={10}
             placeholder="Phone number" aria-label={`${title} phone number`} value={phone}
-            onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} />
+            onChange={(e) => setPhone(sanitizePhoneInput(e.target.value))} onPaste={(e) => handlePhonePaste(e, setPhone)} />
           {valid && <span className="phone-tick" aria-label="Phone number looks good">✓</span>}
         </span>
       </label>

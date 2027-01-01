@@ -3,7 +3,7 @@ import { addItem, listItems, uploadDocument, backendMode } from '../services/sto
 import {
   calculatePrice, formatHour, formatRupees, isShopOpenNow, makeOrderCode, makeOtp, shopHours,
 } from '../utils/pricing.js';
-import { normalizeIndianMobile, PHONE_ERROR } from '../utils/validate.js';
+import { handlePhonePaste, normalizeIndianMobile, PHONE_ERROR, sanitizePhoneInput } from '../utils/validate.js';
 import { sanitizeFileName, validateUploadFile } from '../utils/security.js';
 import { importWithRetry } from '../utils/chunkRecovery.js';
 
@@ -393,8 +393,9 @@ export default function NewOrder({ routeParams }) {
           <label>Phone number
             <input
               type="tel"
-              value={phone} onChange={(e) => setPhone(e.target.value)}
-              inputMode="tel" autoComplete="tel" maxLength="15" placeholder="98765 43210"
+              value={phone} onChange={(e) => setPhone(sanitizePhoneInput(e.target.value))}
+              onPaste={(e) => handlePhonePaste(e, setPhone)}
+              inputMode="numeric" autoComplete="tel-national" maxLength={10} placeholder="9876543210"
               aria-invalid={Boolean(phoneError)} required
             />
             {phoneError && <span className="field-error" role="alert">{phoneError}</span>}
