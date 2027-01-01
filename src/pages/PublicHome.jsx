@@ -90,9 +90,13 @@ export default function PublicHome({ go }) {
               </p>
             </div>
           </div>
+          <button type="button" className="scroll-cue" aria-label="Scroll to services"
+            onClick={() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })}>
+            <span>Scroll</span><span className="scroll-cue-line" aria-hidden="true" />
+          </button>
         </section>
 
-        <section className="section rich-home reveal">
+        <section className="section rich-home reveal" id="services">
           <ServicesGrid rates={RATES} onPick={scrollLogin} />
         </section>
         <section className="section rich-home reveal">

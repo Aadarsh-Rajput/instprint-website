@@ -3105,3 +3105,60 @@ body{padding-bottom:0!important}
   .home .hero h1{font-size:2.15rem}
   .home .hero-note{display:none}
 }
+
+/* ===== Professional first impression: splash, hero, scroll journey =====
+   Toolkit: Motion Primitives (quiet micro-interactions), Material 3 motion
+   (short, eased, purposeful), Vercel guidelines (reduced-motion, focus).
+   CSS + IntersectionObserver only — no GSAP/Lenis (InstPrint lag rule). */
+/* Splash: logo rise, paper print, thin gold progress line, calm exit */
+.splash-inner{display:flex;flex-direction:column;align-items:center;gap:22px}
+.splash-bar{width:120px;height:3px;border-radius:99px;background:rgba(250,250,249,.18);overflow:hidden}
+.splash-bar span{display:block;height:100%;width:100%;background:#d9a441;border-radius:99px;transform-origin:0 50%;animation:splash-progress .8s cubic-bezier(.4,0,.2,1) both}
+@keyframes splash-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* Hero entrance: copy rises staggered, login card settles in after */
+.home .login-card-single{animation:login-enter .6s cubic-bezier(.2,.9,.3,1) .18s both}
+@keyframes login-enter{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+.home .hero{position:relative;overflow:hidden}
+.home .hero::after{content:"";position:absolute;inset:auto -10% -55% auto;width:520px;height:520px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(217,164,65,.16),transparent 65%)}
+@media(min-width:900px){.home .hero::after{animation:hero-glow 9s ease-in-out infinite alternate}}
+@keyframes hero-glow{from{transform:translateY(0)}to{transform:translateY(-26px)}}
+/* Scroll cue: quiet line that draws downward, invites the journey */
+.scroll-cue{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:7px;margin:2px auto 14px;
+  background:none;border:0;cursor:pointer;color:rgba(250,250,249,.72);font:inherit;font-size:.72rem;font-weight:700;
+  letter-spacing:.18em;text-transform:uppercase;padding:8px 14px}
+.scroll-cue-line{width:2px;height:34px;border-radius:99px;background:linear-gradient(#d9a441,transparent);
+  transform-origin:top;animation:cue-drop 1.9s ease-in-out infinite}
+@keyframes cue-drop{0%{transform:scaleY(.25);opacity:.35}55%{transform:scaleY(1);opacity:1}100%{transform:scaleY(.25);opacity:.35}}
+.scroll-cue:hover{color:#fafaf9}
+/* Section reveal: children stagger in, both scroll directions */
+.home .reveal.will-reveal .service-card,.home .reveal.will-reveal .feature-item,
+.home .reveal.will-reveal .step-row,.home .reveal.will-reveal .faq-list details{
+  opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease}
+.home .reveal.will-reveal.in .service-card,.home .reveal.will-reveal.in .feature-item,
+.home .reveal.will-reveal.in .step-row,.home .reveal.will-reveal.in .faq-list details{opacity:1;transform:none}
+.home .reveal.in :nth-child(2){transition-delay:.05s}.home .reveal.in :nth-child(3){transition-delay:.1s}
+.home .reveal.in :nth-child(4){transition-delay:.15s}.home .reveal.in :nth-child(5){transition-delay:.2s}
+.home .reveal.in :nth-child(6){transition-delay:.25s}
+/* Micro-interactions: press feedback, icon nudge, faq marker */
+.home .service-card,.home .feature-item{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+@media(hover:hover) and (pointer:fine){
+  .home .service-card:hover,.home .feature-item:hover{transform:translateY(-3px)}
+}
+.home .service-card:active,.home .feature-item:active{transform:scale(.985)}
+.home .faq-list summary{transition:color .2s ease}
+.home .faq-list details[open] summary{color:var(--accent-strong,#8a5a12)}
+/* Subtle parallax where supported (progressive, no JS, no lag) */
+@supports (animation-timeline: scroll()){
+  @media(min-width:900px) and (prefers-reduced-motion:no-preference){
+    .home .hero-copy{animation:hero-parallax linear both;animation-timeline:scroll(root);animation-range:0 520px}
+    @keyframes hero-parallax{to{transform:translateY(34px);opacity:.55}}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .splash-bar span,.scroll-cue-line,.home .login-card-single,.home .hero::after{animation:none}
+  .home .reveal.will-reveal .service-card,.home .reveal.will-reveal .feature-item,
+  .home .reveal.will-reveal .step-row,.home .reveal.will-reveal .faq-list details{opacity:1;transform:none;transition:none}
+}
+
+.home .hero-inner{position:relative;z-index:1}

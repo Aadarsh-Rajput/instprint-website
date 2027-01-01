@@ -84,7 +84,7 @@ export default function App() {
 
   return (
     <>
-      {splash && <div className="logo-splash" aria-hidden="true"><Logo className="logo splash-logo" /></div>}
+      {splash && <div className="logo-splash" aria-hidden="true"><div className="splash-inner"><Logo className="logo splash-logo" /><span className="splash-bar"><span /></span></div></div>}
       <a className="skip-link" href="#main">Skip to content</a>
       <ErrorBoundary key={`${route.surface}-${route.tab}`}>
         <Suspense fallback={<main className="section narrow"><Loading label="Loading…" /></main>}>
