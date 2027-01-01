@@ -216,7 +216,7 @@ export default function PartnerApp({ tab, go }) {
 
   return (
     <div className="app-shell">
-      <AppBar title="Vendor" sub={CAMPUS_SHOP.name} />
+      <AppBar title="Vendor" sub={session.name || CAMPUS_SHOP.name} />
       <DesktopNav tabs={TABS} active={tab} onSelect={select} badges={{queue: newCount}} />
       <main className="app-main">
         {error && <p className="error" role="alert">{error}</p>}

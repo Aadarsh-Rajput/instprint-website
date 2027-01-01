@@ -343,7 +343,7 @@ export default function StudentApp({ tab, go }) {
             <h1 className="page-title">Profile</h1>
             <section className="card profile-card">
               <span className="profile-avatar">A</span>
-              <div><strong>{STUDENT.name}</strong><small>+91 {session.phone || STUDENT.phone}</small></div>
+              <div><strong>{session.name || STUDENT.name}</strong><small>+91 {session.phone || STUDENT.phone}</small></div>
             </section>
             <section className="card menu-list">
               <button type="button" onClick={() => select('orders')}><Icon name="receipt" size={20} /> My orders</button>

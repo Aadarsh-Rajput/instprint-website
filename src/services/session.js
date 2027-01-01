@@ -41,7 +41,7 @@ const write = (key, value) => {
 };
 
 export const getSession = () => read(SESSION_KEY, null);
-export const setSession = (role, phone = '') => write(SESSION_KEY, { role, phone, at: Date.now() });
+export const setSession = (role, phone = '', name = '') => write(SESSION_KEY, { role, phone, name: String(name).trim().slice(0, 60), at: Date.now() });
 export const clearSession = () => { localStorage.removeItem(SESSION_KEY); window.dispatchEvent(new Event('instprint-session-change')); };
 
 // Vendor-editable shop state: open/closed, rates, stationery price/stock
