@@ -1,14 +1,14 @@
 // Student surface: Home · Print · Orders · Profile.
 // The ONLY ordering flow in the product lives here (Print tab).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppBar, BottomNav, EmptyNote, Icon, Segmented, StatusPill, Stepper } from '../components/app-ui.jsx';
+import { AppBar, BottomNav, LoginScreen, EmptyNote, Icon, Segmented, StatusPill, Stepper } from '../components/app-ui.jsx';
 import { showToast } from '../components/Toast.jsx';
 import { STATIONERY } from '../data/catalogue.js';
 import { addItem, uploadDocument } from '../services/store.js';
 import {
-  DEMO_SHOP, DEMO_STUDENT, clearSession, getOrderExtras, getSession, getShopState,
-  listDemoOrders, onDemoChange, saveOrderExtras, setSession,
-} from '../services/demo.js';
+  CAMPUS_SHOP, STUDENT, clearSession, getOrderExtras, getSession, getShopState,
+  listShopOrders, onSessionChange, saveOrderExtras, setSession,
+} from '../services/session.js';
 import { calculatePrice, formatRupees, makeOrderCode, makeOtp } from '../utils/pricing.js';
 import { sanitizeFileName, validateUploadFile } from '../utils/security.js';
 // pdf.js loads lazily on first PDF pick, keeping first paint light.
@@ -19,13 +19,13 @@ function useOrders() {
   const [orders, setOrders] = useState([]);
   const [error, setError] = useState('');
   const load = useCallback(async () => {
-    try { setOrders(await listDemoOrders()); setError(''); }
+    try { const next = await listShopOrders(); setOrders((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next)); setError(''); }
     catch { setError('Could not load orders. Check connection.'); }
   }, []);
   useEffect(() => {
     load();
-    const id = setInterval(load, 4000); // live status sync with vendor
-    const off = onDemoChange(load);
+    const id = setInterval(() => { if (!document.hidden) load(); }, 8000); // status sync, paused when tab hidden
+    const off = onSessionChange(load);
     return () => { clearInterval(id); off(); };
   }, [load]);
   return { orders, error, reload: load };
@@ -133,7 +133,7 @@ function PrintFlow({ shop, rates, open, onPlaced }) {
       await addItem('orders', {
         code, otp, shopId: shop.id, shopName: shop.name,
         shopClosedAtOrder: !open, shopOpensAt: shop.opensAt,
-        customerName: DEMO_STUDENT.name, phone: DEMO_STUDENT.phone,
+        customerName: STUDENT.name, phone: STUDENT.phone,
         fileName: sanitizeFileName(file.name),
         fileUrl: uploaded.fileUrl, fileDataUrl: uploaded.fileDataUrl, fileStored: uploaded.fileStored,
         pages: price.pages, colourPages: price.colourPages, copies: price.copies,
@@ -249,7 +249,7 @@ function PrintFlow({ shop, rates, open, onPlaced }) {
             <div className="review-total"><dt>Pay at pickup</dt><dd>{formatRupees(total)}</dd></div>
           </dl>
           {!open && <p className="note warn">Shop is closed now. Order will wait until it opens.</p>}
-          <p className="note">Demo: no online payment. Pay at the counter when you collect.</p>
+          <p className="note">Pay at the counter when you collect.</p>
         </section>
       )}
 
@@ -276,29 +276,16 @@ export default function StudentApp({ tab, go }) {
   const [session, setLocalSession] = useState(getSession);
   const { orders, error, reload } = useOrders();
   const [shopState, setShopState] = useState(getShopState);
-  useEffect(() => onDemoChange(() => { setShopState(getShopState()); setLocalSession(getSession()); }), []);
+  useEffect(() => onSessionChange(() => { setShopState(getShopState()); setLocalSession(getSession()); }), []);
 
   const extras = getOrderExtras();
   const active = orders.filter((o) => o.status !== 'Collected');
   const readyCount = orders.filter((o) => o.status === 'Ready').length;
-  const shop = DEMO_SHOP;
+  const shop = CAMPUS_SHOP;
 
   if (!session || session.role !== 'student') {
-    return (
-      <main className="login-screen">
-        <div className="login-card">
-          <span className="login-icon"><Icon name="printer" size={28} /></span>
-          <h1>Student login</h1>
-          <p>Print, track and collect with an OTP.</p>
-          <button type="button" className="btn btn-gold btn-block"
-            onClick={() => { setSession('student'); setLocalSession(getSession()); }}>
-            Enter as student · Demo
-          </button>
-          <small>Demo login for presentation. Real phone OTP login at launch.</small>
-          <button type="button" className="text-btn" onClick={() => go('#/')}>Back to home</button>
-        </div>
-      </main>
-    );
+    return <LoginScreen role="student" title="Student login" text="Print, track and collect with an OTP." icon="printer" go={go}
+      onLogin={(phone) => { setSession('student', phone); setLocalSession(getSession()); }} />;
   }
 
   const select = (id) => go(id === 'home' ? '#/app' : `#/app/${id}`);
@@ -312,7 +299,7 @@ export default function StudentApp({ tab, go }) {
         {tab === 'home' && (
           <>
             <section className="welcome">
-              <p>Namaste,</p>
+              <p>Welcome,</p>
               <h1>Print without<br />the queue.</h1>
               <button type="button" className="btn btn-gold" onClick={() => select('print')}>
                 Start printing <Icon name="arrow" size={18} />
@@ -355,14 +342,14 @@ export default function StudentApp({ tab, go }) {
             <h1 className="page-title">Profile</h1>
             <section className="card profile-card">
               <span className="profile-avatar">A</span>
-              <div><strong>{DEMO_STUDENT.name}</strong><small>+91 {DEMO_STUDENT.phone} · Demo account</small></div>
+              <div><strong>{STUDENT.name}</strong><small>+91 {session.phone || STUDENT.phone}</small></div>
             </section>
             <section className="card menu-list">
               <button type="button" onClick={() => select('orders')}><Icon name="receipt" size={20} /> My orders</button>
-              <button type="button" onClick={() => { setSession('vendor'); go('#/partner'); }}><Icon name="shop" size={20} /> Switch to vendor demo</button>
+              <button type="button" onClick={() => { setSession('vendor'); go('#/partner'); }}><Icon name="shop" size={20} /> Switch to vendor</button>
               <button type="button" onClick={() => { clearSession(); go('#/'); }}><Icon name="logout" size={20} /> Log out</button>
             </section>
-            <p className="note center">Demo login. Real account uses phone OTP + secure role.</p>
+            
           </>
         )}
       </main>

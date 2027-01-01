@@ -2,14 +2,14 @@
 // Same orders as the student app; status moves one step at a time and the
 // pickup OTP is verified here with the existing lockout protection.
 import { useCallback, useEffect, useState } from 'react';
-import { AppBar, BottomNav, EmptyNote, Icon, StatusPill } from '../components/app-ui.jsx';
+import { AppBar, BottomNav, LoginScreen, EmptyNote, Icon, StatusPill } from '../components/app-ui.jsx';
 import { showToast } from '../components/Toast.jsx';
 import { STATIONERY } from '../data/catalogue.js';
 import { updateItem } from '../services/store.js';
 import {
-  DEMO_SHOP, STATUS_FLOW, clearSession, getOrderExtras, getSession, getShopState,
-  listDemoOrders, onDemoChange, saveShopState, setSession,
-} from '../services/demo.js';
+  CAMPUS_SHOP, STATUS_FLOW, clearSession, getOrderExtras, getSession, getShopState,
+  listShopOrders, onSessionChange, saveShopState, setSession,
+} from '../services/session.js';
 import { formatRupees } from '../utils/pricing.js';
 import {
   attemptLock, clearAttempts, isSafeDownloadUrl, lockoutMessage, maskPhone, recordFailedAttempt,
@@ -22,13 +22,13 @@ function useOrders() {
   const [orders, setOrders] = useState([]);
   const [error, setError] = useState('');
   const load = useCallback(async () => {
-    try { setOrders(await listDemoOrders()); setError(''); }
+    try { const next = await listShopOrders(); setOrders((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next)); setError(''); }
     catch { setError('Could not load queue. Check connection.'); }
   }, []);
   useEffect(() => {
     load();
-    const id = setInterval(load, 4000);
-    const off = onDemoChange(load);
+    const id = setInterval(() => { if (!document.hidden) load(); }, 8000); // status sync, paused when tab hidden
+    const off = onSessionChange(load);
     return () => { clearInterval(id); off(); };
   }, [load]);
   return { orders, error, reload: load };
@@ -193,7 +193,7 @@ export default function PartnerApp({ tab, go }) {
   const [session, setLocalSession] = useState(getSession);
   const { orders, error, reload } = useOrders();
   const [shopState, setShopState] = useState(getShopState);
-  useEffect(() => onDemoChange(() => { setShopState(getShopState()); setLocalSession(getSession()); }), []);
+  useEffect(() => onSessionChange(() => { setShopState(getShopState()); setLocalSession(getSession()); }), []);
 
   const extras = getOrderExtras();
   const active = orders.filter((o) => o.status !== 'Collected');
@@ -203,28 +203,15 @@ export default function PartnerApp({ tab, go }) {
   const newCount = orders.filter((o) => o.status === 'Placed').length;
 
   if (!session || session.role !== 'vendor') {
-    return (
-      <main className="login-screen">
-        <div className="login-card">
-          <span className="login-icon"><Icon name="shop" size={28} /></span>
-          <h1>Vendor login</h1>
-          <p>Orders, items and earnings in one queue.</p>
-          <button type="button" className="btn btn-gold btn-block"
-            onClick={() => { setSession('vendor'); setLocalSession(getSession()); }}>
-            Enter as vendor · Demo
-          </button>
-          <small>Demo login for presentation. Real shops are verified before going live.</small>
-          <button type="button" className="text-btn" onClick={() => go('#/')}>Back to home</button>
-        </div>
-      </main>
-    );
+    return <LoginScreen role="vendor" title="Vendor login" text="Orders, items and earnings in one queue." icon="shop" go={go}
+      onLogin={(phone) => { setSession('vendor', phone); setLocalSession(getSession()); }} />;
   }
 
   const select = (id) => go(id === 'queue' ? '#/partner' : `#/partner/${id}`);
 
   return (
     <div className="app-shell">
-      <AppBar title="Vendor" sub={DEMO_SHOP.name} />
+      <AppBar title="Vendor" sub={CAMPUS_SHOP.name} />
       <main className="app-main">
         {error && <p className="error" role="alert">{error}</p>}
 
@@ -278,7 +265,7 @@ export default function PartnerApp({ tab, go }) {
                     <strong>{formatRupees(o.total)}</strong>
                   </div>
                 ))}
-              <p className="note">Demo: pay-at-pickup, no commission deducted.</p>
+              <p className="note">Pay at pickup. No commission deducted.</p>
             </section>
           </>
         )}
@@ -289,10 +276,10 @@ export default function PartnerApp({ tab, go }) {
             <section className="card shop-card">
               <div className="shop-card-head">
                 <span className="shop-avatar"><Icon name="shop" /></span>
-                <div><strong>{DEMO_SHOP.name}</strong><small>{DEMO_SHOP.location}</small></div>
+                <div><strong>{CAMPUS_SHOP.name}</strong><small>{CAMPUS_SHOP.location}</small></div>
                 <span className={shopState.open ? 'open-pill' : 'open-pill closed'}>{shopState.open ? 'Open' : 'Closed'}</span>
               </div>
-              <p className="order-meta">8:00 AM – 8:00 PM · Demo shop</p>
+              <p className="order-meta">8:00 AM – 8:00 PM</p>
               <button type="button" className="btn btn-dark btn-block"
                 onClick={() => saveShopState({ open: !shopState.open })}>
                 {shopState.open ? 'Close shop' : 'Open shop'}
@@ -300,10 +287,10 @@ export default function PartnerApp({ tab, go }) {
             </section>
             <section className="card menu-list">
               <button type="button" onClick={() => select('items')}><Icon name="items" size={20} /> Rates &amp; stationery</button>
-              <button type="button" onClick={() => { setSession('student'); go('#/app'); }}><Icon name="printer" size={20} /> Switch to student demo</button>
+              <button type="button" onClick={() => { setSession('student'); go('#/app'); }}><Icon name="printer" size={20} /> Switch to student</button>
               <button type="button" onClick={() => { clearSession(); go('#/'); }}><Icon name="logout" size={20} /> Log out</button>
             </section>
-            <p className="note center">Real launch: verified shop, secure login, private files.</p>
+            
           </>
         )}
       </main>

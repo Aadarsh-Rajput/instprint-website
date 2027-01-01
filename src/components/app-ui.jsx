@@ -1,5 +1,6 @@
 // Shared app-surface UI: Lucide-style inline icons (ISC paths, no dependency),
 // bottom navigation, status pill, stepper. Motion is CSS-only.
+import { useState } from 'react';
 import Logo from './Logo.jsx';
 
 const PATHS = {
@@ -102,5 +103,38 @@ export function EmptyNote({ title, text }) {
       <strong>{title}</strong>
       {text && <p>{text}</p>}
     </div>
+  );
+}
+
+// Phone login: enter number, Continue. One tap also continues for showing
+// the product without typing. No extra words on mobile.
+export function LoginScreen({ role, title, text, icon, onLogin, go }) {
+  const [phone, setPhone] = useState('');
+  const valid = phone.length === 10;
+  return (
+    <main className="login-screen">
+      <div className="login-card">
+        <Logo className="logo login-logo" onClick={() => go('#/')} />
+        <span className="login-icon"><Icon name={icon} size={26} /></span>
+        <h1>{title}</h1>
+        <p>{text}</p>
+        <label className="phone-field">
+          <span>+91</span>
+          <input inputMode="numeric" autoComplete="tel-national" maxLength={10}
+            placeholder="Phone number" aria-label="Phone number" value={phone}
+            onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} />
+        </label>
+        <button type="button" className="btn primary big block" disabled={!valid}
+          onClick={() => onLogin(phone)}>
+          Continue <span className="btn-arrow" aria-hidden="true">→</span>
+        </button>
+        <button type="button" className="text-btn" onClick={() => onLogin('')}>
+          Continue without number
+        </button>
+        <button type="button" className="text-btn muted-btn" onClick={() => go(role === 'student' ? '#/partner' : '#/app')}>
+          {role === 'student' ? 'Vendor login' : 'Student login'}
+        </button>
+      </div>
+    </main>
   );
 }
