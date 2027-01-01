@@ -33,3 +33,11 @@ export function handlePhonePaste(event, setValue) {
 
 // Free-text fields: strip control chars, collapse space, cap length.
 export const sanitizeText=(v,max=60)=>String(v??'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,max);
+
+// Email login: trim + lowercase, strict-enough format check. The real
+// proof is the sign-in link arriving in that inbox (Firebase Auth).
+export function normalizeEmail(value) {
+  const email = String(value ?? '').trim().toLowerCase();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) && email.length <= 254 ? email : '';
+}
+export const EMAIL_ERROR = 'Enter a correct email ID, for example name@gmail.com.';

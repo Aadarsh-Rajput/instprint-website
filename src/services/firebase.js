@@ -33,7 +33,7 @@ export function loadFirebase() {
         importWithRetry(() => import('firebase/firestore'), 'firebase-firestore', opts),
       ]);
       const app = initializeApp(config);
-      return { db: firestore.getFirestore(app), firestore };
+      return { app, db: firestore.getFirestore(app), firestore };
     })().catch((error) => {
       // Do not cache a rejection forever: the next attempt (e.g. after
       // the deployment finishes propagating) should try loading again.

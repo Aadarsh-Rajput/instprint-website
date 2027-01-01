@@ -11,6 +11,7 @@ import {
   CAMPUS_SHOP, STUDENT, clearSession, getOrderExtras, getSession, getShopState,
   listShopOrders, onSessionChange, saveOrderExtras, setSession,
 } from '../services/session.js';
+import { signOutAuth } from '../services/auth.js';
 import { calculatePrice, formatRupees, makeOrderCode, makeOtp } from '../utils/pricing.js';
 import { sanitizeFileName, validateUploadFile } from '../utils/security.js';
 // pdf.js loads lazily on first PDF pick, keeping first paint light.
@@ -266,8 +267,8 @@ export default function StudentApp({ tab, go }) {
   const shop = CAMPUS_SHOP;
 
   if (!session || session.role !== 'student') {
-    return <LoginScreen role="student" title="Student login" text="Print, track and collect with an OTP." icon="printer" go={go}
-      onLogin={(phone) => { setSession('student', phone); setLocalSession(getSession()); }} />;
+    return <LoginScreen role="student" title="Student login" text="We email you a login link. No password." icon="printer" go={go}
+      onLogin={() => setLocalSession(getSession())} />;
   }
 
   const select = (id) => go(id === 'home' ? '#/app' : `#/app/${id}`);
@@ -347,13 +348,13 @@ export default function StudentApp({ tab, go }) {
           <>
             <h1 className="page-title">Profile</h1>
             <section className="card profile-card">
-              <span className="profile-avatar">A</span>
-              <div><strong>{session.name || STUDENT.name}</strong><small>+91 {session.phone || STUDENT.phone}</small></div>
+              <span className="profile-avatar">{(session.name || session.email || 'S').slice(0,1).toUpperCase()}</span>
+              <div><strong>{session.name || 'Student'}</strong><small>{session.email || 'Not signed in (showing only)'}</small></div>
             </section>
             <section className="card menu-list">
               <button type="button" onClick={() => select('orders')}><Icon name="receipt" size={20} /> My orders</button>
-              <button type="button" onClick={() => { setSession('vendor'); go('#/partner'); }}><Icon name="shop" size={20} /> Switch to vendor</button>
-              <button type="button" onClick={() => { clearSession(); go('#/'); }}><Icon name="logout" size={20} /> Log out</button>
+              <button type="button" onClick={() => { setSession('vendor', session.email || '', session.name || '', session.uid || ''); go('#/partner'); }}><Icon name="shop" size={20} /> Switch to vendor</button>
+              <button type="button" onClick={() => { signOutAuth(); clearSession(); go('#/'); }}><Icon name="logout" size={20} /> Log out</button>
             </section>
             <SummaryRows title="Your printing" note="Pay at pickup. Keep your OTP private until you reach the counter."
               rows={[['Active orders', String(active.length)], ['Ready to collect', String(readyCount)], ['Completed orders', String(done.length)], ['Paid at counter', formatRupees(spent)]]} />

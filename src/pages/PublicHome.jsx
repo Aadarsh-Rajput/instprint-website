@@ -5,8 +5,7 @@ import { useState } from 'react';
 import Header from '../components/Header.jsx';
 import Footer from '../components/Footer.jsx';
 import { ExamplePanel, FeaturesGrid, ServicesGrid } from '../components/app-content.jsx';
-import { setSession } from '../services/session.js';
-import { handlePhonePaste, sanitizePhoneInput } from '../utils/validate.js';
+import { EmailLoginForm } from '../components/app-ui.jsx';
 
 const steps = [
   ['Upload your file', 'Choose your assignment PDF or photo from your phone. InstPrint counts the pages for you.'],
@@ -23,34 +22,14 @@ const faqs = [
 ];
 const RATES = { bw: 2, colour: 10, binding: 40, lamination: 30 };
 
-function LoginPanel({ role, title, text, nameLabel, namePlaceholder, cta, go }) {
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const valid = phone.length === 10;
-  const open = (withPhone) => {
-    setSession(role, withPhone ? phone : '', name);
-    go(role === 'student' ? '#/app' : '#/partner');
-  };
+function LoginPanel({ role, title, text, nameLabel, namePlaceholder, go }) {
   return (
     <section className="login-panel" aria-label={title}>
       <h2>{title}</h2>
       <p>{text}</p>
-      <label className="login-field"><span>{nameLabel}</span>
-        <input autoComplete={role === 'student' ? 'name' : 'organization'} maxLength={60}
-          placeholder={namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} />
-      </label>
-      <label className="login-field"><span>Phone number</span>
-        <span className="phone-field"><span aria-hidden="true">+91</span>
-          <input inputMode="numeric" autoComplete="tel-national" maxLength={10}
-            placeholder="Phone number" aria-label={`${title} phone number`} value={phone}
-            onChange={(e) => setPhone(sanitizePhoneInput(e.target.value))} onPaste={(e) => handlePhonePaste(e, setPhone)} />
-          {valid && <span className="phone-tick" aria-label="Phone number looks good">✓</span>}
-        </span>
-      </label>
-      <button type="button" className="btn primary big block shine-btn" disabled={!valid} onClick={() => open(true)}>
-        {cta} <span className="btn-arrow" aria-hidden="true">→</span>
-      </button>
-      <button type="button" className="text-btn login-skip" onClick={() => open(false)}>Continue without number</button>
+      <EmailLoginForm role={role} nameLabel={nameLabel} namePlaceholder={namePlaceholder}
+        cta="Email me a login link"
+        onGuest={() => go(role === 'student' ? '#/app' : '#/partner')} />
     </section>
   );
 }
@@ -101,10 +80,10 @@ export default function PublicHome({ go }) {
             </div>
             <div className="login-grid login-single">
               {loginRole === 'student'
-                ? <LoginPanel key="student" role="student" title="Student login" text="Print, track and collect with an OTP."
-                    nameLabel="Your name" namePlaceholder="Your name" cta="Open student page" go={go} />
-                : <LoginPanel key="vendor" role="vendor" title="Vendor login" text="Orders, items and earnings in one queue."
-                    nameLabel="Shop name" namePlaceholder="Shop name" cta="Open vendor page" go={go} />}
+                ? <LoginPanel key="student" role="student" title="Student login" text="We email you a login link. No password."
+                    nameLabel="Your name" namePlaceholder="Your name" go={go} />
+                : <LoginPanel key="vendor" role="vendor" title="Vendor login" text="We email you a login link. No password."
+                    nameLabel="Shop name" namePlaceholder="Shop name" go={go} />}
             </div>
           </div>
         </section>

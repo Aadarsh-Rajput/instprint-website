@@ -1,8 +1,10 @@
 // Shared app-surface UI: Lucide-style inline icons (ISC paths, no dependency),
 // bottom navigation, status pill, stepper. Motion is CSS-only.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Logo from './Logo.jsx';
-import { handlePhonePaste, sanitizePhoneInput } from '../utils/validate.js';
+import { EMAIL_ERROR, normalizeEmail } from '../utils/validate.js';
+import { resendWaitMs, sendEmailLoginLink } from '../services/auth.js';
+import { setSession } from '../services/session.js';
 
 const PATHS = {
   home: <><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z" /></>,
@@ -123,30 +125,68 @@ export function EmptyNote({ title, text }) {
   );
 }
 
-// Phone login: enter number, Continue. One tap also continues for showing
-// the product without typing. No extra words on mobile.
-export function LoginScreen({ role, title, text, icon, onLogin, go }) {
-  const [phone, setPhone] = useState('');
-  const valid = phone.length === 10;
+// Email-only login: Firebase sends a sign-in LINK to the inbox (free).
+// It is not a numeric OTP. Continue-without-login is for showing only
+// and is labelled as such; it never claims a verified sign-in.
+export function EmailLoginForm({ role, nameLabel, namePlaceholder, cta, onGuest }) {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [sentTo, setSentTo] = useState('');
+  const [error, setError] = useState('');
+  const [wait, setWait] = useState(() => resendWaitMs());
+  const valid = Boolean(normalizeEmail(email));
+  useEffect(() => {
+    if (wait <= 0) return undefined;
+    const id = setInterval(() => setWait(resendWaitMs()), 1000);
+    return () => clearInterval(id);
+  }, [wait]);
+  async function send() {
+    if (!valid || busy || wait > 0) return;
+    setBusy(true); setError('');
+    try {
+      const clean = await sendEmailLoginLink({ email, role, name });
+      setSentTo(clean); setWait(resendWaitMs());
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+  return (
+    <div className="email-login-form">
+      <label className="login-field"><span>{nameLabel}</span>
+        <input autoComplete={role === 'student' ? 'name' : 'organization'} maxLength={60}
+          placeholder={namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} />
+      </label>
+      <label className="login-field"><span>Email ID</span>
+        <input type="email" inputMode="email" autoComplete="email" maxLength={254}
+          placeholder="name@gmail.com" aria-label={`${role} email ID`} value={email}
+          aria-invalid={email !== '' && !valid}
+          onChange={(e) => { setEmail(e.target.value); setError(''); }}
+          onKeyDown={(e) => { if (e.key === 'Enter') send(); }} />
+      </label>
+      {email !== '' && !valid && <p className="field-error" role="alert">{EMAIL_ERROR}</p>}
+      {sentTo && <p className="login-sent" role="status">Login link sent to <strong>{sentTo}</strong>. Open that email and tap the link. Check spam too.</p>}
+      {error && <p className="field-error" role="alert">{error}</p>}
+      <button type="button" className="btn primary big block shine-btn" disabled={!valid || busy || wait > 0} onClick={send}>
+        {busy ? 'Sending…' : wait > 0 ? `Resend link in ${Math.ceil(wait / 1000)}s` : sentTo ? 'Resend login link' : cta}
+      </button>
+      <button type="button" className="text-btn login-skip" onClick={() => { setSession(role, '', name); onGuest?.(); }}>
+        Continue without login (showing only)
+      </button>
+    </div>
+  );
+}
+
+export function LoginScreen({ role, title, text, go, onLogin }) {
   return (
     <main className="login-screen">
       <div className="login-card">
         <Logo className="logo login-logo" onClick={() => go('#/')} />
         <h1>{title}</h1>
         <p>{text}</p>
-        <label className="phone-field">
-          <span>+91</span>
-          <input inputMode="numeric" autoComplete="tel-national" maxLength={10}
-            placeholder="Phone number" aria-label="Phone number" value={phone}
-            onChange={(e) => setPhone(sanitizePhoneInput(e.target.value))} onPaste={(e) => handlePhonePaste(e, setPhone)} />
-        </label>
-        <button type="button" className="btn primary big block" disabled={!valid}
-          onClick={() => onLogin(phone)}>
-          Continue
-        </button>
-        <button type="button" className="text-btn" onClick={() => onLogin('')}>
-          Continue without number
-        </button>
+        <EmailLoginForm role={role}
+          nameLabel={role === 'student' ? 'Your name' : 'Shop name'}
+          namePlaceholder={role === 'student' ? 'Your name' : 'Shop name'}
+          cta="Email me a login link" onGuest={onLogin} />
         <button type="button" className="text-btn muted-btn" onClick={() => go(role === 'student' ? '#/partner' : '#/app')}>
           {role === 'student' ? 'Vendor login' : 'Student login'}
         </button>

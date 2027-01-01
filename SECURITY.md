@@ -72,3 +72,19 @@ Client lockouts and hashed PINs do not fix that — Auth + private rules do.
 ## Toolkit 19-hole audit (2027-01-01)
 Pass/fixed now: input sanitization (phone 10-digit, text control-char strip, length caps), upload type/size + safe download URLs, CSP/referrer/permissions + upgrade-insecure-requests, HTTPS (GitHub Pages), client lockouts (5 tries/5 min), IDOR resistance (8-char order/group codes, 6-digit OTP, masked phone), Firestore allowlist + one-step status + deletes denied, no secrets/debug/console in src, XSS (React escaping, no innerHTML/eval), parameterized queries N/A (Firestore SDK), CORS N/A (no custom API).
 Needs launch: row-level/private rules + Firebase Auth role claims, auth on every API (Cloud Functions), never-trust-frontend server price/OTP, server rate limiting, CAPTCHA/App Check on public forms, admin audit logs + hidden admin, private storage signed URLs, dependency audit in CI (npm audit blocked by registry policy in this environment), webhook signature verification when payments added. Updated no-Legal Firestore rules still need publishing in Firebase console.
+
+## Email-link login (2027-01-01)
+- Student/vendor login is email-only: Firebase Auth email-link sign-in
+  (free Spark, no SMS). It sends a login LINK, not a numeric OTP.
+- Console step required once: Authentication → Sign-in method →
+  Email/Password → enable, and turn ON "Email link (passwordless
+  sign-in)". Authentication → Settings → Authorized domains must include
+  `aadarsh-rajput.github.io` (and `localhost` for local testing).
+- Until that is enabled the UI shows the Firebase error plainly; it never
+  fakes a sent link. "Continue without login (showing only)" is a guest
+  view, not a verified sign-in.
+- Who has logged in / how many: Firebase Console → Authentication →
+  Users lists every email, UID and last sign-in. Role is local session
+  state today; server role claims + private rules remain launch steps.
+- Resend is cooled down 60s, max 5 sends/hour in the browser; Firebase
+  also rate-limits server-side.

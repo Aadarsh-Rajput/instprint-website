@@ -1,8 +1,7 @@
 // Session + shop state for the student / vendor surfaces.
 //
-// Login is phone-number entry for showing the product; it is NOT verified
-// identity yet. Real launch replaces this with Firebase Auth + server-set
-// role claims (see SECURITY.md). Orders go through the existing store:
+// Login is Firebase Auth email-link (free Spark). Role is local session
+// state for now; server-set role claims + private rules are launch steps. Orders go through the existing store:
 // Firebase when configured (shared across devices, hardened rules),
 // localStorage otherwise (same browser). Vendor catalogue edits +
 // stationery lines ride in localStorage because the current Firestore
@@ -22,7 +21,7 @@ export const CAMPUS_SHOP = {
   rates: { ...DEFAULT_RATES },
 };
 
-export const STUDENT = { name: 'Aadarsh Rajput', phone: '9876543210' };
+export const STUDENT = { name: 'Aadarsh Rajput', email: '', phone: '9876543210' }; // phone kept only as order-contact placeholder for current Firestore rules
 
 const SESSION_KEY = 'instprint-session-v1';
 const SHOP_KEY = 'instprint-shop-v1';
@@ -41,7 +40,7 @@ const write = (key, value) => {
 };
 
 export const getSession = () => read(SESSION_KEY, null);
-export const setSession = (role, phone = '', name = '') => write(SESSION_KEY, { role, phone, name: String(name).replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,60), at: Date.now() });
+export const setSession = (role, email = '', name = '', uid = '') => write(SESSION_KEY, { role, email: String(email).trim().toLowerCase().slice(0,254), uid, guest: !email, name: String(name).replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,60), at: Date.now() });
 export const clearSession = () => { localStorage.removeItem(SESSION_KEY); window.dispatchEvent(new Event('instprint-session-change')); };
 
 // Vendor-editable shop state: open/closed, rates, stationery price/stock

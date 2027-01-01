@@ -11,6 +11,7 @@ import {
   CAMPUS_SHOP, clearSession, getOrderExtras, getSession, getShopState,
   listShopOrders, onSessionChange, saveShopState, setSession,
 } from '../services/session.js';
+import { signOutAuth } from '../services/auth.js';
 import { formatRupees } from '../utils/pricing.js';
 import {
   attemptLock, clearAttempts, isSafeDownloadUrl, lockoutMessage, maskPhone, recordFailedAttempt,
@@ -208,8 +209,8 @@ export default function PartnerApp({ tab, go }) {
   const newCount = orders.filter((o) => o.status === 'Placed').length;
 
   if (!session || session.role !== 'vendor') {
-    return <LoginScreen role="vendor" title="Vendor login" text="Orders, items and earnings in one queue." icon="shop" go={go}
-      onLogin={(phone) => { setSession('vendor', phone); setLocalSession(getSession()); }} />;
+    return <LoginScreen role="vendor" title="Vendor login" text="We email you a login link. No password." icon="shop" go={go}
+      onLogin={() => setLocalSession(getSession())} />;
   }
 
   const select = (id) => go(id === 'queue' ? '#/partner' : `#/partner/${id}`);
@@ -318,11 +319,11 @@ export default function PartnerApp({ tab, go }) {
             </section>
             <section className="card menu-list">
               <button type="button" onClick={() => select('items')}><Icon name="items" size={20} /> Rates &amp; stationery</button>
-              <button type="button" onClick={() => { setSession('student'); go('#/app'); }}><Icon name="printer" size={20} /> Switch to student</button>
-              <button type="button" onClick={() => { clearSession(); go('#/'); }}><Icon name="logout" size={20} /> Log out</button>
+              <button type="button" onClick={() => { setSession('student', session.email || '', session.name || '', session.uid || ''); go('#/app'); }}><Icon name="printer" size={20} /> Switch to student</button>
+              <button type="button" onClick={() => { signOutAuth(); clearSession(); go('#/'); }}><Icon name="logout" size={20} /> Log out</button>
             </section>
             <SummaryRows title="Shop details"
-              rows={[['Location', CAMPUS_SHOP.location], ['Hours', '8:00 AM – 8:00 PM'], ['Status', shopState.open ? 'Open for orders' : 'Closed'], ['Payment', 'Pay at pickup']]} />
+              rows={[['Signed in as', session.email || 'Not signed in (showing only)'], ['Location', CAMPUS_SHOP.location], ['Hours', '8:00 AM – 8:00 PM'], ['Status', shopState.open ? 'Open for orders' : 'Closed'], ['Payment', 'Pay at pickup']]} />
             <RatesList rates={shopState.rates} title="Your rates" />
             <HowSteps vendor />
             <FaqList vendor />
