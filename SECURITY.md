@@ -54,3 +54,17 @@ with real student documents before the launch steps below.
 Public read means order codes, phone numbers, OTPs and small stored files
 in Firestore can be read by someone who queries the project directly.
 Client lockouts and hashed PINs do not fix that — Auth + private rules do.
+
+## Restructured demo surfaces (2027-01-01)
+
+- Routes: `#/` public, `#/app` student, `#/partner` vendor (hash routes for GitHub Pages).
+- "Enter as student/vendor" is a labelled DEMO login only — no real identity.
+  Before real launch: Firebase Auth phone OTP, server-set role claims
+  (student/vendor/admin), private Firestore rules (see
+  `firestore.rules.secure-next`), App Check, server-side OTP verification,
+  vendor approval, and private file storage with signed URLs.
+- Demo orders use the existing store and hardened field-allowlist rules;
+  status moves one step at a time (Placed → Accepted → Printing → Ready →
+  Collected) and vendor OTP entry keeps the 5-try lockout. Vendor catalogue
+  edits and stationery lines are localStorage-only in the demo because the
+  current rules allowlist order/shop fields.
