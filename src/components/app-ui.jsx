@@ -207,6 +207,8 @@ export function EmailLoginForm({ role, nameLabel, namePlaceholder, onGuest, onLo
           ))}
         </div>
       </>}
+      {/* Clerk bot sign-up protection (Turnstile) renders here in custom flow */}
+      <div id="clerk-captcha" />
       {error && <p className="field-error" role="alert">{error}</p>}
       {sentTo
         ? <button type="button" className="btn glass-white big block" disabled={otp.length!==6 || busy} onClick={verify}>{busy ? 'Checking…' : 'Verify OTP'}</button>
